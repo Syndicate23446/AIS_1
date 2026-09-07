@@ -45,7 +45,7 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\AIS_1\Model.csproj">
+    <ProjectReference Include="..\Model\Model.csproj">
       <Project>{73a37902-93e8-431e-8a39-dd1cbc4eb203}</Project>
       <Name>Model</Name>
     </ProjectReference>

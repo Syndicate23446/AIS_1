@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="AIS_1/Model.csproj" Id="73a37902-93e8-431e-8a39-dd1cbc4eb203" />
+  <Project Path="BusiniessLogic/BusinessLogic.csproj" Id="33ff3af8-35ea-4602-9e32-3ec981bb62de" />
+  <Project Path="ConsoleApp/ConsoleApp.csproj" Id="01960990-7e04-4dc3-8e2d-4ae0160f3765" />
+</Solution>

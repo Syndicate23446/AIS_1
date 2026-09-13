@@ -10,11 +10,22 @@ namespace Model
     {
         private List<Entity> _entites = new List<Entity>{ };
         
-        public void AddEntityFromCatalog()
+        public List<string> GetUnitCatalog()
         {
-            
+            List<string> catalog = new List<string>();
+            foreach (var unit in UnitCatalog.Units)
+            {
+                catalog.Add(unit.Info());
+            }
+            return catalog;
         }
-        public s GetUnitCatalog()
+        public void AddEntityFromCatalog(int index)
+        {
+            if (index >= 0 && index < UnitCatalog.Units.Count)
+            {
+                _entites.Add(UnitCatalog.Units[index].GetClone());
+            }
+        }
         public void AddEntity(Entity entity)
         {
             _entites.Add(entity);
@@ -23,5 +34,6 @@ namespace Model
         {
             _entites.RemoveAll(e => e.id == id);
         }
+        public List<string> 
     }
 }

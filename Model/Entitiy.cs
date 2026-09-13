@@ -18,6 +18,7 @@ namespace Model
         Опытный,
         Ветеран
     }
+    public
     public class Entity
     {
         public Entity(string name, Race race, Rank rank, int health, int damage, int defense)
@@ -44,13 +45,13 @@ namespace Model
         }
         public Guid id;
         public Race Race;
-        public Rank Rank;
+        public Rank Rank { get; set; }
         public string Name { get; set; }
-        public int Health {  get; set; }
-        public int Damage {  get; set; }
+        public int Health { get; set; }
+        public int Damage { get; set; }
         public int Defense { get; set; }
         public int Level { get; set; }
-        public Entity GetCopy()
+        public Entity GetClone()
         {
             return new Entity(this);
         }

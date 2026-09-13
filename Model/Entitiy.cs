@@ -20,6 +20,28 @@ namespace Model
     }
     public class Entity
     {
+        public Entity(string name, Race race, Rank rank, int health, int damage, int defense)
+        {
+            id = Guid.NewGuid();
+            Name = name;
+            Race = race;
+            Rank = rank;
+            Health = health;
+            Damage = damage;
+            Defense = defense;
+            Level = 1;
+        }
+        public Entity(Entity entity)
+        {
+            id = Guid.NewGuid();
+            Name = entity.Name;
+            Race = entity.Race;
+            Rank = entity.Rank;
+            Health = entity.Health;
+            Damage = entity.Damage;
+            Defense = entity.Defense;
+            Level = entity.Level;
+        }
         public Guid id;
         public Race Race;
         public Rank Rank;
@@ -28,6 +50,10 @@ namespace Model
         public int Damage {  get; set; }
         public int Defense { get; set; }
         public int Level { get; set; }
+        public Entity GetCopy()
+        {
+            return new Entity(this);
+        }
         public string Info() { return $"{Enum.GetName(typeof(Race), Race)}: {Name}, Здоровье: {Health}, Урон: {Damage}, Защита {Defense}, Уровень: {Level}, Ранг: {Enum.GetName(typeof(Rank), Rank)}"; }
     }
 }

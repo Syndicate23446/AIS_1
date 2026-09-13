@@ -8,8 +8,20 @@ namespace Model
 {
     public class Logic
     {
-        private readonly List<Entity> _entites = new List<Entity>{ };
-        private readonly List<Entity> _catalog = new List<Entity>{ };
-
+        private List<Entity> _entites = new List<Entity>{ };
+        
+        public void AddEntityFromCatalog()
+        {
+            
+        }
+        public s GetUnitCatalog()
+        public void AddEntity(Entity entity)
+        {
+            _entites.Add(entity);
+        }
+        public void RemoveEntity(Guid id)
+        {
+            _entites.RemoveAll(e => e.id == id);
+        }
     }
 }

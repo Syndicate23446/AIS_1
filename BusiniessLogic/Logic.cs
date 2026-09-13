@@ -82,7 +82,7 @@ namespace BusinessLogic
             return true;
         }
 
-        public void AddEntity(Entity entity) 
+        private void AddEntity(Entity entity) 
         {
             if (!_entities.Contains(entity)) 
             {
@@ -151,7 +151,7 @@ namespace BusinessLogic
                 .ToList();
         }
 
-        public List<Entity> GetAllEntities() 
+        private List<Entity> GetAllEntities() 
         {
             return _entities;
         }
@@ -187,17 +187,16 @@ namespace BusinessLogic
             return new EntityTypeDescriptor
             {
                 TypeName = type.Name,
-                ConstructorParameters = ctor?.GetParameters()
-                .Select(p => 
-                {
-                    var attr = p.GetCustomAttribute<DisplayNameAttribute>();
-                    return new ParameterDescriptor
-                        {
-                            Name = p.Name,
-                            TypeName = p.ParameterType.FullName,
-                            DisplayName = attr?.Name ?? p.Name
-                        };
-                }).ToList() ?? new List<ParameterDescriptor>(),
+                ConstructorParameters = ctor?.GetParameters().Select(p => 
+                    {
+                        var attr = p.GetCustomAttribute<DisplayNameAttribute>();
+                        return new ParameterDescriptor
+                            {
+                                Name = p.Name,
+                                TypeName = p.ParameterType.FullName,
+                                DisplayName = attr?.Name ?? p.Name
+                            };
+                    }).ToList() ?? new List<ParameterDescriptor>(),
                 Properties = type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
                     .Where(p => p.CanWrite)
                     .Select(p => new PropertyDescriptor { Name = p.Name, TypeName = p.PropertyType.FullName })

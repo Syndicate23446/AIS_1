@@ -39,6 +39,9 @@ namespace ConsoleApp
                 }
             }
         }
+        /// <summary>
+        /// Диалог магазина: список каталога, покупка, добавление, редактирование
+        /// </summary>
         static void ShopMenu(Logic logic)
         {
             List<Entity> filtered = null;
@@ -115,7 +118,9 @@ namespace ConsoleApp
                 Console.ReadKey();
             }
         }
-
+        /// <summary>
+        /// Диалог армии игрока: просмотр, сортировка, группировка, продажа.
+        /// </summary>
         static void ArmyMenu(Logic logic)
         {
             while (true)
@@ -166,7 +171,7 @@ namespace ConsoleApp
                 }
             }
         }
-
+        /// <summary>Подменю выбора сортировки армии. Сортирует список через LINQ и выводит результат.</summary>
         static void ShowSortMenu(Logic logic)
         {
             Console.Clear();
@@ -211,7 +216,10 @@ namespace ConsoleApp
             Console.WriteLine("\nНажмите любую клавишу...");
             Console.ReadKey();
         }
-
+        /// <summary>
+        /// Диалог создания нового юнита: запрашивает характеристики с проверкой ввода
+        /// и передаёт их в <see cref="Logic.AddUnitToCatalog"/>.
+        /// </summary>
         static void AddCustomUnit(Logic logic)
         {
             Console.Clear();
@@ -230,6 +238,10 @@ namespace ConsoleApp
             Console.WriteLine("Нажмите любую клавишу...");
             Console.ReadKey();
         }
+        /// <summary>
+        /// Подменю фильтрации каталога. Возвращает отфильтрованный список
+        /// или null, если пользователь отменил выбор.
+        /// </summary>
         static List<Entity> FilterMenu(Logic logic)
         {
             Console.Clear();
@@ -261,6 +273,9 @@ namespace ConsoleApp
 
             return null;
         }
+        /// <summary>
+        /// Диалог редактирования юнита каталога. Пустое поле — «оставить прежнее значение».
+        /// </summary>
         static void EditCatalogUnit(Logic logic, IReadOnlyList<Entity> catalog)
         {
             Console.Clear();
@@ -315,6 +330,7 @@ namespace ConsoleApp
             Console.WriteLine(ok ? "\nЮнит обновлён!" : "\nОшибка: юнит не найден.");
             Console.ReadKey();
         }
+        /// <summary>Подменю выбора группировки армии (по расе или рангу).</summary>
         static void ShowGroupingMenu(Logic logic)
         {
             Console.Clear();

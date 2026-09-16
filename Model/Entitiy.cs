@@ -20,7 +20,7 @@ namespace Model
     }
     public class Entity
     {
-        public Entity(string name, Race race, Rank rank, int health, int damage, int defense)
+        public Entity(string name, Race race, Rank rank, int health, int damage, int defense, int price)
         {
             id = Guid.NewGuid();
             Name = name;
@@ -29,6 +29,7 @@ namespace Model
             Health = health;
             Damage = damage;
             Defense = defense;
+            Price = price;
             Level = 1;
         }
         public Entity(Entity entity)
@@ -40,20 +41,23 @@ namespace Model
             Health = entity.Health;
             Damage = entity.Damage;
             Defense = entity.Defense;
+            Price = entity.Price;
             Level = entity.Level;
         }
         public Guid id;
         public Race Race;
-        public Rank Rank { get; set; }
+        public Rank Rank;
         public string Name { get; set; }
-        public int Health { get; set; }
-        public int Damage { get; set; }
+        public int Health {  get; set; }
+        public int Damage {  get; set; }
         public int Defense { get; set; }
+        public int Price { get; set; }
         public int Level { get; set; }
-        public Entity GetClone()
+        public Entity Clone()
         {
             return new Entity(this);
         }
-        public string Info() { return $"{Enum.GetName(typeof(Race), Race)}: {Name}, Здоровье: {Health}, Урон: {Damage}, Защита {Defense}, Уровень: {Level}, Ранг: {Enum.GetName(typeof(Rank), Rank)}"; }
+        public string Info() { return $"{Enum.GetName(typeof(Race), Race)}: {Name}, Здоровье: {Health}, " +
+                $"Урон: {Damage}, Защита {Defense}, Уровень: {Level}, Ранг: {Enum.GetName(typeof(Rank), Rank)}, Цена: {Price}"; }
     }
 }

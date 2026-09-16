@@ -8,10 +8,23 @@ namespace Model
 {
     internal static class UnitCatalog
     {
-        public static IReadOnlyList<Entity> Units { get; } = new List<Entity>()
+        private static List<Entity> _units { get; } = new List<Entity>()
         {
-            new Entity("Скелет", Race.Нежить, Rank.Обычный, 100, 20, 10) { },
-            new Entity("Рыцарь", Race.Человек, Rank.Опытный, 100, 30, 5) { }
+            new Entity("Скелет", Race.Нежить, Rank.Обычный, 100, 20, 10, 15) { },
+            new Entity("Рыцарь", Race.Человек, Rank.Опытный, 100, 30, 5, 50) { }
         };
-    }
+
+        public static IReadOnlyList<Entity> Units => _units.AsReadOnly();
+
+        public static void AddUnit(Entity entity) 
+        {
+            _units.Add(entity);
+        }
+
+        public static Entity GetUnitById(Guid id) 
+        {
+            return _units.FirstOrDefault(g => g.id == id);
+        }
+    };
+        
 }

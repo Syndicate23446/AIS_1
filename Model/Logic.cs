@@ -1,14 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Model
 {
     public class Logic
     {
-        private List<Entity> _playerunits = new List<Entity>();
+        private List<Entity> _playerUnits = new List<Entity>();
         private int _gold = 500;
         public int Gold 
         { 
@@ -23,7 +21,7 @@ namespace Model
 
         public IReadOnlyList<Entity> GetPlayerUnits() 
         {
-            return _playerunits.AsReadOnly();
+            return _playerUnits.AsReadOnly();
         }
 
         public void AddUnitToCatalog(string name, Race race, Rank rank, int health, int damage, int defense, int price) 
@@ -31,7 +29,27 @@ namespace Model
             Entity newUnit = new Entity(name, race, rank, health, damage, defense, price);
             UnitCatalog.AddUnit(newUnit);
         }
-
+        public List<Entity> GetAffordableUnits()
+        {
+            return UnitCatalog.Units
+                .Where(u => u.Price <= _gold)
+                .ToList();
+        }
+        public List<Entity> GetUnitsByRace(Race race)
+        {
+            return UnitCatalog.Units
+                .Where(u => u.Race == race)
+                .ToList();
+        }
+        public bool RemovePlayerUnit(Guid id)
+        {
+            var unit = _playerUnits.FirstOrDefault(e => e.id == id);
+            if (unit != null)
+            {
+                _playerUnits.Remove(unit);
+            }
+            return false;
+        }
         public bool BuyUnit(Guid unitId) 
         {
             Entity temp = UnitCatalog.GetUnitById(unitId);
@@ -39,33 +57,45 @@ namespace Model
             if ((temp == null) || (temp.Price > Gold)) { return false; }
 
             _gold -= temp.Price;
-            _playerunits.Add(temp.Clone());
+            _playerUnits.Add(temp.Clone());
             return true;
         }
 
         public bool SellPlayerUnit(Guid unitId)
         {
-            Entity unit = _playerunits.FirstOrDefault(a => a.id == unitId);
+            Entity unit = _playerUnits.FirstOrDefault(a => a.id == unitId);
             if (unit != null) 
             {
-                _playerunits.Remove(unit);
-                _gold += unit.Price;
+                _playerUnits.Remove(unit);
+                _gold += unit.Price/2;
 
                 return true;
             }
             return false;
         }
 
-        public Dictionary<Race, List<Entity>> GetPlayerUnitsByRace() 
+        public bool EditCatalogUnit(Guid id, int health, int damage, int defense, int price)
         {
-            return _playerunits.GroupBy(u => u.Race).ToDictionary(a => a.Key , a => a.ToList());
+            var old = UnitCatalog.GetUnitById(id);
+            if (old == null) return false;
+
+            var updated = new Entity(old.Name, old.Race, old.Rank, health, damage, defense, price);
+            updated.id = id;           
+
+            return UnitCatalog.UpdateUnit(updated);
         }
 
-        public Dictionary<Race, List<Entity>> GetCatalogUnitsByRace()
+        public Dictionary<Race, List<Entity>> GetPlayerUnitsByRace()
         {
-            return UnitCatalog.Units.GroupBy(u => u.Race).ToDictionary(a => a.Key, a => a.ToList());
+            return _playerUnits.GroupBy(u => u.Race)
+                               .ToDictionary(g => g.Key, g => g.ToList());
         }
 
+        public Dictionary<Rank, List<Entity>> GetPlayerUnitsByRank()
+        {
+            return _playerUnits.GroupBy(u => u.Rank)
+                               .ToDictionary(g => g.Key, g => g.ToList());
+        }
 
 
         //public List<(string, Guid)> GetUnitCatalog()

@@ -1,6 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Diagnostics;
 
 namespace Model
 {
@@ -22,6 +20,17 @@ namespace Model
     {
         public Entity(string name, Race race, Rank rank, int health, int damage, int defense, int price)
         {
+            if (string.IsNullOrWhiteSpace(name))
+                throw new ArgumentException("Имя не может быть пустым");
+            if (health < 1)
+                throw new ArgumentException("Здоровье должно быть >= 1");
+            if (damage < 0)
+                throw new ArgumentException("Урон не может быть отрицательным");
+            if (defense < 0)
+                throw new ArgumentException("Защита не может быть отрицательной");
+            if (price < 1)
+                throw new ArgumentException("Цена должна быть >= 1");
+
             id = Guid.NewGuid();
             Name = name;
             Race = race;

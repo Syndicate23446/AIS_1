@@ -30,17 +30,20 @@
         {
             this.button_Shop = new System.Windows.Forms.Button();
             this.listView_PlayerUnits = new System.Windows.Forms.ListView();
-            this.listBox_GroupBy = new System.Windows.Forms.ListBox();
-            this.checkBox_Group = new System.Windows.Forms.CheckBox();
-            this.listBox_SortBy = new System.Windows.Forms.ListBox();
-            this.checkBox_Sort = new System.Windows.Forms.CheckBox();
-            this.button_Sell = new System.Windows.Forms.Button();
             this.column_Name = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.column_Level = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.column_Health = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.column_Damage = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.column_Defense = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
+            this.listBox_GroupBy = new System.Windows.Forms.ListBox();
+            this.checkBox_Group = new System.Windows.Forms.CheckBox();
+            this.listBox_SortBy = new System.Windows.Forms.ListBox();
+            this.checkBox_Sort = new System.Windows.Forms.CheckBox();
+            this.button_Sell = new System.Windows.Forms.Button();
             this.label_Gold = new System.Windows.Forms.Label();
+            this.checkBox_Filter = new System.Windows.Forms.CheckBox();
+            this.listBox_FilterValue = new System.Windows.Forms.ListBox();
+            this.listBox_FilteredBy = new System.Windows.Forms.ListBox();
             this.SuspendLayout();
             // 
             // button_Shop
@@ -70,57 +73,6 @@
             this.listView_PlayerUnits.UseCompatibleStateImageBehavior = false;
             this.listView_PlayerUnits.View = System.Windows.Forms.View.Details;
             // 
-            // listBox_GroupBy
-            // 
-            this.listBox_GroupBy.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
-            this.listBox_GroupBy.FormattingEnabled = true;
-            this.listBox_GroupBy.ItemHeight = 16;
-            this.listBox_GroupBy.Location = new System.Drawing.Point(131, 450);
-            this.listBox_GroupBy.Name = "listBox_GroupBy";
-            this.listBox_GroupBy.Size = new System.Drawing.Size(89, 20);
-            this.listBox_GroupBy.TabIndex = 16;
-            // 
-            // checkBox_Group
-            // 
-            this.checkBox_Group.AutoSize = true;
-            this.checkBox_Group.Location = new System.Drawing.Point(55, 453);
-            this.checkBox_Group.Name = "checkBox_Group";
-            this.checkBox_Group.Size = new System.Drawing.Size(69, 17);
-            this.checkBox_Group.TabIndex = 15;
-            this.checkBox_Group.Text = "Group by";
-            this.checkBox_Group.UseVisualStyleBackColor = true;
-            // 
-            // listBox_SortBy
-            // 
-            this.listBox_SortBy.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
-            this.listBox_SortBy.FormattingEnabled = true;
-            this.listBox_SortBy.ItemHeight = 16;
-            this.listBox_SortBy.Location = new System.Drawing.Point(131, 424);
-            this.listBox_SortBy.Name = "listBox_SortBy";
-            this.listBox_SortBy.Size = new System.Drawing.Size(89, 20);
-            this.listBox_SortBy.TabIndex = 14;
-            // 
-            // checkBox_Sort
-            // 
-            this.checkBox_Sort.AutoSize = true;
-            this.checkBox_Sort.Location = new System.Drawing.Point(55, 427);
-            this.checkBox_Sort.Name = "checkBox_Sort";
-            this.checkBox_Sort.Size = new System.Drawing.Size(59, 17);
-            this.checkBox_Sort.TabIndex = 13;
-            this.checkBox_Sort.Text = "Sort by";
-            this.checkBox_Sort.UseVisualStyleBackColor = true;
-            // 
-            // button_Sell
-            // 
-            this.button_Sell.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
-            this.button_Sell.Location = new System.Drawing.Point(42, 39);
-            this.button_Sell.Name = "button_Sell";
-            this.button_Sell.Size = new System.Drawing.Size(75, 34);
-            this.button_Sell.TabIndex = 18;
-            this.button_Sell.Text = "Sell";
-            this.button_Sell.UseVisualStyleBackColor = true;
-            this.button_Sell.Click += new System.EventHandler(this.button_Sell_Click);
-            // 
             // column_Name
             // 
             this.column_Name.Text = "Name";
@@ -141,6 +93,61 @@
             // 
             this.column_Defense.Text = "Defense";
             // 
+            // listBox_GroupBy
+            // 
+            this.listBox_GroupBy.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
+            this.listBox_GroupBy.FormattingEnabled = true;
+            this.listBox_GroupBy.ItemHeight = 16;
+            this.listBox_GroupBy.Location = new System.Drawing.Point(107, 453);
+            this.listBox_GroupBy.Name = "listBox_GroupBy";
+            this.listBox_GroupBy.Size = new System.Drawing.Size(89, 20);
+            this.listBox_GroupBy.TabIndex = 16;
+            this.listBox_GroupBy.SelectedIndexChanged += new System.EventHandler(this.listBox_GroupBy_SelectedIndexChanged);
+            // 
+            // checkBox_Group
+            // 
+            this.checkBox_Group.AutoSize = true;
+            this.checkBox_Group.Location = new System.Drawing.Point(31, 456);
+            this.checkBox_Group.Name = "checkBox_Group";
+            this.checkBox_Group.Size = new System.Drawing.Size(69, 17);
+            this.checkBox_Group.TabIndex = 15;
+            this.checkBox_Group.Text = "Group by";
+            this.checkBox_Group.UseVisualStyleBackColor = true;
+            this.checkBox_Group.CheckedChanged += new System.EventHandler(this.checkBox_Group_CheckedChanged);
+            // 
+            // listBox_SortBy
+            // 
+            this.listBox_SortBy.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
+            this.listBox_SortBy.FormattingEnabled = true;
+            this.listBox_SortBy.ItemHeight = 16;
+            this.listBox_SortBy.Location = new System.Drawing.Point(107, 427);
+            this.listBox_SortBy.Name = "listBox_SortBy";
+            this.listBox_SortBy.Size = new System.Drawing.Size(89, 20);
+            this.listBox_SortBy.TabIndex = 14;
+            this.listBox_SortBy.SelectedIndexChanged += new System.EventHandler(this.listBox_SortBy_SelectedIndexChanged);
+            // 
+            // checkBox_Sort
+            // 
+            this.checkBox_Sort.AutoSize = true;
+            this.checkBox_Sort.Location = new System.Drawing.Point(31, 430);
+            this.checkBox_Sort.Name = "checkBox_Sort";
+            this.checkBox_Sort.Size = new System.Drawing.Size(59, 17);
+            this.checkBox_Sort.TabIndex = 13;
+            this.checkBox_Sort.Text = "Sort by";
+            this.checkBox_Sort.UseVisualStyleBackColor = true;
+            this.checkBox_Sort.CheckedChanged += new System.EventHandler(this.checkBox_Sort_CheckedChanged);
+            // 
+            // button_Sell
+            // 
+            this.button_Sell.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
+            this.button_Sell.Location = new System.Drawing.Point(42, 39);
+            this.button_Sell.Name = "button_Sell";
+            this.button_Sell.Size = new System.Drawing.Size(75, 34);
+            this.button_Sell.TabIndex = 18;
+            this.button_Sell.Text = "Sell";
+            this.button_Sell.UseVisualStyleBackColor = true;
+            this.button_Sell.Click += new System.EventHandler(this.button_Sell_Click);
+            // 
             // label_Gold
             // 
             this.label_Gold.AutoSize = true;
@@ -151,12 +158,46 @@
             this.label_Gold.TabIndex = 19;
             this.label_Gold.Text = "Gold";
             // 
+            // checkBox_Filter
+            // 
+            this.checkBox_Filter.AutoSize = true;
+            this.checkBox_Filter.Location = new System.Drawing.Point(224, 430);
+            this.checkBox_Filter.Name = "checkBox_Filter";
+            this.checkBox_Filter.Size = new System.Drawing.Size(60, 17);
+            this.checkBox_Filter.TabIndex = 22;
+            this.checkBox_Filter.Text = "Filtered";
+            this.checkBox_Filter.UseVisualStyleBackColor = true;
+            // 
+            // listBox_FilterValue
+            // 
+            this.listBox_FilterValue.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
+            this.listBox_FilterValue.FormattingEnabled = true;
+            this.listBox_FilterValue.ItemHeight = 16;
+            this.listBox_FilterValue.Location = new System.Drawing.Point(289, 453);
+            this.listBox_FilterValue.Name = "listBox_FilterValue";
+            this.listBox_FilterValue.Size = new System.Drawing.Size(89, 20);
+            this.listBox_FilterValue.TabIndex = 21;
+            // 
+            // listBox_FilteredBy
+            // 
+            this.listBox_FilteredBy.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
+            this.listBox_FilteredBy.FormattingEnabled = true;
+            this.listBox_FilteredBy.ItemHeight = 16;
+            this.listBox_FilteredBy.Location = new System.Drawing.Point(289, 427);
+            this.listBox_FilteredBy.Name = "listBox_FilteredBy";
+            this.listBox_FilteredBy.Size = new System.Drawing.Size(89, 20);
+            this.listBox_FilteredBy.TabIndex = 20;
+            this.listBox_FilteredBy.SelectedIndexChanged += new System.EventHandler(this.listBox_FilteredBy_SelectedIndexChanged);
+            // 
             // MainForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.SystemColors.ActiveCaption;
             this.ClientSize = new System.Drawing.Size(414, 491);
+            this.Controls.Add(this.checkBox_Filter);
+            this.Controls.Add(this.listBox_FilterValue);
+            this.Controls.Add(this.listBox_FilteredBy);
             this.Controls.Add(this.label_Gold);
             this.Controls.Add(this.button_Sell);
             this.Controls.Add(this.listBox_GroupBy);
@@ -189,5 +230,8 @@
         private System.Windows.Forms.ColumnHeader column_Damage;
         private System.Windows.Forms.ColumnHeader column_Defense;
         private System.Windows.Forms.Label label_Gold;
+        private System.Windows.Forms.CheckBox checkBox_Filter;
+        private System.Windows.Forms.ListBox listBox_FilterValue;
+        private System.Windows.Forms.ListBox listBox_FilteredBy;
     }
 }

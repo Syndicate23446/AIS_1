@@ -22,11 +22,30 @@ namespace WindowsFormsApp
             RedrawForm();
         }
 
+        internal IReadOnlyList<Entity> ShownEntities;
+        protected Action ListViewOut;
+
         public void RedrawForm()
         {
             label_Gold.Text = $"Gold: {logic.Gold}";
+            RedrawListView();
+        }
+
+        public void RedrawListView()
+        {
+            IReadOnlyList<Entity> entities;
+            if (checkBox_Sort.Checked)
+            {
+                entities = logic.GetUnitCatalog().OrderBy(e => e.Name).ToList();
+            }
+            else
+            {
+                entities = logic.GetUnitCatalog();
+            }
+
+            ShownEntities = entities;
             listView_PlayerUnits.Items.Clear();
-            foreach (var unit in logic.GetPlayerUnits())
+            foreach (var unit in ShownEntities)
             {
                 var item = new ListViewItem(unit.Name);
                 item.SubItems.Add(unit.Level.ToString());
@@ -60,10 +79,33 @@ namespace WindowsFormsApp
                 var unitToSell = logic.GetPlayerUnits().FirstOrDefault(u => u.Name == unitName);
                 if (unitToSell != null)
                 {
-                    logic.SellUnit(unitToSell.id);
+                    logic.SellPlayerUnit(unitToSell.id);
                     RedrawForm();
                 }
             }
+        }
+
+        private void checkBox_Sort_CheckedChanged(object sender, EventArgs e)
+        {
+            RedrawForm();
+        }
+        private void listBox_SortBy_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            RedrawForm();
+        }
+
+        private void checkBox_Group_CheckedChanged(object sender, EventArgs e)
+        {
+            RedrawForm();
+        }
+        private void listBox_GroupBy_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            RedrawForm();
+        }
+
+        private void listBox_FilteredBy_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            RedrawForm();
         }
     }
 }

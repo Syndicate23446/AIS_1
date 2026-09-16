@@ -124,5 +124,10 @@ namespace WindowsFormsApp
             Entity selectedEntity = ShownEntities[SelectedItems[0].Index];
             //logic
         }
+
+        private void listBox1_SelectedIndexChanged(object sender, EventArgs e)
+        {
+
+        }
     }
 }

@@ -14,7 +14,7 @@ namespace Model
                 StateChanged += handlers[i];
             }
         }
-        private List<Entity> _playerunits = new List<Entity>();
+        private List<Entity> _playerUnits = new List<Entity>();
         private int _gold = 500;
         public int Gold 
         { 

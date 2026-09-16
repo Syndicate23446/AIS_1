@@ -17,6 +17,7 @@ namespace Model
         /// </summary>
         public static IReadOnlyList<Entity> Units => _units.AsReadOnly();
         /// <summary>Добавляет нового юнита в каталог магазина.</summary>
+        /// <param name="entity">Сущность <see cref="Entity"/></param>
         public static void AddUnit(Entity entity) 
         {
             _units.Add(entity);
@@ -25,6 +26,8 @@ namespace Model
         /// Возвращает юнита по идентификатору.
         /// Если юнита с таким id нет — возвращает null.
         /// </summary>
+        /// <param name="id">ID юнита</param>
+        /// <returns>Сущность Entity</returns>
         public static Entity GetUnitById(Guid id) 
         {
             return _units.FirstOrDefault(g => g.id == id);
@@ -32,6 +35,7 @@ namespace Model
         /// <summary>
         /// Заменяет существующего юнита (по совпадению id) на обновлённого.
         /// </summary>
+        /// <param name="updated">Юнит, по данным которого произойдёт обновление</param>
         /// <returns>true, если юнит найден и обновлён; иначе false.</returns>
         public static bool UpdateUnit(Entity updated)
         {
@@ -40,6 +44,5 @@ namespace Model
             _units[index] = updated;
             return true;
         }
-    };
-        
+    };   
 }

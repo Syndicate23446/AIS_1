@@ -7,6 +7,7 @@ namespace ConsoleApp
 {
     internal class Program
     {
+
         static void Main(string[] args)
         {
             Logic logic = new Logic();
@@ -40,8 +41,9 @@ namespace ConsoleApp
             }
         }
         /// <summary>
-        /// Диалог магазина: список каталога, покупка, добавление, редактирование
+        /// Метод магазина
         /// </summary>
+        /// <param name="logic">На вход идёт экземпляр логики</param>
         static void ShopMenu(Logic logic)
         {
             List<Entity> filtered = null;
@@ -119,8 +121,9 @@ namespace ConsoleApp
             }
         }
         /// <summary>
-        /// Диалог армии игрока: просмотр, сортировка, группировка, продажа.
+        /// Диалог со списком армии игрока
         /// </summary>
+        /// <param name="logic">На вход идёт экземпляр логики</param>
         static void ArmyMenu(Logic logic)
         {
             while (true)
@@ -171,7 +174,10 @@ namespace ConsoleApp
                 }
             }
         }
-        /// <summary>Подменю выбора сортировки армии. Сортирует список через LINQ и выводит результат.</summary>
+        /// <summary>
+        /// Подменю выбора сортировки армии. Сортирует список через LINQ и выводит результат.
+        /// </summary>
+        /// <param name="logic">На вход идёт экземпляр логики</param>
         static void ShowSortMenu(Logic logic)
         {
             Console.Clear();
@@ -218,8 +224,9 @@ namespace ConsoleApp
         }
         /// <summary>
         /// Диалог создания нового юнита: запрашивает характеристики с проверкой ввода
-        /// и передаёт их в <see cref="Logic.AddUnitToCatalog"/>.
+        /// и передаёт их в <see cref="Logic.AddUnitToCatalog"
         /// </summary>
+        /// <param name="logic">На вход идёт экземпляр логики</param>
         static void AddCustomUnit(Logic logic)
         {
             Console.Clear();
@@ -242,6 +249,8 @@ namespace ConsoleApp
         /// Подменю фильтрации каталога. Возвращает отфильтрованный список
         /// или null, если пользователь отменил выбор.
         /// </summary>
+        /// <param name="logic">На вход идёт экземпляр логики</param>
+        /// <returns></returns>
         static List<Entity> FilterMenu(Logic logic)
         {
             Console.Clear();
@@ -276,6 +285,8 @@ namespace ConsoleApp
         /// <summary>
         /// Диалог редактирования юнита каталога. Пустое поле — «оставить прежнее значение».
         /// </summary>
+        /// <param name="logic">Экземпляр логики</param>
+        /// <param name="catalog">Каталог юнитов</param>
         static void EditCatalogUnit(Logic logic, IReadOnlyList<Entity> catalog)
         {
             Console.Clear();
@@ -330,7 +341,10 @@ namespace ConsoleApp
             Console.WriteLine(ok ? "\nЮнит обновлён!" : "\nОшибка: юнит не найден.");
             Console.ReadKey();
         }
-        /// <summary>Подменю выбора группировки армии (по расе или рангу).</summary>
+        /// <summary>
+        /// Подменю выбора группировки армии (по расе или рангу).
+        /// </summary>
+        /// <param name="logic">Экземпляр логики</param>
         static void ShowGroupingMenu(Logic logic)
         {
             Console.Clear();
@@ -362,6 +376,11 @@ namespace ConsoleApp
                     Console.WriteLine($" - {unit.Name}");
             }
         }
+        /// <summary>
+        /// Читает введённую из консоли строку и выводит сообщение, если она пуста, пока не будет введена непустая строка
+        /// </summary>
+        /// <param name="prompt">Сообщение на вывод пользователю</param>
+        /// <returns>Строку</returns>
         static string ReadNonEmptyString(string prompt)
         {
             while (true)
@@ -373,7 +392,12 @@ namespace ConsoleApp
                 Console.WriteLine("Ошибка: строка не может быть пустой. Повторите.");
             }
         }
-
+        /// <summary>
+        /// Выводит сообщение на экран и принимает число из строки до тех пор, пока она не будет больше минимального
+        /// </summary>
+        /// <param name="prompt">Сообщение пользователю</param>
+        /// <param name="min">Минимальное значение</param>
+        /// <returns>Целое число</returns>
         static int ReadIntMin(string prompt, int min)
         {
             while (true)
@@ -386,7 +410,13 @@ namespace ConsoleApp
                 Console.WriteLine($"Ошибка: нужно целое число >= {min}. Повторите.");
             }
         }
-
+        /// <summary>
+        /// Выводит сообщение пользователю и список доступных Enum для ввода, также читает строку до тех пор, 
+        /// пока не будет введён корректный Enum
+        /// </summary>
+        /// <typeparam name="T">Enum, который должен быть введён</typeparam>
+        /// <param name="label">Сообщение пользователю</param>
+        /// <returns>Enum</returns>
         static T ReadEnum<T>(string label) where T : struct, Enum
         {
             string options = string.Join(", ", Enum.GetNames(typeof(T)));

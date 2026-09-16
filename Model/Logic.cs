@@ -14,12 +14,18 @@ namespace Model
             set { _gold = value; }      
             get { return _gold; }
         }
-        /// <summary>Возвращает каталог юнитов, доступных для покупки.</summary>
+        /// <summary>
+        /// Возвращает каталог юнитов, доступных для покупки.
+        /// </summary>
+        /// <returns>Список</returns>
         public IReadOnlyList<Entity> GetUnitCatalog() 
         {
             return UnitCatalog.Units;
         }
-        /// <summary>Возвращает список купленных игроком юнитов (только для чтения).</summary>
+        /// <summary>
+        /// Возвращает список купленных игроком юнитов (только для чтения).
+        /// </summary>
+        /// <returns>Список</returns>
         public IReadOnlyList<Entity> GetPlayerUnits() 
         {
             return _playerUnits.AsReadOnly();
@@ -27,6 +33,13 @@ namespace Model
         /// <summary>
         /// Создаёт нового юнита и добавляет его в общий каталог магазина.
         /// </summary>
+        /// <param name="name">Имя юнита</param>
+        /// <param name="race">Раса юнита</param>
+        /// <param name="rank">Ранг юнита</param>
+        /// <param name="health">Здоровье юнита</param>
+        /// <param name="damage">Урон юнита</param>
+        /// <param name="defense">Защита юинта</param>
+        /// <param name="price">Цена юнита</param>
         public void AddUnitToCatalog(string name, Race race, Rank rank, int health, int damage, int defense, int price) 
         {
             Entity newUnit = new Entity(name, race, rank, health, damage, defense, price);
@@ -35,13 +48,18 @@ namespace Model
         /// <summary>
         /// Возвращает юнитов каталога, цена которых не превышает текущее золото игрока.
         /// </summary>
+        /// <returns>Список</returns>
         public List<Entity> GetAffordableUnits()
         {
             return UnitCatalog.Units
                 .Where(u => u.Price <= _gold)
                 .ToList();
         }
-        /// <summary>Возвращает юнитов каталога указанной расы.</summary>
+        /// <summary>
+        /// Возвращает юнитов каталога указанной расы.
+        /// </summary>
+        /// <param name="race">Раса юнитов</param>
+        /// <returns>Список</returns>
         public List<Entity> GetUnitsByRace(Race race)
         {
             return UnitCatalog.Units
@@ -51,6 +69,7 @@ namespace Model
         /// <summary>
         /// Удаляет юнита из армии игрока по идентификатору, без возврата золота.
         /// </summary>
+        /// <param name="id">ID юнита</param>
         /// <returns>true, если юнит найден и удалён; иначе false.</returns>
         public bool RemovePlayerUnit(Guid id)
         {
@@ -64,6 +83,7 @@ namespace Model
         /// <summary>
         /// Покупает юнита из каталога: списывает цену из золота и добавляет копию в армию.
         /// </summary>
+        /// <param name="unitId">ID юнита</param>
         /// <returns>false, если юнита нет в каталоге или не хватает золота.</returns>
         public bool BuyUnit(Guid unitId) 
         {
@@ -78,6 +98,7 @@ namespace Model
         /// <summary>
         /// Продаёт юнита из армии: удаляет его и возвращает половину цены в золото.
         /// </summary>
+        /// <param name="unitId">ID юнита</param>
         /// <returns>false, если юнит с таким id не найден.</returns>
         public bool SellPlayerUnit(Guid unitId)
         {
@@ -95,6 +116,11 @@ namespace Model
         /// Обновляет характеристики юнита в каталоге.
         /// Меняются только здоровье, урон, защита и цена; имя, раса, ранг и id сохраняются.
         /// </summary>
+        /// <param name="id">ID юнита</param>
+        /// <param name="health">Здоровье юнита</param>
+        /// <param name="damage">Урон юнита</param>
+        /// <param name="defense">Защита юнита</param>
+        /// <param name="price">Цена юнита</param>
         /// <returns>false, если юнит с таким id не найден.</returns>
         public bool EditCatalogUnit(Guid id, int health, int damage, int defense, int price)
         {
@@ -107,12 +133,14 @@ namespace Model
             return UnitCatalog.UpdateUnit(updated);
         }
         /// <summary>Группирует армию игрока по расе.</summary>
+        /// <returns>Словарь с ключом по расе</returns>
         public Dictionary<Race, List<Entity>> GetPlayerUnitsByRace()
         {
             return _playerUnits.GroupBy(u => u.Race)
                                .ToDictionary(g => g.Key, g => g.ToList());
         }
         /// <summary>Группирует армию игрока по рангу.</summary>
+        /// <returns>Словарь с ключом по расе</returns>
         public Dictionary<Rank, List<Entity>> GetPlayerUnitsByRank()
         {
             return _playerUnits.GroupBy(u => u.Rank)

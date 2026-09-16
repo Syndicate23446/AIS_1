@@ -56,6 +56,7 @@ namespace Model
         /// Создаёт копию существующего юнита с новым идентификатором.
         /// Используется при покупке, чтобы копия в армии не ссылалась на шаблон каталога.
         /// </summary>
+        /// <param name="entity">Сущность Entity</param>
         public Entity(Entity entity)
         {
             id = Guid.NewGuid();
@@ -88,6 +89,7 @@ namespace Model
         /// <summary>
         /// Возвращает строку с краткой информацией о юните для отображения в консоли.
         /// </summary>
+        /// <returns>Строка с информацией</returns>
         public string Info() { return $"{Enum.GetName(typeof(Race), Race)}: {Name}, Здоровье: {Health}, " +
                 $"Урон: {Damage}, Защита {Defense}, Уровень: {Level}, Ранг: {Enum.GetName(typeof(Rank), Rank)}, Цена: {Price}"; }
     }

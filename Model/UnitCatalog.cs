@@ -11,18 +11,28 @@ namespace Model
             new Entity("Скелет", Race.Нежить, Rank.Обычный, 100, 20, 10, 15) { },
             new Entity("Рыцарь", Race.Человек, Rank.Опытный, 100, 30, 5, 50) { }
         };
-
+        /// <summary>
+        /// Список всех юнитов каталога, доступный только для чтения.
+        /// Изменять каталог можно только через <see cref="AddUnit"/> и <see cref="UpdateUnit"/>.
+        /// </summary>
         public static IReadOnlyList<Entity> Units => _units.AsReadOnly();
-
+        /// <summary>Добавляет нового юнита в каталог магазина.</summary>
         public static void AddUnit(Entity entity) 
         {
             _units.Add(entity);
         }
-
+        /// <summary>
+        /// Возвращает юнита по идентификатору.
+        /// Если юнита с таким id нет — возвращает null.
+        /// </summary>
         public static Entity GetUnitById(Guid id) 
         {
             return _units.FirstOrDefault(g => g.id == id);
         }
+        /// <summary>
+        /// Заменяет существующего юнита (по совпадению id) на обновлённого.
+        /// </summary>
+        /// <returns>true, если юнит найден и обновлён; иначе false.</returns>
         public static bool UpdateUnit(Entity updated)
         {
             int index = _units.FindIndex(u => u.id == updated.id);

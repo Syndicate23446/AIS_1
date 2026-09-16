@@ -18,7 +18,6 @@ namespace Model
         Опытный,
         Ветеран
     }
-    public
     public class Entity
     {
         public Entity(string name, Race race, Rank rank, int health, int damage, int defense)

@@ -8,32 +8,34 @@ namespace Model
 {
     public class Logic
     {
-        private List<Entity> _entites = new List<Entity>{ };
-        
-        public List<string> GetUnitCatalog()
+        private Entity entity;
+        public List<(string, Guid)> GetUnitCatalog()
         {
-            List<string> catalog = new List<string>();
+            List<(string, Guid)> catalog = new List<(string, Guid)>();
             foreach (var unit in UnitCatalog.Units)
             {
-                catalog.Add(unit.Info());
+                catalog.Add((unit.Info(), unit.id));
             }
             return catalog;
         }
-        public void AddEntityFromCatalog(int index)
+        public void AddEntityFromCatalog(Guid id)
         {
-            if (index >= 0 && index < UnitCatalog.Units.Count)
-            {
-                _entites.Add(UnitCatalog.Units[index].GetClone());
-            }
+            entity = UnitCatalog.Units.FirstOrDefault(u => u.id == id)?.GetClone();
         }
-        public void AddEntity(Entity entity)
+        public void NewEntity(Entity entity)
         {
-            _entites.Add(entity);
+            this.entity = entity;
         }
         public void RemoveEntity(Guid id)
         {
-            _entites.RemoveAll(e => e.id == id);
+            if (this.entity != null && this.entity.id == id)
+            {
+                this.entity = null;
+            }
         }
-        public List<string> 
+        public void EditEntity(int index)
+        {
+
+        }
     }
 }

@@ -8,6 +8,14 @@ namespace Model
 {
     public class Logic
     {
+        public event Action StateChanged;
+        public void SubscribeToStateChanged(params Action[] handlers)
+        {
+            for (int i = 0; i < handlers.Length; i++)
+            {
+                StateChanged += handlers[i];
+            }
+        }
         private List<Entity> _playerunits = new List<Entity>();
         private int _gold = 500;
         public int Gold 

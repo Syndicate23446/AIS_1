@@ -1,4 +1,5 @@
 <Solution>
   <Project Path="ConsoleApp/ConsoleApp.csproj" Id="01960990-7e04-4dc3-8e2d-4ae0160f3765" />
   <Project Path="Model/Model.csproj" Id="73a37902-93e8-431e-8a39-dd1cbc4eb203" />
+  <Project Path="WindowsFormsApp/WindowsFormsApp.csproj" Id="51c486a8-fe28-4e59-902e-2a59ebf1dda1" />
 </Solution>

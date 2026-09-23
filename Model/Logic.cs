@@ -1,11 +1,14 @@
-﻿using System;
+﻿using AIS_1;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
 namespace Model
 {
-    public class Logic
+    public class Logic : IDisposable
     {
+        private readonly GameTimer _tickTimer;
+        private bool _isDisposed;
         public event Action StateChanged;
         public void SubscribeToStateChanged(params Action[] handlers)
         {
@@ -14,9 +17,24 @@ namespace Model
                 StateChanged += handlers[i];
             }
         }
+        public void SubsribeToTick(params Action[] handlers)
+        {
+            for (int i = 0; i < handlers.Length; i++)
+            {
+                _tickTimer.OnTick += handlers[i];
+            }
+        }
+        public Logic()
+        {
+            _isDisposed = false;
+            _tickTimer = new GameTimer(TimeSpan.FromSeconds(1));
+            _tickTimer.Start();
+        }
         private List<Entity> _playerUnits = new List<Entity>();
         private int _gold = 500;
-        /// <summary>Текущее количество золота игрока.</summary>
+        /// <summary>
+        /// Текущее количество золота игрока
+        /// </summary>
         public int Gold 
         { 
             set { _gold = value; }      
@@ -169,6 +187,14 @@ namespace Model
         {
             return _playerUnits.GroupBy(u => u.Rank)
                                .ToDictionary(g => g.Key, g => g.ToList());
+        }
+
+        public void Dispose()
+        {
+            if (_isDisposed) return;
+            _tickTimer.Dispose();
+
+            _isDisposed = true;
         }
     }
 }

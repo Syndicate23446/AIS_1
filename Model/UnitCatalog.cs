@@ -8,8 +8,8 @@ namespace Model
     {
         private static List<Entity> _units { get; } = new List<Entity>()
         {
-            new Entity("Скелет", Race.Нежить, Rank.Обычный, 100, 20, 10, 15) { },
-            new Entity("Рыцарь", Race.Человек, Rank.Опытный, 100, 30, 5, 50) { }
+            new Entity("Скелет", Race.Нежить, Rank.Обычный, 15) { },
+            new Entity("Рыцарь", Race.Человек, Rank.Опытный, 50) { }
         };
         /// <summary>
         /// Список всех юнитов каталога, доступный только для чтения.

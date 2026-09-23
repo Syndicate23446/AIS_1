@@ -28,86 +28,120 @@
         /// </summary>
         private void InitializeComponent()
         {
-            this.textBox_Info = new System.Windows.Forms.TextBox();
-            this.Button_Edit = new System.Windows.Forms.Button();
-            this.listView_Info = new System.Windows.Forms.ListView();
-            this.Property = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
-            this.Value = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
-            this.textBox_Input = new System.Windows.Forms.TextBox();
-            this.Label_Input = new System.Windows.Forms.Label();
+            this.textBox_HealthInput = new System.Windows.Forms.TextBox();
+            this.textBox_DefenseInput = new System.Windows.Forms.TextBox();
+            this.textBox_DamageInput = new System.Windows.Forms.TextBox();
+            this.textBox_PriceInput = new System.Windows.Forms.TextBox();
+            this.labelHealth = new System.Windows.Forms.Label();
+            this.label_Defense = new System.Windows.Forms.Label();
+            this.label_Damage = new System.Windows.Forms.Label();
+            this.label_Price = new System.Windows.Forms.Label();
+            this.button_Apply = new System.Windows.Forms.Button();
             this.SuspendLayout();
             // 
-            // textBox_Info
+            // textBox_HealthInput
             // 
-            this.textBox_Info.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F);
-            this.textBox_Info.Location = new System.Drawing.Point(41, 32);
-            this.textBox_Info.Name = "textBox_Info";
-            this.textBox_Info.ReadOnly = true;
-            this.textBox_Info.Size = new System.Drawing.Size(109, 26);
-            this.textBox_Info.TabIndex = 8;
+            this.textBox_HealthInput.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F);
+            this.textBox_HealthInput.Location = new System.Drawing.Point(129, 54);
+            this.textBox_HealthInput.Name = "textBox_HealthInput";
+            this.textBox_HealthInput.Size = new System.Drawing.Size(131, 26);
+            this.textBox_HealthInput.TabIndex = 3;
+            this.textBox_HealthInput.TextChanged += new System.EventHandler(this.textBox_HealthInput_TextChanged);
             // 
-            // Button_Edit
+            // textBox_DefenseInput
             // 
-            this.Button_Edit.Location = new System.Drawing.Point(294, 29);
-            this.Button_Edit.Name = "Button_Edit";
-            this.Button_Edit.Size = new System.Drawing.Size(82, 29);
-            this.Button_Edit.TabIndex = 6;
-            this.Button_Edit.Text = "Edit";
-            this.Button_Edit.UseVisualStyleBackColor = true;
+            this.textBox_DefenseInput.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F);
+            this.textBox_DefenseInput.Location = new System.Drawing.Point(129, 118);
+            this.textBox_DefenseInput.Name = "textBox_DefenseInput";
+            this.textBox_DefenseInput.Size = new System.Drawing.Size(131, 26);
+            this.textBox_DefenseInput.TabIndex = 5;
+            this.textBox_DefenseInput.TextChanged += new System.EventHandler(this.textBox_DefenseInput_TextChanged);
             // 
-            // listView_Info
+            // textBox_DamageInput
             // 
-            this.listView_Info.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
-            this.Property,
-            this.Value});
-            this.listView_Info.HideSelection = false;
-            this.listView_Info.Location = new System.Drawing.Point(41, 64);
-            this.listView_Info.Name = "listView_Info";
-            this.listView_Info.Size = new System.Drawing.Size(335, 393);
-            this.listView_Info.TabIndex = 5;
-            this.listView_Info.UseCompatibleStateImageBehavior = false;
-            this.listView_Info.View = System.Windows.Forms.View.Details;
+            this.textBox_DamageInput.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F);
+            this.textBox_DamageInput.Location = new System.Drawing.Point(129, 86);
+            this.textBox_DamageInput.Name = "textBox_DamageInput";
+            this.textBox_DamageInput.Size = new System.Drawing.Size(131, 26);
+            this.textBox_DamageInput.TabIndex = 4;
+            this.textBox_DamageInput.TextChanged += new System.EventHandler(this.textBox_DamageInput_TextChanged);
             // 
-            // Property
+            // textBox_PriceInput
             // 
-            this.Property.Text = "Property";
-            this.Property.Width = 165;
+            this.textBox_PriceInput.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F);
+            this.textBox_PriceInput.Location = new System.Drawing.Point(129, 150);
+            this.textBox_PriceInput.Name = "textBox_PriceInput";
+            this.textBox_PriceInput.Size = new System.Drawing.Size(131, 26);
+            this.textBox_PriceInput.TabIndex = 6;
+            this.textBox_PriceInput.TextChanged += new System.EventHandler(this.textBox_PriceInput_TextChanged);
             // 
-            // Value
+            // labelHealth
             // 
-            this.Value.Text = "Value";
-            this.Value.Width = 165;
+            this.labelHealth.AutoSize = true;
+            this.labelHealth.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
+            this.labelHealth.Location = new System.Drawing.Point(32, 54);
+            this.labelHealth.Name = "labelHealth";
+            this.labelHealth.Size = new System.Drawing.Size(53, 17);
+            this.labelHealth.TabIndex = 10;
+            this.labelHealth.Text = "Health:";
             // 
-            // textBox_Input
+            // label_Defense
             // 
-            this.textBox_Input.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F);
-            this.textBox_Input.Location = new System.Drawing.Point(156, 32);
-            this.textBox_Input.Name = "textBox_Input";
-            this.textBox_Input.Size = new System.Drawing.Size(132, 26);
-            this.textBox_Input.TabIndex = 9;
+            this.label_Defense.AutoSize = true;
+            this.label_Defense.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
+            this.label_Defense.Location = new System.Drawing.Point(31, 118);
+            this.label_Defense.Name = "label_Defense";
+            this.label_Defense.Size = new System.Drawing.Size(65, 17);
+            this.label_Defense.TabIndex = 12;
+            this.label_Defense.Text = "Defense:";
             // 
-            // Label_Input
+            // label_Damage
             // 
-            this.Label_Input.AutoSize = true;
-            this.Label_Input.Location = new System.Drawing.Point(153, 16);
-            this.Label_Input.Name = "Label_Input";
-            this.Label_Input.Size = new System.Drawing.Size(34, 13);
-            this.Label_Input.TabIndex = 10;
-            this.Label_Input.Text = "Input:";
+            this.label_Damage.AutoSize = true;
+            this.label_Damage.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
+            this.label_Damage.Location = new System.Drawing.Point(31, 86);
+            this.label_Damage.Name = "label_Damage";
+            this.label_Damage.Size = new System.Drawing.Size(65, 17);
+            this.label_Damage.TabIndex = 11;
+            this.label_Damage.Text = "Damage:";
+            // 
+            // label_Price
+            // 
+            this.label_Price.AutoSize = true;
+            this.label_Price.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
+            this.label_Price.Location = new System.Drawing.Point(31, 150);
+            this.label_Price.Name = "label_Price";
+            this.label_Price.Size = new System.Drawing.Size(44, 17);
+            this.label_Price.TabIndex = 13;
+            this.label_Price.Text = "Price:";
+            // 
+            // button_Apply
+            // 
+            this.button_Apply.Location = new System.Drawing.Point(306, 22);
+            this.button_Apply.Name = "button_Apply";
+            this.button_Apply.Size = new System.Drawing.Size(75, 34);
+            this.button_Apply.TabIndex = 16;
+            this.button_Apply.Text = "Apply";
+            this.button_Apply.UseVisualStyleBackColor = true;
+            this.button_Apply.Click += new System.EventHandler(this.button_Apply_Click);
             // 
             // EditForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.SystemColors.ActiveCaption;
-            this.ClientSize = new System.Drawing.Size(414, 491);
-            this.Controls.Add(this.Label_Input);
-            this.Controls.Add(this.textBox_Input);
-            this.Controls.Add(this.textBox_Info);
-            this.Controls.Add(this.Button_Edit);
-            this.Controls.Add(this.listView_Info);
-            this.MaximumSize = new System.Drawing.Size(430, 530);
-            this.MinimumSize = new System.Drawing.Size(430, 530);
+            this.ClientSize = new System.Drawing.Size(414, 211);
+            this.Controls.Add(this.button_Apply);
+            this.Controls.Add(this.label_Price);
+            this.Controls.Add(this.label_Defense);
+            this.Controls.Add(this.label_Damage);
+            this.Controls.Add(this.labelHealth);
+            this.Controls.Add(this.textBox_PriceInput);
+            this.Controls.Add(this.textBox_DefenseInput);
+            this.Controls.Add(this.textBox_DamageInput);
+            this.Controls.Add(this.textBox_HealthInput);
+            this.MaximumSize = new System.Drawing.Size(430, 250);
+            this.MinimumSize = new System.Drawing.Size(430, 250);
             this.Name = "EditForm";
             this.Text = "Info";
             this.ResumeLayout(false);
@@ -116,13 +150,14 @@
         }
 
         #endregion
-
-        private System.Windows.Forms.TextBox textBox_Info;
-        private System.Windows.Forms.Button Button_Edit;
-        private System.Windows.Forms.ListView listView_Info;
-        private System.Windows.Forms.ColumnHeader Value;
-        private System.Windows.Forms.ColumnHeader Property;
-        private System.Windows.Forms.TextBox textBox_Input;
-        private System.Windows.Forms.Label Label_Input;
+        private System.Windows.Forms.TextBox textBox_HealthInput;
+        private System.Windows.Forms.TextBox textBox_DefenseInput;
+        private System.Windows.Forms.TextBox textBox_DamageInput;
+        private System.Windows.Forms.TextBox textBox_PriceInput;
+        private System.Windows.Forms.Label labelHealth;
+        private System.Windows.Forms.Label label_Defense;
+        private System.Windows.Forms.Label label_Damage;
+        private System.Windows.Forms.Label label_Price;
+        private System.Windows.Forms.Button button_Apply;
     }
 }

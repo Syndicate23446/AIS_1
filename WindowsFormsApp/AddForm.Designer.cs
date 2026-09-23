@@ -28,120 +28,190 @@
         /// </summary>
         private void InitializeComponent()
         {
-            this.listView_AddProperty = new System.Windows.Forms.ListView();
-            this.Property = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
-            this.Value = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
-            this.listBox_EntityTypes = new System.Windows.Forms.ListBox();
-            this.Button_Add = new System.Windows.Forms.Button();
-            this.Button_Change = new System.Windows.Forms.Button();
-            this.Select = new System.Windows.Forms.Button();
-            this.textBox1 = new System.Windows.Forms.TextBox();
-            this.label_Input = new System.Windows.Forms.Label();
-            this.label_Types = new System.Windows.Forms.Label();
+            this.textBox_NameInput = new System.Windows.Forms.TextBox();
+            this.textBox_HealthInput = new System.Windows.Forms.TextBox();
+            this.textBox_DefenseInput = new System.Windows.Forms.TextBox();
+            this.textBox_DamageInput = new System.Windows.Forms.TextBox();
+            this.textBox_PriceInput = new System.Windows.Forms.TextBox();
+            this.label_Name = new System.Windows.Forms.Label();
+            this.label_Race = new System.Windows.Forms.Label();
+            this.labelHealth = new System.Windows.Forms.Label();
+            this.label_Rank = new System.Windows.Forms.Label();
+            this.label_Defense = new System.Windows.Forms.Label();
+            this.label_Damage = new System.Windows.Forms.Label();
+            this.label_Price = new System.Windows.Forms.Label();
+            this.comboBox_RaceInput = new System.Windows.Forms.ComboBox();
+            this.comboBox_RankInput = new System.Windows.Forms.ComboBox();
+            this.button_Apply = new System.Windows.Forms.Button();
             this.SuspendLayout();
             // 
-            // listView_AddProperty
+            // textBox_NameInput
             // 
-            this.listView_AddProperty.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
-            this.Property,
-            this.Value});
-            this.listView_AddProperty.HideSelection = false;
-            this.listView_AddProperty.Location = new System.Drawing.Point(40, 130);
-            this.listView_AddProperty.Name = "listView_AddProperty";
-            this.listView_AddProperty.Size = new System.Drawing.Size(335, 298);
-            this.listView_AddProperty.TabIndex = 0;
-            this.listView_AddProperty.UseCompatibleStateImageBehavior = false;
-            this.listView_AddProperty.View = System.Windows.Forms.View.Details;
+            this.textBox_NameInput.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F);
+            this.textBox_NameInput.Location = new System.Drawing.Point(129, 22);
+            this.textBox_NameInput.Name = "textBox_NameInput";
+            this.textBox_NameInput.Size = new System.Drawing.Size(131, 26);
+            this.textBox_NameInput.TabIndex = 0;
             // 
-            // Property
+            // textBox_HealthInput
             // 
-            this.Property.Text = "Property";
-            this.Property.Width = 165;
+            this.textBox_HealthInput.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F);
+            this.textBox_HealthInput.Location = new System.Drawing.Point(129, 118);
+            this.textBox_HealthInput.Name = "textBox_HealthInput";
+            this.textBox_HealthInput.Size = new System.Drawing.Size(131, 26);
+            this.textBox_HealthInput.TabIndex = 3;
+            this.textBox_HealthInput.TextChanged += new System.EventHandler(this.textBox_HealthInput_TextChanged);
             // 
-            // Value
+            // textBox_DefenseInput
             // 
-            this.Value.Text = "Value";
-            this.Value.Width = 165;
+            this.textBox_DefenseInput.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F);
+            this.textBox_DefenseInput.Location = new System.Drawing.Point(129, 182);
+            this.textBox_DefenseInput.Name = "textBox_DefenseInput";
+            this.textBox_DefenseInput.Size = new System.Drawing.Size(131, 26);
+            this.textBox_DefenseInput.TabIndex = 5;
+            this.textBox_DefenseInput.TextChanged += new System.EventHandler(this.textBox_DefenseInput_TextChanged);
             // 
-            // listBox_EntityTypes
+            // textBox_DamageInput
             // 
-            this.listBox_EntityTypes.FormattingEnabled = true;
-            this.listBox_EntityTypes.Location = new System.Drawing.Point(40, 35);
-            this.listBox_EntityTypes.Name = "listBox_EntityTypes";
-            this.listBox_EntityTypes.Size = new System.Drawing.Size(254, 30);
-            this.listBox_EntityTypes.TabIndex = 1;
+            this.textBox_DamageInput.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F);
+            this.textBox_DamageInput.Location = new System.Drawing.Point(129, 150);
+            this.textBox_DamageInput.Name = "textBox_DamageInput";
+            this.textBox_DamageInput.Size = new System.Drawing.Size(131, 26);
+            this.textBox_DamageInput.TabIndex = 4;
+            this.textBox_DamageInput.TextChanged += new System.EventHandler(this.textBox_DamageInput_TextChanged);
             // 
-            // Button_Add
+            // textBox_PriceInput
             // 
-            this.Button_Add.BackColor = System.Drawing.Color.LemonChiffon;
-            this.Button_Add.Location = new System.Drawing.Point(300, 434);
-            this.Button_Add.Name = "Button_Add";
-            this.Button_Add.Size = new System.Drawing.Size(75, 31);
-            this.Button_Add.TabIndex = 2;
-            this.Button_Add.Text = "Add";
-            this.Button_Add.UseVisualStyleBackColor = false;
+            this.textBox_PriceInput.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F);
+            this.textBox_PriceInput.Location = new System.Drawing.Point(129, 214);
+            this.textBox_PriceInput.Name = "textBox_PriceInput";
+            this.textBox_PriceInput.Size = new System.Drawing.Size(131, 26);
+            this.textBox_PriceInput.TabIndex = 6;
+            this.textBox_PriceInput.TextChanged += new System.EventHandler(this.textBox_PriceInput_TextChanged);
             // 
-            // Button_Change
+            // label_Name
             // 
-            this.Button_Change.Location = new System.Drawing.Point(300, 93);
-            this.Button_Change.Name = "Button_Change";
-            this.Button_Change.Size = new System.Drawing.Size(75, 31);
-            this.Button_Change.TabIndex = 3;
-            this.Button_Change.Text = "Change";
-            this.Button_Change.UseVisualStyleBackColor = true;
+            this.label_Name.AutoSize = true;
+            this.label_Name.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
+            this.label_Name.Location = new System.Drawing.Point(32, 22);
+            this.label_Name.Name = "label_Name";
+            this.label_Name.Size = new System.Drawing.Size(49, 17);
+            this.label_Name.TabIndex = 7;
+            this.label_Name.Text = "Name:";
             // 
-            // Select
+            // label_Race
             // 
-            this.Select.Location = new System.Drawing.Point(300, 34);
-            this.Select.Name = "Select";
-            this.Select.Size = new System.Drawing.Size(75, 31);
-            this.Select.TabIndex = 4;
-            this.Select.Text = "Select";
-            this.Select.UseVisualStyleBackColor = true;
-            this.Select.Click += new System.EventHandler(this.Select_Click);
+            this.label_Race.AutoSize = true;
+            this.label_Race.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
+            this.label_Race.Location = new System.Drawing.Point(32, 54);
+            this.label_Race.Name = "label_Race";
+            this.label_Race.Size = new System.Drawing.Size(45, 17);
+            this.label_Race.TabIndex = 8;
+            this.label_Race.Text = "Race:";
             // 
-            // textBox1
+            // labelHealth
             // 
-            this.textBox1.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F);
-            this.textBox1.Location = new System.Drawing.Point(40, 98);
-            this.textBox1.Name = "textBox1";
-            this.textBox1.Size = new System.Drawing.Size(254, 26);
-            this.textBox1.TabIndex = 5;
+            this.labelHealth.AutoSize = true;
+            this.labelHealth.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
+            this.labelHealth.Location = new System.Drawing.Point(32, 118);
+            this.labelHealth.Name = "labelHealth";
+            this.labelHealth.Size = new System.Drawing.Size(53, 17);
+            this.labelHealth.TabIndex = 10;
+            this.labelHealth.Text = "Health:";
             // 
-            // label_Input
+            // label_Rank
             // 
-            this.label_Input.AutoSize = true;
-            this.label_Input.Location = new System.Drawing.Point(40, 79);
-            this.label_Input.Name = "label_Input";
-            this.label_Input.Size = new System.Drawing.Size(34, 13);
-            this.label_Input.TabIndex = 6;
-            this.label_Input.Text = "Input:";
+            this.label_Rank.AutoSize = true;
+            this.label_Rank.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
+            this.label_Rank.Location = new System.Drawing.Point(32, 86);
+            this.label_Rank.Name = "label_Rank";
+            this.label_Rank.Size = new System.Drawing.Size(45, 17);
+            this.label_Rank.TabIndex = 9;
+            this.label_Rank.Text = "Rank:";
             // 
-            // label_Types
+            // label_Defense
             // 
-            this.label_Types.AutoSize = true;
-            this.label_Types.Location = new System.Drawing.Point(37, 17);
-            this.label_Types.Name = "label_Types";
-            this.label_Types.Size = new System.Drawing.Size(39, 13);
-            this.label_Types.TabIndex = 7;
-            this.label_Types.Text = "Types:";
+            this.label_Defense.AutoSize = true;
+            this.label_Defense.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
+            this.label_Defense.Location = new System.Drawing.Point(31, 182);
+            this.label_Defense.Name = "label_Defense";
+            this.label_Defense.Size = new System.Drawing.Size(65, 17);
+            this.label_Defense.TabIndex = 12;
+            this.label_Defense.Text = "Defense:";
+            // 
+            // label_Damage
+            // 
+            this.label_Damage.AutoSize = true;
+            this.label_Damage.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
+            this.label_Damage.Location = new System.Drawing.Point(31, 150);
+            this.label_Damage.Name = "label_Damage";
+            this.label_Damage.Size = new System.Drawing.Size(65, 17);
+            this.label_Damage.TabIndex = 11;
+            this.label_Damage.Text = "Damage:";
+            // 
+            // label_Price
+            // 
+            this.label_Price.AutoSize = true;
+            this.label_Price.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
+            this.label_Price.Location = new System.Drawing.Point(31, 214);
+            this.label_Price.Name = "label_Price";
+            this.label_Price.Size = new System.Drawing.Size(44, 17);
+            this.label_Price.TabIndex = 13;
+            this.label_Price.Text = "Price:";
+            // 
+            // comboBox_RaceInput
+            // 
+            this.comboBox_RaceInput.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
+            this.comboBox_RaceInput.FormattingEnabled = true;
+            this.comboBox_RaceInput.Location = new System.Drawing.Point(129, 54);
+            this.comboBox_RaceInput.Name = "comboBox_RaceInput";
+            this.comboBox_RaceInput.Size = new System.Drawing.Size(131, 24);
+            this.comboBox_RaceInput.TabIndex = 14;
+            // 
+            // comboBox_RankInput
+            // 
+            this.comboBox_RankInput.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
+            this.comboBox_RankInput.FormattingEnabled = true;
+            this.comboBox_RankInput.Location = new System.Drawing.Point(129, 86);
+            this.comboBox_RankInput.Name = "comboBox_RankInput";
+            this.comboBox_RankInput.Size = new System.Drawing.Size(131, 24);
+            this.comboBox_RankInput.TabIndex = 15;
+            // 
+            // button_Apply
+            // 
+            this.button_Apply.Location = new System.Drawing.Point(306, 22);
+            this.button_Apply.Name = "button_Apply";
+            this.button_Apply.Size = new System.Drawing.Size(75, 34);
+            this.button_Apply.TabIndex = 16;
+            this.button_Apply.Text = "Add";
+            this.button_Apply.UseVisualStyleBackColor = true;
+            this.button_Apply.Click += new System.EventHandler(this.button_Apply_Click);
             // 
             // AddForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.SystemColors.ActiveCaption;
-            this.ClientSize = new System.Drawing.Size(414, 491);
-            this.Controls.Add(this.label_Types);
-            this.Controls.Add(this.label_Input);
-            this.Controls.Add(this.textBox1);
-            this.Controls.Add(this.Select);
-            this.Controls.Add(this.Button_Change);
-            this.Controls.Add(this.Button_Add);
-            this.Controls.Add(this.listBox_EntityTypes);
-            this.Controls.Add(this.listView_AddProperty);
+            this.ClientSize = new System.Drawing.Size(414, 261);
+            this.Controls.Add(this.button_Apply);
+            this.Controls.Add(this.comboBox_RankInput);
+            this.Controls.Add(this.comboBox_RaceInput);
+            this.Controls.Add(this.label_Price);
+            this.Controls.Add(this.label_Defense);
+            this.Controls.Add(this.label_Damage);
+            this.Controls.Add(this.labelHealth);
+            this.Controls.Add(this.label_Rank);
+            this.Controls.Add(this.label_Race);
+            this.Controls.Add(this.label_Name);
+            this.Controls.Add(this.textBox_PriceInput);
+            this.Controls.Add(this.textBox_DefenseInput);
+            this.Controls.Add(this.textBox_DamageInput);
+            this.Controls.Add(this.textBox_HealthInput);
+            this.Controls.Add(this.textBox_NameInput);
+            this.MaximumSize = new System.Drawing.Size(430, 300);
+            this.MinimumSize = new System.Drawing.Size(430, 300);
             this.Name = "AddForm";
-            this.Text = "AddForm";
+            this.Text = "Add Unit";
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -149,15 +219,20 @@
 
         #endregion
 
-        private System.Windows.Forms.ListView listView_AddProperty;
-        private System.Windows.Forms.ListBox listBox_EntityTypes;
-        private System.Windows.Forms.Button Button_Add;
-        private System.Windows.Forms.Button Button_Change;
-        private System.Windows.Forms.Button Select;
-        private System.Windows.Forms.TextBox textBox1;
-        private System.Windows.Forms.Label label_Input;
-        private System.Windows.Forms.Label label_Types;
-        private System.Windows.Forms.ColumnHeader Property;
-        private System.Windows.Forms.ColumnHeader Value;
+        private System.Windows.Forms.TextBox textBox_NameInput;
+        private System.Windows.Forms.TextBox textBox_HealthInput;
+        private System.Windows.Forms.TextBox textBox_DefenseInput;
+        private System.Windows.Forms.TextBox textBox_DamageInput;
+        private System.Windows.Forms.TextBox textBox_PriceInput;
+        private System.Windows.Forms.Label label_Name;
+        private System.Windows.Forms.Label label_Race;
+        private System.Windows.Forms.Label labelHealth;
+        private System.Windows.Forms.Label label_Rank;
+        private System.Windows.Forms.Label label_Defense;
+        private System.Windows.Forms.Label label_Damage;
+        private System.Windows.Forms.Label label_Price;
+        private System.Windows.Forms.ComboBox comboBox_RaceInput;
+        private System.Windows.Forms.ComboBox comboBox_RankInput;
+        private System.Windows.Forms.Button button_Apply;
     }
 }

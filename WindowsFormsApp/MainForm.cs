@@ -20,6 +20,17 @@ namespace WindowsFormsApp
             InitializeComponent();
             logic.SubscribeToStateChanged(RedrawForm);
             logic.BuyUnit(logic.GetUnitCatalog().First().id);
+
+            for (int i = 0; i < EntityPropNames.Count; i++)
+            {
+                comboBox_SortBy.Items.Add(EntityPropNames[i]);
+            }
+
+            for (int i = 0; i < GroupByNames.Count; i++)
+            {
+                comboBox_GroupBy.Items.Add(GroupByNames[i]);
+            }
+
             RedrawForm();
         }
 
@@ -28,68 +39,55 @@ namespace WindowsFormsApp
         protected List<string> EntityPropNames = new List<string>() { "Name", "Level", "Health", "Damage", "Defense", "Price" };
         protected List<string> GroupByNames = new List<string>() { "Race", "Rank" };
 
+
+        /// <summary>
+        /// Обновляет форму
+        /// </summary>
         public void RedrawForm()
         {
             label_Gold.Text = $"Gold: {logic.Gold}";
 
-            for (int i = 0; i < EntityPropNames.Count; i++)
-            {
-                listBox_SortBy.Items.Add(EntityPropNames[i]);
-                listBox_FilteredBy.Items.Add(EntityPropNames[i]);
-            }
-
-            for (int i = 0; i < GroupByNames.Count; i++)
-            {
-                listBox_GroupBy.Items.Add(GroupByNames[i]);
-            }
-
             RedrawListView();
         }
-
+        /// <summary>
+        /// Обновляет ListView с юнитами игрока
+        /// </summary>
         public void RedrawListView()
         {
-            IReadOnlyList<Entity> entities;
-            if (checkBox_Sort.Checked)
-            {
-                switch(listBox_SortBy.SelectedItem)
-                {
-                    case "Name":
-                        entities = logic.GetUnitCatalog().OrderBy(e => e.Name).ToList();
-                        break;
-                    case "Level":
-                        entities = logic.GetUnitCatalog().OrderBy(e => e.Level).ToList();
-                        break;
-                    case "Health":
-                        entities = logic.GetUnitCatalog().OrderBy(e => e.Health).ToList();
-                        break;
-                    case "Damage":
-                        entities = logic.GetUnitCatalog().OrderBy(e => e.Damage).ToList();
-                        break;
-                    case "Defense":
-                        entities = logic.GetUnitCatalog().OrderBy(e => e.Defense).ToList();
-                        break;
-                    case "Price":
-                        entities = logic.GetUnitCatalog().OrderBy(e => e.Price).ToList();
-                        break;
-                    default:
-                        entities = logic.GetUnitCatalog();
-                        break;
-                }
-                if (checkBox_SortedInverse.Checked)
-                {
-                    entities = entities.Reverse().ToList();
-                }
-            }
-            else
-            {
-                entities = logic.GetUnitCatalog();
-            }
+            IReadOnlyList<Entity> entities = logic.GetPlayerUnits();
 
+            switch(comboBox_SortBy.SelectedItem)
+            {
+                case "Name":
+                    entities = entities.OrderBy(e => e.Name).ToList();
+                    break;
+                case "Level":
+                    entities = entities.OrderBy(e => e.Level).ToList();
+                    break;
+                case "Health":
+                    entities = entities.OrderBy(e => e.Health).ToList();
+                    break;
+                case "Damage":
+                    entities = entities.OrderBy(e => e.Damage).ToList();
+                    break;
+                case "Defense":
+                    entities = entities.OrderBy(e => e.Defense).ToList();
+                    break;
+                case "Price":
+                    entities = entities.OrderBy(e => e.Price).ToList();
+                    break;
+                default:
+                    break;
+            }
+            if (checkBox_SortedInverse.Checked)
+            {
+                entities = entities.Reverse().ToList();
+            }
             ShownEntities = entities;
             listView_PlayerUnits.Groups.Clear();
             listView_PlayerUnits.Items.Clear();
 
-            if (checkBox_Group.Checked && listBox_GroupBy.SelectedItem != null)
+            if (checkBox_Group.Checked && comboBox_GroupBy.SelectedItem != null)
             {
                 ListViewOut = ShowListViewGrouped;
             }
@@ -118,11 +116,11 @@ namespace WindowsFormsApp
         protected void ShowListViewGrouped()
         {
             IEnumerable<IGrouping<string, Entity>> grouped;
-            if (listBox_GroupBy.SelectedItem.ToString() == "Race")
+            if (comboBox_GroupBy.SelectedItem.ToString() == "Race")
             {
                 grouped = ShownEntities.GroupBy(p => p.Race.ToString());
             }
-            else if (listBox_GroupBy.SelectedItem.ToString() == "Rank")
+            else if (comboBox_GroupBy.SelectedItem.ToString() == "Rank")
             {
                 grouped = ShownEntities.GroupBy(p => p.Rank.ToString());
             }
@@ -182,21 +180,8 @@ namespace WindowsFormsApp
         {
             RedrawForm();
         }
-        private void listBox_SortBy_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            RedrawForm();
-        }
 
         private void checkBox_Group_CheckedChanged(object sender, EventArgs e)
-        {
-            RedrawForm();
-        }
-        private void listBox_GroupBy_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            RedrawForm();
-        }
-
-        private void listBox_FilteredBy_SelectedIndexChanged(object sender, EventArgs e)
         {
             RedrawForm();
         }
@@ -211,6 +196,16 @@ namespace WindowsFormsApp
             {
                 checkBox_SortedInverse.Text = "Descending";
             }
+            RedrawForm();
+        }
+        
+        private void comboBox_GroupBy_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            RedrawForm();
+        }
+
+        private void comboBox_SortedBy_SelectedIndexChanged(object sender, EventArgs e)
+        {
             RedrawForm();
         }
     }

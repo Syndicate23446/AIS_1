@@ -21,6 +21,14 @@ namespace Model
         {
             _units.Add(entity);
         }
+        public static void RemoveUnit(Guid id)
+        {
+            var unit = GetUnitById(id);
+            if (unit != null)
+            {
+                _units.Remove(unit);
+            }
+        }
         /// <summary>
         /// Возвращает юнита по идентификатору.
         /// Если юнита с таким id нет — возвращает null.

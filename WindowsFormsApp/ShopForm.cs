@@ -286,7 +286,18 @@ namespace WindowsFormsApp
 
         private void button_Buy_Click(object sender, EventArgs e)
         {
-            //logic.BuyUnit();
+            var selectedItems = listView_main.SelectedItems;
+
+            if (selectedItems.Count > 1)
+            {
+                MessageBox.Show("Выберите в списке одну сущность.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            else if (selectedItems.Count == 0)
+            {
+                return;
+            }
+            logic.BuyUnit(ShownEntities[selectedItems[0].Index].id);
         }
     }
 }

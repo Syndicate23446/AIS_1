@@ -6,6 +6,14 @@ namespace Model
 {
     public class Logic
     {
+        public event Action StateChanged;
+        public void SubscribeToStateChanged(params Action[] handlers)
+        {
+            for (int i = 0; i < handlers.Length; i++)
+            {
+                StateChanged += handlers[i];
+            }
+        }
         private List<Entity> _playerUnits = new List<Entity>();
         private int _gold = 500;
         /// <summary>Текущее количество золота игрока.</summary>
@@ -44,6 +52,8 @@ namespace Model
         {
             Entity newUnit = new Entity(name, race, rank, health, damage, defense, price);
             UnitCatalog.AddUnit(newUnit);
+
+            StateChanged?.Invoke();
         }
         /// <summary>
         /// Возвращает юнитов каталога, цена которых не превышает текущее золото игрока.
@@ -76,10 +86,19 @@ namespace Model
             var unit = _playerUnits.FirstOrDefault(e => e.id == id);
             if (unit != null)
             {
+                StateChanged?.Invoke();
                 _playerUnits.Remove(unit);
             }
             return false;
         }
+
+        public bool RemoveCatalogUnit(Guid id)
+        {
+            StateChanged?.Invoke();
+            UnitCatalog.RemoveUnit(id);
+            return true;
+        }
+
         /// <summary>
         /// Покупает юнита из каталога: списывает цену из золота и добавляет копию в армию.
         /// </summary>
@@ -93,6 +112,8 @@ namespace Model
 
             _gold -= temp.Price;
             _playerUnits.Add(temp.Clone());
+
+            StateChanged?.Invoke();
             return true;
         }
         /// <summary>
@@ -108,6 +129,7 @@ namespace Model
                 _playerUnits.Remove(unit);
                 _gold += unit.Price/2;
 
+                StateChanged?.Invoke();
                 return true;
             }
             return false;
@@ -128,7 +150,9 @@ namespace Model
             if (old == null) return false;
 
             var updated = new Entity(old.Name, old.Race, old.Rank, health, damage, defense, price);
-            updated.id = id;           
+            updated.id = id;
+
+            StateChanged?.Invoke();
 
             return UnitCatalog.UpdateUnit(updated);
         }

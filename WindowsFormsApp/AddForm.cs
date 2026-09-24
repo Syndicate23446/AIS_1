@@ -49,28 +49,11 @@ namespace WindowsFormsApp
             }
         }
 
-        private void textBox_DefenseInput_TextChanged(object sender, EventArgs e)
+        private void textBox_YieldInput_TextChanged(object sender, EventArgs e)
         {
-            if (int.TryParse(textBox_DefenseInput.Text, out int value))
+            if (int.TryParse(textBox_YieldInput.Text, out int value))
             {
-                textBox_DefenseInput.Text = value.ToString();
-            }
-            else if (value < 0)
-            {
-                MessageBox.Show("Defense must be >= 0", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-            else
-            {
-                MessageBox.Show("Not a number", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                textBox_DefenseInput.Text = null;
-            }
-        }
-
-        private void textBox_DamageInput_TextChanged(object sender, EventArgs e)
-        {
-            if (int.TryParse(textBox_DamageInput.Text, out int value))
-            {
-                textBox_DamageInput.Text = value.ToString();
+                textBox_YieldInput.Text = value.ToString();
             }
             else if (value < 0)
             {
@@ -79,24 +62,7 @@ namespace WindowsFormsApp
             else
             {
                 MessageBox.Show("Not a number", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                textBox_DamageInput.Text = null;
-            }
-        }
-
-        private void textBox_HealthInput_TextChanged(object sender, EventArgs e)
-        {
-            if (int.TryParse(textBox_HealthInput.Text, out int value))
-            {
-                textBox_HealthInput.Text = value.ToString();
-            }
-            else if (value < 1)
-            {
-                MessageBox.Show("Health must be >= 1", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-            else
-            {
-                MessageBox.Show("Not a number", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                textBox_HealthInput.Text = null;
+                textBox_YieldInput.Text = null;
             }
         }
 
@@ -112,19 +78,9 @@ namespace WindowsFormsApp
                 MessageBox.Show("Price cannot be empty", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
-            if (string.IsNullOrWhiteSpace(textBox_DefenseInput.Text))
-            {
-                MessageBox.Show("Defense cannot be empty", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
-            }
-            if (string.IsNullOrWhiteSpace(textBox_DamageInput.Text))
+            if (string.IsNullOrWhiteSpace(textBox_YieldInput.Text))
             {
                 MessageBox.Show("Damage cannot be empty", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
-            }
-            if (string.IsNullOrWhiteSpace(textBox_HealthInput.Text))
-            {
-                MessageBox.Show("Health cannot be empty", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
             if (comboBox_RaceInput.SelectedItem == null)
@@ -140,13 +96,11 @@ namespace WindowsFormsApp
                 textBox_NameInput.Text,
                 (Race)Enum.Parse(typeof(Race), comboBox_RaceInput.SelectedItem.ToString()),
                 (Rank)Enum.Parse(typeof(Rank), comboBox_RankInput.SelectedItem.ToString()),
-                int.Parse(textBox_DamageInput.Text),
-                int.Parse(textBox_HealthInput.Text),
-                int.Parse(textBox_PriceInput.Text),
-                int.Parse(textBox_DefenseInput.Text)
+                int.Parse(textBox_YieldInput.Text),
+                int.Parse(textBox_PriceInput.Text)
             );
 
-            logic.AddUnitToCatalog(entity.Name, entity.Race, entity.Rank, entity.Health, entity.Damage, entity.Defense, entity.Price);
+            logic.AddUnitToCatalog(entity.Name, entity.Race, entity.Rank, entity.GetBaseYield(), entity.Price);
             
         }
     }

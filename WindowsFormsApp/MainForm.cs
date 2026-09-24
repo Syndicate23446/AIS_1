@@ -19,6 +19,7 @@ namespace WindowsFormsApp
         {
             InitializeComponent();
             logic.SubscribeToStateChanged(RedrawForm);
+            logic.SubscribeToGoldChanged(RedrawGold);
             logic.BuyUnit(logic.GetUnitCatalog().First().id);
 
             for (int i = 0; i < EntityPropNames.Count; i++)
@@ -45,9 +46,27 @@ namespace WindowsFormsApp
         /// </summary>
         public void RedrawForm()
         {
-            label_Gold.Text = $"Gold: {logic.Gold}";
+            if (InvokeRequired)
+            {
+                Invoke(new Action(RedrawForm));
+                return;
+            }
 
+            RedrawGold();
             RedrawListView();
+        }
+        /// <summary>
+        /// Обновляет Label с монетками
+        /// </summary>
+        public void RedrawGold()
+        {
+            if (InvokeRequired)
+            {
+                Invoke(new Action(RedrawGold));
+                return;
+            }
+
+            label_Gold.Text = $"Gold: {logic.Gold}";
         }
         /// <summary>
         /// Обновляет ListView с юнитами игрока
@@ -64,14 +83,8 @@ namespace WindowsFormsApp
                 case "Level":
                     entities = entities.OrderBy(e => e.Level).ToList();
                     break;
-                case "Health":
-                    entities = entities.OrderBy(e => e.Health).ToList();
-                    break;
-                case "Damage":
-                    entities = entities.OrderBy(e => e.Damage).ToList();
-                    break;
-                case "Defense":
-                    entities = entities.OrderBy(e => e.Defense).ToList();
+                case "Yield":
+                    entities = entities.OrderBy(e => e.Yield).ToList();
                     break;
                 case "Price":
                     entities = entities.OrderBy(e => e.Price).ToList();
@@ -105,10 +118,8 @@ namespace WindowsFormsApp
             {
                 var item = new ListViewItem(unit.Name);
                 item.SubItems.Add(unit.Level.ToString());
-                item.SubItems.Add(unit.Health.ToString());
-                item.SubItems.Add(unit.Damage.ToString());
-                item.SubItems.Add(unit.Defense.ToString());
-                item.SubItems.Add(unit.Price.ToString());
+                item.SubItems.Add(unit.Yield.ToString());
+                item.SubItems.Add((unit.Price / 2).ToString());
                 listView_PlayerUnits.Items.Add(item);
             }
         }
@@ -138,10 +149,8 @@ namespace WindowsFormsApp
                 {
                     var item = new ListViewItem(unit.Name, listGroup);
                     item.SubItems.Add(unit.Level.ToString());
-                    item.SubItems.Add(unit.Health.ToString());
-                    item.SubItems.Add(unit.Damage.ToString());
-                    item.SubItems.Add(unit.Defense.ToString());
-                    item.SubItems.Add(unit.Price.ToString());
+                    item.SubItems.Add(unit.Yield.ToString());
+                    item.SubItems.Add((unit.Price / 2).ToString());
                     listView_PlayerUnits.Items.Add(item);
                 }
             }

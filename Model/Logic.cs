@@ -8,13 +8,46 @@ namespace Model
     public class Logic : IDisposable
     {
         private readonly GameTimer _tickTimer;
+        private readonly TimeSpan _baseInterval = TimeSpan.FromSeconds(2);
         private bool _isDisposed;
-        public event Action StateChanged;
+        private int _gold = 500;
+        public int GoldPerTick { get; private set; }
+        /// <summary>
+        /// Текущее количество золота игрока
+        /// </summary>
+        public int Gold
+        {
+            get { return _gold; }
+            set 
+            { 
+                _gold = value;
+                GoldChanged?.Invoke();
+            }
+        }
+        public Logic()
+        {
+            _isDisposed = false;
+            _tickTimer = new GameTimer(_baseInterval);
+            SubsribeToTick(GoldTickAdd);
+            SubscribeToStateChanged(CalculateTotalYield);
+            _tickTimer.Start();
+            CalculateTotalYield();
+        }
+        protected event Action StateChanged;
+        protected event Action GoldChanged;
+        protected event Action PlayerUnitsChanged;
         public void SubscribeToStateChanged(params Action[] handlers)
         {
             for (int i = 0; i < handlers.Length; i++)
             {
                 StateChanged += handlers[i];
+            }
+        }
+        public void SubscribeToGoldChanged(params Action[] handlers)
+        {
+            for (int i = 0; i < handlers.Length; i++)
+            {
+                GoldChanged += handlers[i];
             }
         }
         public void SubsribeToTick(params Action[] handlers)
@@ -24,21 +57,28 @@ namespace Model
                 _tickTimer.OnTick += handlers[i];
             }
         }
-        public Logic()
-        {
-            _isDisposed = false;
-            _tickTimer = new GameTimer(TimeSpan.FromSeconds(1));
-            _tickTimer.Start();
-        }
-        private List<Entity> _playerUnits = new List<Entity>();
-        private int _gold = 500;
+        private List<Entity> PlayerUnits = new List<Entity>();
         /// <summary>
-        /// Текущее количество золота игрока
+        /// Подсчет общей доходности юнитов
         /// </summary>
-        public int Gold 
-        { 
-            set { _gold = value; }      
-            get { return _gold; }
+        public void CalculateTotalYield()
+        {
+            int totalYield = 0;
+
+            foreach (var unit in PlayerUnits)
+            {
+                int impact = unit.Yield;
+                totalYield += impact;
+            }
+
+            GoldPerTick = totalYield;
+        }
+        /// <summary>
+        /// Начисление монет за тик
+        /// </summary>
+        public void GoldTickAdd()
+        {
+            Gold += Math.Max(0, GoldPerTick);
         }
         /// <summary>
         /// Возвращает каталог юнитов, доступных для покупки.
@@ -54,7 +94,7 @@ namespace Model
         /// <returns>Список</returns>
         public IReadOnlyList<Entity> GetPlayerUnits() 
         {
-            return _playerUnits.AsReadOnly();
+            return PlayerUnits.AsReadOnly();
         }
         /// <summary>
         /// Создаёт нового юнита и добавляет его в общий каталог магазина.
@@ -62,13 +102,11 @@ namespace Model
         /// <param name="name">Имя юнита</param>
         /// <param name="race">Раса юнита</param>
         /// <param name="rank">Ранг юнита</param>
-        /// <param name="health">Здоровье юнита</param>
-        /// <param name="damage">Урон юнита</param>
-        /// <param name="defense">Защита юинта</param>
+        /// <param name="baseYield">Базовый доход юнита</param>
         /// <param name="price">Цена юнита</param>
-        public void AddUnitToCatalog(string name, Race race, Rank rank, int health, int damage, int defense, int price) 
+        public void AddUnitToCatalog(string name, Race race, Rank rank, int baseYield, int price) 
         {
-            Entity newUnit = new Entity(name, race, rank, health, damage, defense, price);
+            Entity newUnit = new Entity(name, race, rank, baseYield, price);
             UnitCatalog.AddUnit(newUnit);
 
             StateChanged?.Invoke();
@@ -101,15 +139,19 @@ namespace Model
         /// <returns>true, если юнит найден и удалён; иначе false.</returns>
         public bool RemovePlayerUnit(Guid id)
         {
-            var unit = _playerUnits.FirstOrDefault(e => e.id == id);
+            var unit = PlayerUnits.FirstOrDefault(e => e.id == id);
             if (unit != null)
             {
                 StateChanged?.Invoke();
-                _playerUnits.Remove(unit);
+                PlayerUnits.Remove(unit);
             }
             return false;
         }
-
+        /// <summary>
+        /// Удаляет юнита из каталога по идентификатору.
+        /// </summary>
+        /// <param name="id">ID юнита</param>
+        /// <returns>true, если юнит найден и удалён; иначе false.</returns>
         public bool RemoveCatalogUnit(Guid id)
         {
             StateChanged?.Invoke();
@@ -128,8 +170,8 @@ namespace Model
 
             if ((temp == null) || (temp.Price > Gold)) { return false; }
 
-            _gold -= temp.Price;
-            _playerUnits.Add(temp.Clone());
+            Gold -= temp.Price;
+            PlayerUnits.Add(temp.Clone());
 
             StateChanged?.Invoke();
             return true;
@@ -141,11 +183,11 @@ namespace Model
         /// <returns>false, если юнит с таким id не найден.</returns>
         public bool SellPlayerUnit(Guid unitId)
         {
-            Entity unit = _playerUnits.FirstOrDefault(a => a.id == unitId);
+            Entity unit = PlayerUnits.FirstOrDefault(a => a.id == unitId);
             if (unit != null) 
             {
-                _playerUnits.Remove(unit);
-                _gold += unit.Price/2;
+                PlayerUnits.Remove(unit);
+                Gold += unit.Price/2;
 
                 StateChanged?.Invoke();
                 return true;
@@ -157,17 +199,15 @@ namespace Model
         /// Меняются только здоровье, урон, защита и цена; имя, раса, ранг и id сохраняются.
         /// </summary>
         /// <param name="id">ID юнита</param>
-        /// <param name="health">Здоровье юнита</param>
-        /// <param name="damage">Урон юнита</param>
-        /// <param name="defense">Защита юнита</param>
+        /// <param name="baseYield">Базовый доход юнита</param>
         /// <param name="price">Цена юнита</param>
         /// <returns>false, если юнит с таким id не найден.</returns>
-        public bool EditCatalogUnit(Guid id, int health, int damage, int defense, int price)
+        public bool EditCatalogUnit(Guid id, int baseYield, int price)
         {
             var old = UnitCatalog.GetUnitById(id);
             if (old == null) return false;
 
-            var updated = new Entity(old.Name, old.Race, old.Rank, health, damage, defense, price);
+            var updated = new Entity(old.Name, old.Race, old.Rank, baseYield, price);
             updated.id = id;
 
             StateChanged?.Invoke();
@@ -178,14 +218,14 @@ namespace Model
         /// <returns>Словарь с ключом по расе</returns>
         public Dictionary<Race, List<Entity>> GetPlayerUnitsByRace()
         {
-            return _playerUnits.GroupBy(u => u.Race)
+            return PlayerUnits.GroupBy(u => u.Race)
                                .ToDictionary(g => g.Key, g => g.ToList());
         }
         /// <summary>Группирует армию игрока по рангу.</summary>
         /// <returns>Словарь с ключом по расе</returns>
         public Dictionary<Rank, List<Entity>> GetPlayerUnitsByRank()
         {
-            return _playerUnits.GroupBy(u => u.Rank)
+            return PlayerUnits.GroupBy(u => u.Rank)
                                .ToDictionary(g => g.Key, g => g.ToList());
         }
 

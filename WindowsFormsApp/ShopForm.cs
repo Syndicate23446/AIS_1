@@ -33,19 +33,39 @@ namespace WindowsFormsApp
 
             RedrawForm();
             logic.SubscribeToStateChanged(RedrawForm);
+            logic.SubscribeToGoldChanged(RedrawGold);
         }
 
         internal IReadOnlyList<Entity> ShownEntities;
         protected Action ListViewOut;
-        protected List<string> EntityPropNames = new List<string>() { "Name", "Level", "Health", "Damage", "Defense", "Price" };
+        protected List<string> EntityPropNames = new List<string>() { "Name", "Level", "Yield", "Price" };
         protected List<string> GroupByNames = new List<string>() { "Race", "Rank" };
         /// <summary>
         /// Обновляет форму
         /// </summary>
         internal void RedrawForm()
         {
-            label_Gold.Text = $"Gold: {logic.Gold}";
+            if (InvokeRequired)
+            {
+                Invoke(new Action(RedrawForm));
+                return;
+            }
+
+            RedrawGold();
             RedrawListView();
+        }
+        /// <summary>
+        /// Обновляет Label с монетками
+        /// </summary>
+        public void RedrawGold()
+        {
+            if (InvokeRequired)
+            {
+                Invoke(new Action(RedrawGold));
+                return;
+            }
+
+            label_Gold.Text = $"Gold: {logic.Gold}";
         }
         /// <summary>
         /// Обновляет ListView в зависимости от выбранных сортировки и группировки
@@ -62,14 +82,8 @@ namespace WindowsFormsApp
                 case "Level":
                     entities = entities.OrderBy(e => e.Level).ToList();
                     break;
-                case "Health":
-                    entities = entities.OrderBy(e => e.Health).ToList();
-                    break;
-                case "Damage":
-                    entities = entities.OrderBy(e => e.Damage).ToList();
-                    break;
-                case "Defense":
-                    entities = entities.OrderBy(e => e.Defense).ToList();
+                case "Yield":
+                    entities = entities.OrderBy(e => e.Yield).ToList();
                     break;
                 case "Price":
                     entities = entities.OrderBy(e => e.Price).ToList();
@@ -103,9 +117,7 @@ namespace WindowsFormsApp
             {
                 var item = new ListViewItem(unit.Name);
                 item.SubItems.Add(unit.Level.ToString());
-                item.SubItems.Add(unit.Health.ToString());
-                item.SubItems.Add(unit.Damage.ToString());
-                item.SubItems.Add(unit.Defense.ToString());
+                item.SubItems.Add(unit.Yield.ToString());
                 item.SubItems.Add(unit.Price.ToString());
                 listView_main.Items.Add(item);
             }
@@ -136,9 +148,7 @@ namespace WindowsFormsApp
                 {
                     var item = new ListViewItem(unit.Name, listGroup);
                     item.SubItems.Add(unit.Level.ToString());
-                    item.SubItems.Add(unit.Health.ToString());
-                    item.SubItems.Add(unit.Damage.ToString());
-                    item.SubItems.Add(unit.Defense.ToString());
+                    item.SubItems.Add(unit.Yield.ToString());
                     item.SubItems.Add(unit.Price.ToString());
                     listView_main.Items.Add(item);
                 }

@@ -25,8 +25,9 @@ namespace Model
         /// <param name="name">Имя юнита. Не может быть пустым.</param>
         /// <param name="race">Раса юнита.</param>
         /// <param name="rank">Ранг юнита.</param>
+        /// <param name="baseYield">Базовый доход.</param>
         /// <param name="price">Цена. Должна быть не меньше 1.</param>
-        public Entity(string name, Race race, Rank rank, int price)
+        public Entity(string name, Race race, Rank rank, int baseYield, int price)
         {
             if (string.IsNullOrWhiteSpace(name))
                 throw new ArgumentException("Имя не может быть пустым");
@@ -37,6 +38,7 @@ namespace Model
             Name = name;
             Race = race;
             Rank = rank;
+            Yield = baseYield;
             Price = price;
             Level = 1;
         }
@@ -51,6 +53,7 @@ namespace Model
             Name = entity.Name;
             Race = entity.Race;
             Rank = entity.Rank;
+            Yield = entity.GetBaseYield();
             Price = entity.Price;
             Level = entity.Level;
         }
@@ -60,6 +63,31 @@ namespace Model
         public string Name { get; set; }
         public int Price { get; set; }
         public int Level { get; set; }
+
+        private int _baseYield;
+        public int Yield
+        {
+            get
+            {
+                if (Level <= 0)
+                    return 0;
+
+                int impact = (int)Math.Round(_baseYield * (((Level * 2) / 100.0) + 1));
+
+                if (Rank == Rank.Опытный)
+                    impact = (int)Math.Round(impact * 1.5);
+                else if (Rank == Rank.Ветеран)
+                    impact = impact * 2;
+
+                return impact;
+            }
+            set 
+            { 
+                _baseYield = value < 0 ? 0 : value; 
+            }
+        }
+        public int GetBaseYield() => _baseYield;
+
         /// <summary>
         /// Возвращает независимую копию юнита с новым id.
         /// Изменения копии не влияют на оригинал.

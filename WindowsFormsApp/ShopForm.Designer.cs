@@ -31,9 +31,7 @@
             this.listView_main = new System.Windows.Forms.ListView();
             this.column_Name = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.column_Level = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
-            this.column_Health = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
-            this.column_Damage = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
-            this.column_Defense = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
+            this.column_Yield = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.column_Price = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.button_Info = new System.Windows.Forms.Button();
             this.button_Add = new System.Windows.Forms.Button();
@@ -53,9 +51,7 @@
             this.listView_main.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
             this.column_Name,
             this.column_Level,
-            this.column_Health,
-            this.column_Damage,
-            this.column_Defense,
+            this.column_Yield,
             this.column_Price});
             this.listView_main.HideSelection = false;
             this.listView_main.Location = new System.Drawing.Point(42, 88);
@@ -68,26 +64,22 @@
             // column_Name
             // 
             this.column_Name.Text = "Name";
+            this.column_Name.Width = 99;
             // 
             // column_Level
             // 
             this.column_Level.Text = "Level";
+            this.column_Level.Width = 99;
             // 
-            // column_Health
+            // column_Yield
             // 
-            this.column_Health.Text = "Health";
-            // 
-            // column_Damage
-            // 
-            this.column_Damage.Text = "Damage";
-            // 
-            // column_Defense
-            // 
-            this.column_Defense.Text = "Defense";
+            this.column_Yield.Text = "Yield";
+            this.column_Yield.Width = 99;
             // 
             // column_Price
             // 
             this.column_Price.Text = "Price";
+            this.column_Price.Width = 99;
             // 
             // button_Info
             // 
@@ -230,9 +222,7 @@
         private System.Windows.Forms.Label label_Gold;
         private System.Windows.Forms.Button button_Buy;
         private System.Windows.Forms.ColumnHeader column_Level;
-        private System.Windows.Forms.ColumnHeader column_Health;
-        private System.Windows.Forms.ColumnHeader column_Damage;
-        private System.Windows.Forms.ColumnHeader column_Defense;
+        private System.Windows.Forms.ColumnHeader column_Yield;
         private System.Windows.Forms.HelpProvider helpProvider1;
         private System.Windows.Forms.ComboBox comboBox_GroupBy;
         private System.Windows.Forms.ComboBox comboBox_SortBy;

@@ -21,10 +21,8 @@ namespace WindowsFormsApp
             this.entity = entity;
 
             InitializeComponent();
-            textBox_DamageInput.Text = entity.Damage.ToString();
-            textBox_HealthInput.Text = entity.Health.ToString();
+            textBox_BaseYieldInput.Text = entity.GetBaseYield().ToString();
             textBox_PriceInput.Text = entity.Price.ToString();
-            textBox_DefenseInput.Text = entity.Defense.ToString();
 
 
             logic.SubscribeToStateChanged();
@@ -46,55 +44,20 @@ namespace WindowsFormsApp
                 textBox_PriceInput.Text = null;
             }
         }
-
-        private void textBox_DefenseInput_TextChanged(object sender, EventArgs e)
+        private void textBox_BaseYieldInput_TextChanged(object sender, EventArgs e)
         {
-            if (int.TryParse(textBox_DefenseInput.Text, out int value))
+            if (int.TryParse(textBox_BaseYieldInput.Text, out int value))
             {
-                textBox_DefenseInput.Text = value.ToString();
+                textBox_BaseYieldInput.Text = value.ToString();
             }
             else if (value < 0)
             {
-                MessageBox.Show("Defense must be >= 0", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Base Yield must be >= 0", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             else
             {
                 MessageBox.Show("Not a number", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                textBox_DefenseInput.Text = null;
-            }
-        }
-
-        private void textBox_DamageInput_TextChanged(object sender, EventArgs e)
-        {
-            if (int.TryParse(textBox_DamageInput.Text, out int value))
-            {
-                textBox_DamageInput.Text = value.ToString();
-            }
-            else if (value < 0)
-            {
-                MessageBox.Show("Damage must be >= 0", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-            else
-            {
-                MessageBox.Show("Not a number", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                textBox_DamageInput.Text = null;
-            }
-        }
-
-        private void textBox_HealthInput_TextChanged(object sender, EventArgs e)
-        {
-            if (int.TryParse(textBox_HealthInput.Text, out int value))
-            {
-                textBox_HealthInput.Text = value.ToString();
-            }
-            else if (value < 1)
-            {
-                MessageBox.Show("Health must be >= 1", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-            else
-            {
-                MessageBox.Show("Not a number", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                textBox_HealthInput.Text = null;
+                textBox_BaseYieldInput.Text = null;
             }
         }
 
@@ -105,19 +68,9 @@ namespace WindowsFormsApp
                 MessageBox.Show("Price cannot be empty", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
-            if (string.IsNullOrWhiteSpace(textBox_DefenseInput.Text))
+            if (string.IsNullOrWhiteSpace(textBox_BaseYieldInput.Text))
             {
-                MessageBox.Show("Defense cannot be empty", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
-            }
-            if (string.IsNullOrWhiteSpace(textBox_DamageInput.Text))
-            {
-                MessageBox.Show("Damage cannot be empty", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
-            }
-            if (string.IsNullOrWhiteSpace(textBox_HealthInput.Text))
-            {
-                MessageBox.Show("Health cannot be empty", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Yeild cannot be empty", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -130,12 +83,10 @@ namespace WindowsFormsApp
             //    int.Parse(textBox_PriceInput.Text),
             //    int.Parse(textBox_DefenseInput.Text)
             //);
-            entity.Health = int.Parse(textBox_HealthInput.Text);
-            entity.Damage = int.Parse(textBox_DamageInput.Text);
-            entity.Defense = int.Parse(textBox_DefenseInput.Text);
+            entity.Yield = int.Parse(textBox_BaseYieldInput.Text);
             entity.Price = int.Parse(textBox_PriceInput.Text);
 
-            logic.EditCatalogUnit(entity.id, entity.Health, entity.Damage, entity.Defense, entity.Price);
+            logic.EditCatalogUnit(entity.id, entity.GetBaseYield(), entity.Price);
         }
     }
 }

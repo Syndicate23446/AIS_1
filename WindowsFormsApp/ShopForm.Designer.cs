@@ -44,6 +44,10 @@
             this.checkBox_SortedInverse = new System.Windows.Forms.CheckBox();
             this.checkBox_Group = new System.Windows.Forms.CheckBox();
             this.checkBox_Sort = new System.Windows.Forms.CheckBox();
+            this.button_AddRandom = new System.Windows.Forms.Button();
+            this.comboBox_AddRandom = new System.Windows.Forms.ComboBox();
+            this.pictureBox1 = new System.Windows.Forms.PictureBox();
+            ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             this.SuspendLayout();
             // 
             // listView_main
@@ -64,12 +68,12 @@
             // column_Name
             // 
             this.column_Name.Text = "Name";
-            this.column_Name.Width = 99;
+            this.column_Name.Width = 132;
             // 
             // column_Level
             // 
             this.column_Level.Text = "Level";
-            this.column_Level.Width = 99;
+            this.column_Level.Width = 66;
             // 
             // column_Yield
             // 
@@ -84,9 +88,9 @@
             // button_Info
             // 
             this.button_Info.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
-            this.button_Info.Location = new System.Drawing.Point(427, 128);
+            this.button_Info.Location = new System.Drawing.Point(427, 338);
             this.button_Info.Name = "button_Info";
-            this.button_Info.Size = new System.Drawing.Size(50, 34);
+            this.button_Info.Size = new System.Drawing.Size(80, 34);
             this.button_Info.TabIndex = 1;
             this.button_Info.Text = "Info";
             this.button_Info.UseVisualStyleBackColor = true;
@@ -95,9 +99,9 @@
             // button_Add
             // 
             this.button_Add.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
-            this.button_Add.Location = new System.Drawing.Point(427, 88);
+            this.button_Add.Location = new System.Drawing.Point(427, 298);
             this.button_Add.Name = "button_Add";
-            this.button_Add.Size = new System.Drawing.Size(50, 34);
+            this.button_Add.Size = new System.Drawing.Size(80, 34);
             this.button_Add.TabIndex = 2;
             this.button_Add.Text = "Add";
             this.button_Add.UseVisualStyleBackColor = true;
@@ -106,9 +110,9 @@
             // button_Remove
             // 
             this.button_Remove.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
-            this.button_Remove.Location = new System.Drawing.Point(427, 168);
+            this.button_Remove.Location = new System.Drawing.Point(427, 378);
             this.button_Remove.Name = "button_Remove";
-            this.button_Remove.Size = new System.Drawing.Size(50, 34);
+            this.button_Remove.Size = new System.Drawing.Size(80, 34);
             this.button_Remove.TabIndex = 3;
             this.button_Remove.Text = "Del";
             this.button_Remove.UseVisualStyleBackColor = true;
@@ -117,17 +121,18 @@
             // label_Gold
             // 
             this.label_Gold.AutoSize = true;
-            this.label_Gold.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F);
-            this.label_Gold.Location = new System.Drawing.Point(167, 40);
+            this.label_Gold.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold);
+            this.label_Gold.ForeColor = System.Drawing.Color.Black;
+            this.label_Gold.Location = new System.Drawing.Point(203, 40);
             this.label_Gold.Name = "label_Gold";
-            this.label_Gold.Size = new System.Drawing.Size(43, 20);
+            this.label_Gold.Size = new System.Drawing.Size(47, 20);
             this.label_Gold.TabIndex = 8;
             this.label_Gold.Text = "Gold";
             // 
             // button_Buy
             // 
             this.button_Buy.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
-            this.button_Buy.Location = new System.Drawing.Point(43, 34);
+            this.button_Buy.Location = new System.Drawing.Point(42, 34);
             this.button_Buy.Name = "button_Buy";
             this.button_Buy.Size = new System.Drawing.Size(75, 34);
             this.button_Buy.TabIndex = 9;
@@ -186,12 +191,44 @@
             this.checkBox_Sort.UseVisualStyleBackColor = true;
             this.checkBox_Sort.CheckedChanged += new System.EventHandler(this.checkBox_Sort_CheckedChanged);
             // 
+            // button_AddRandom
+            // 
+            this.button_AddRandom.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
+            this.button_AddRandom.Location = new System.Drawing.Point(427, 232);
+            this.button_AddRandom.Name = "button_AddRandom";
+            this.button_AddRandom.Size = new System.Drawing.Size(80, 46);
+            this.button_AddRandom.TabIndex = 34;
+            this.button_AddRandom.Text = "Add Random";
+            this.button_AddRandom.UseVisualStyleBackColor = true;
+            this.button_AddRandom.Click += new System.EventHandler(this.button_AddRandom_Click);
+            // 
+            // comboBox_AddRandom
+            // 
+            this.comboBox_AddRandom.FormattingEnabled = true;
+            this.comboBox_AddRandom.Location = new System.Drawing.Point(427, 205);
+            this.comboBox_AddRandom.Name = "comboBox_AddRandom";
+            this.comboBox_AddRandom.Size = new System.Drawing.Size(80, 21);
+            this.comboBox_AddRandom.TabIndex = 35;
+            // 
+            // pictureBox1
+            // 
+            this.pictureBox1.Image = global::WindowsFormsApp.Properties.Resources.Coin;
+            this.pictureBox1.Location = new System.Drawing.Point(147, 25);
+            this.pictureBox1.Name = "pictureBox1";
+            this.pictureBox1.Size = new System.Drawing.Size(50, 50);
+            this.pictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.pictureBox1.TabIndex = 36;
+            this.pictureBox1.TabStop = false;
+            // 
             // ShopForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.SystemColors.ActiveCaption;
-            this.ClientSize = new System.Drawing.Size(504, 531);
+            this.ClientSize = new System.Drawing.Size(534, 531);
+            this.Controls.Add(this.pictureBox1);
+            this.Controls.Add(this.comboBox_AddRandom);
+            this.Controls.Add(this.button_AddRandom);
             this.Controls.Add(this.comboBox_GroupBy);
             this.Controls.Add(this.comboBox_SortBy);
             this.Controls.Add(this.checkBox_SortedInverse);
@@ -203,10 +240,11 @@
             this.Controls.Add(this.button_Add);
             this.Controls.Add(this.button_Info);
             this.Controls.Add(this.listView_main);
-            this.MaximumSize = new System.Drawing.Size(520, 570);
-            this.MinimumSize = new System.Drawing.Size(520, 570);
+            this.MaximumSize = new System.Drawing.Size(550, 570);
+            this.MinimumSize = new System.Drawing.Size(550, 570);
             this.Name = "ShopForm";
             this.Text = "Selector";
+            ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -230,6 +268,9 @@
         private System.Windows.Forms.CheckBox checkBox_Group;
         private System.Windows.Forms.CheckBox checkBox_Sort;
         private System.Windows.Forms.ColumnHeader column_Price;
+        private System.Windows.Forms.Button button_AddRandom;
+        private System.Windows.Forms.ComboBox comboBox_AddRandom;
+        private System.Windows.Forms.PictureBox pictureBox1;
     }
 }
 

@@ -7,8 +7,8 @@ namespace Model
 {
     public class Logic : IDisposable
     {
-        private readonly GameTimer _tickTimer;
-        private readonly TimeSpan _baseInterval = TimeSpan.FromSeconds(2);
+        public readonly GameTimer TickTimer;
+        private readonly TimeSpan _baseInterval = TimeSpan.FromSeconds(4);
         private bool _isDisposed;
         private int _gold = 500;
         public int GoldPerTick { get; private set; }
@@ -26,11 +26,17 @@ namespace Model
         }
         public Logic()
         {
+            UnitCatalog.AddUnitRandomized(Race.Человек);
+            UnitCatalog.AddUnitRandomized(Race.Нежить);
+            UnitCatalog.AddUnitRandomized(Race.Эльф);
+            UnitCatalog.AddUnitRandomized(Race.Небожитель);
+            UnitCatalog.AddUnitRandomized(Race.Демон);
+
             _isDisposed = false;
-            _tickTimer = new GameTimer(_baseInterval);
+            TickTimer = new GameTimer(_baseInterval);
             SubsribeToTick(GoldTickAdd);
             SubscribeToStateChanged(CalculateTotalYield);
-            _tickTimer.Start();
+            TickTimer.Start();
             CalculateTotalYield();
         }
         protected event Action StateChanged;
@@ -54,7 +60,7 @@ namespace Model
         {
             for (int i = 0; i < handlers.Length; i++)
             {
-                _tickTimer.OnTick += handlers[i];
+                TickTimer.OnTick += handlers[i];
             }
         }
         private List<Entity> PlayerUnits = new List<Entity>();
@@ -108,6 +114,16 @@ namespace Model
         {
             Entity newUnit = new Entity(name, race, rank, baseYield, price);
             UnitCatalog.AddUnit(newUnit);
+
+            StateChanged?.Invoke();
+        }
+        /// <summary>
+        /// Создаёт рандомного юнита по расе и добавляет его в общий каталог магазина.
+        /// </summary>
+        /// <param name="race">Раса юнита</param>
+        public void AddRandomUnitToCatalog(Race race)
+        {
+            UnitCatalog.AddUnitRandomized(race);
 
             StateChanged?.Invoke();
         }
@@ -232,7 +248,7 @@ namespace Model
         public void Dispose()
         {
             if (_isDisposed) return;
-            _tickTimer.Dispose();
+            TickTimer.Dispose();
 
             _isDisposed = true;
         }

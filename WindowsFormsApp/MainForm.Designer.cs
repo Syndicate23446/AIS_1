@@ -41,12 +41,15 @@
             this.checkBox_SortedInverse = new System.Windows.Forms.CheckBox();
             this.comboBox_SortBy = new System.Windows.Forms.ComboBox();
             this.comboBox_GroupBy = new System.Windows.Forms.ComboBox();
+            this.pictureBox1 = new System.Windows.Forms.PictureBox();
+            this.progressBar_Earn = new System.Windows.Forms.ProgressBar();
+            ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             this.SuspendLayout();
             // 
             // button_Shop
             // 
             this.button_Shop.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
-            this.button_Shop.Location = new System.Drawing.Point(315, 39);
+            this.button_Shop.Location = new System.Drawing.Point(365, 33);
             this.button_Shop.Name = "button_Shop";
             this.button_Shop.Size = new System.Drawing.Size(75, 34);
             this.button_Shop.TabIndex = 0;
@@ -72,12 +75,12 @@
             // column_Name
             // 
             this.column_Name.Text = "Name";
-            this.column_Name.Width = 99;
+            this.column_Name.Width = 132;
             // 
             // column_Level
             // 
             this.column_Level.Text = "Level";
-            this.column_Level.Width = 99;
+            this.column_Level.Width = 66;
             // 
             // column_Yield
             // 
@@ -114,7 +117,7 @@
             // button_Sell
             // 
             this.button_Sell.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
-            this.button_Sell.Location = new System.Drawing.Point(42, 39);
+            this.button_Sell.Location = new System.Drawing.Point(42, 33);
             this.button_Sell.Name = "button_Sell";
             this.button_Sell.Size = new System.Drawing.Size(75, 34);
             this.button_Sell.TabIndex = 18;
@@ -125,10 +128,11 @@
             // label_Gold
             // 
             this.label_Gold.AutoSize = true;
-            this.label_Gold.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F);
-            this.label_Gold.Location = new System.Drawing.Point(142, 45);
+            this.label_Gold.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.label_Gold.ForeColor = System.Drawing.Color.Black;
+            this.label_Gold.Location = new System.Drawing.Point(200, 39);
             this.label_Gold.Name = "label_Gold";
-            this.label_Gold.Size = new System.Drawing.Size(43, 20);
+            this.label_Gold.Size = new System.Drawing.Size(47, 20);
             this.label_Gold.TabIndex = 19;
             this.label_Gold.Text = "Gold";
             // 
@@ -161,12 +165,31 @@
             this.comboBox_GroupBy.TabIndex = 25;
             this.comboBox_GroupBy.SelectedIndexChanged += new System.EventHandler(this.comboBox_GroupBy_SelectedIndexChanged);
             // 
+            // pictureBox1
+            // 
+            this.pictureBox1.Image = global::WindowsFormsApp.Properties.Resources.Coin;
+            this.pictureBox1.Location = new System.Drawing.Point(149, 25);
+            this.pictureBox1.Name = "pictureBox1";
+            this.pictureBox1.Size = new System.Drawing.Size(50, 50);
+            this.pictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.pictureBox1.TabIndex = 26;
+            this.pictureBox1.TabStop = false;
+            // 
+            // progressBar_Earn
+            // 
+            this.progressBar_Earn.Location = new System.Drawing.Point(253, 39);
+            this.progressBar_Earn.Name = "progressBar_Earn";
+            this.progressBar_Earn.Size = new System.Drawing.Size(88, 23);
+            this.progressBar_Earn.TabIndex = 38;
+            // 
             // MainForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.SystemColors.ActiveCaption;
             this.ClientSize = new System.Drawing.Size(484, 531);
+            this.Controls.Add(this.progressBar_Earn);
+            this.Controls.Add(this.pictureBox1);
             this.Controls.Add(this.comboBox_GroupBy);
             this.Controls.Add(this.comboBox_SortBy);
             this.Controls.Add(this.checkBox_SortedInverse);
@@ -180,6 +203,7 @@
             this.MinimumSize = new System.Drawing.Size(500, 570);
             this.Name = "MainForm";
             this.Text = "Menu";
+            ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -200,5 +224,7 @@
         private System.Windows.Forms.ColumnHeader column_Price;
         private System.Windows.Forms.ComboBox comboBox_SortBy;
         private System.Windows.Forms.ComboBox comboBox_GroupBy;
+        private System.Windows.Forms.PictureBox pictureBox1;
+        private System.Windows.Forms.ProgressBar progressBar_Earn;
     }
 }

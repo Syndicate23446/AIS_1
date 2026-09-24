@@ -1,13 +1,27 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Security.Policy;
 
 namespace Model
 {
-    public enum Race 
+    internal class NameListAttribute : Attribute 
     {
+        public string[] Names { get; }
+        public NameListAttribute(params string[] names) => Names = names;
+    }
+    public enum Race
+    {
+        [NameList("Крестьянин", "Пехотинец", "Рыцарь", "Ополченец", "Аристократ")]
         Человек,
+        [NameList("Альва", "Высший эльф", "Ночной эльф", "Ваньяр", "Нандор")]
         Эльф,
+        [NameList("Скелет", "Зомби", "Призрак", "Вампир", "Вурдалак")]
         Нежить,
+
+        [NameList("Ангел", "Серафим", "Архонт", "Архангел", "Вестник")]
         Небожитель,
+
+        [NameList("Дьявол", "Ифрит", "Жнец", "Истязатель", "Лорд Демон")]
         Демон
     }
     public enum Rank 

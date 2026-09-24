@@ -4,7 +4,9 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.Drawing.Printing;
 using System.Linq;
+using System.Media;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -14,7 +16,6 @@ namespace WindowsFormsApp
     public partial class ShopForm : Form
     {
         protected Logic logic;
-
         public event Action OnChanged;
         public ShopForm(Logic logic)
         {
@@ -31,6 +32,10 @@ namespace WindowsFormsApp
                 comboBox_GroupBy.Items.Add(GroupByNames[i]);
             }
 
+            foreach (string name in Enum.GetNames(typeof(Race)))
+            {
+                comboBox_AddRandom.Items.Add(name);
+            }
             RedrawForm();
             logic.SubscribeToStateChanged(RedrawForm);
             logic.SubscribeToGoldChanged(RedrawGold);
@@ -65,8 +70,9 @@ namespace WindowsFormsApp
                 return;
             }
 
-            label_Gold.Text = $"Gold: {logic.Gold}";
+            label_Gold.Text = $"{logic.Gold}";
         }
+        
         /// <summary>
         /// Обновляет ListView в зависимости от выбранных сортировки и группировки
         /// </summary>
@@ -307,7 +313,13 @@ namespace WindowsFormsApp
             {
                 return;
             }
+            SystemSounds.Hand.Play();
             logic.BuyUnit(ShownEntities[selectedItems[0].Index].id);
+        }
+
+        private void button_AddRandom_Click(object sender, EventArgs e)
+        {
+            logic.AddRandomUnitToCatalog((Race)Enum.Parse(typeof(Race), comboBox_AddRandom.SelectedItem.ToString()));
         }
     }
 }

@@ -1,19 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 
 namespace Model
 {
     internal static class UnitCatalog
     {
-        private static List<Entity> _units { get; } = new List<Entity>()
-        {
-            new Entity("Скелет", Race.Нежить, Rank.Обычный, 10, 15) { },
-            new Entity("Рыцарь", Race.Человек, Rank.Опытный, 20, 250) { },
-            new Entity("Эльф-Гурман", Race.Эльф, Rank.Обычный, 15, 100) { },
-            new Entity("Демон-Разрушитель", Race.Демон, Rank.Ветеран, 50, 1000) { },
-            new Entity("Страж Врат", Race.Небожитель, Rank.Ветеран, 200, 10000) { }
-        };
+        private static List<Entity> _units { get; } = new List<Entity>() { };
         /// <summary>
         /// Список всех юнитов каталога, доступный только для чтения.
         /// Изменять каталог можно только через <see cref="AddUnit"/> и <see cref="UpdateUnit"/>.
@@ -24,6 +18,56 @@ namespace Model
         public static void AddUnit(Entity entity) 
         {
             _units.Add(entity);
+        }
+        private static Random rand = new Random();
+        private static List<string> _nameSuffixes = new List<string>()
+        {
+            "маг", "паладин", "чернокнижник", "бард", "кучер", "лучник", "шут", "некромант", "герой", "изгой"
+        };
+        public static void AddUnitRandomized(Race race)
+        {
+            Rank[] ranks = (Rank[])Enum.GetValues(typeof(Rank));
+            Rank rank = ranks[rand.Next(0, ranks.Length)];
+            int baseYield, price;
+            string name;
+            switch(race)
+            {
+                case Race.Человек:
+                    baseYield = rand.Next(15, 30);
+                    price = rand.Next(200, 450);
+                    break;
+
+                case Race.Нежить:
+                    baseYield = rand.Next(35, 75);
+                    price = rand.Next(600, 1200);
+                    break;
+
+                case Race.Эльф:
+                    baseYield = rand.Next(80, 160);
+                    price = rand.Next(2000, 3800);
+                    break;
+
+                case Race.Небожитель:
+                    baseYield = rand.Next(200, 400);
+                    price = rand.Next(8000, 14000);
+                    break;
+
+                case Race.Демон:
+                    baseYield = rand.Next(500, 900);
+                    price = rand.Next(25000, 35000);
+                    break;
+
+                default:
+                    return;
+            }
+            var field = race.GetType().GetField(race.ToString());
+            if (field == null) 
+                name = "Ноунеймище";
+            var attribute = (NameListAttribute)Attribute.GetCustomAttribute(field, typeof(NameListAttribute));
+            name = attribute.Names[rand.Next(0, attribute.Names.Length)]
+                + '-' 
+                + _nameSuffixes[rand.Next(0, _nameSuffixes.Count)];
+            _units.Add(new Entity(name, race, rank, baseYield, price));
         }
         public static void RemoveUnit(Guid id)
         {

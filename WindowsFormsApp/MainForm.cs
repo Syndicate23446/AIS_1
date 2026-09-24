@@ -15,12 +15,12 @@ namespace WindowsFormsApp
     public partial class MainForm : Form
     {
         static Logic logic = new Logic();
+        private readonly Timer _uiAnimationTimer = new Timer();
         public MainForm()
         {
             InitializeComponent();
             logic.SubscribeToStateChanged(RedrawForm);
             logic.SubscribeToGoldChanged(RedrawGold);
-            logic.BuyUnit(logic.GetUnitCatalog().First().id);
 
             for (int i = 0; i < EntityPropNames.Count; i++)
             {
@@ -31,6 +31,10 @@ namespace WindowsFormsApp
             {
                 comboBox_GroupBy.Items.Add(GroupByNames[i]);
             }
+
+            _uiAnimationTimer.Interval = 33;
+            _uiAnimationTimer.Tick += UpdateProgressBar;
+            _uiAnimationTimer.Start();
 
             RedrawForm();
         }
@@ -66,7 +70,34 @@ namespace WindowsFormsApp
                 return;
             }
 
-            label_Gold.Text = $"Gold: {logic.Gold}";
+            label_Gold.Text = $"{logic.Gold}";
+        }
+        /// <summary>
+        /// Обновляет прогресс-бар
+        /// </summary>
+        private void UpdateProgressBar(object sender, EventArgs e)
+        {
+            if (logic == null || logic.TickTimer == null) return;
+            if (logic.GoldPerTick == 0)
+            {
+                progressBar_Earn.Value = 0;
+                return;
+            }
+
+            double progress = logic.TickTimer.GetProgressFraction();
+            int targetValue = (int)(progress * progressBar_Earn.Maximum);
+
+            targetValue = Math.Max(0, Math.Min(targetValue, progressBar_Earn.Maximum));
+
+            if (targetValue < progressBar_Earn.Maximum)
+            {
+                progressBar_Earn.Value = targetValue + 1;
+                progressBar_Earn.Value = targetValue;
+            }
+            else
+            {
+                progressBar_Earn.Value = targetValue;
+            }
         }
         /// <summary>
         /// Обновляет ListView с юнитами игрока

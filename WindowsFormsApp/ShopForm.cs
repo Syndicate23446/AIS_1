@@ -71,6 +71,7 @@ namespace WindowsFormsApp
             }
 
             label_Gold.Text = $"{logic.Gold}";
+            button_AddRandom.Text = $"Add Random\n({logic.RandomUnitCost})";
         }
         
         /// <summary>
@@ -174,14 +175,6 @@ namespace WindowsFormsApp
         private void checkBox1_CheckedChanged(object sender, EventArgs e)
         {
             RedrawForm();
-        }
-
-        private void button_Add_Click(object sender, EventArgs e)
-        {
-            using (AddForm form = new AddForm(logic))
-            {
-                form.ShowDialog();
-            }
         }
 
         private void button_Info_Click(object sender, EventArgs e)
@@ -319,7 +312,40 @@ namespace WindowsFormsApp
 
         private void button_AddRandom_Click(object sender, EventArgs e)
         {
-            logic.AddRandomUnitToCatalog((Race)Enum.Parse(typeof(Race), comboBox_AddRandom.SelectedItem.ToString()));
+            if (comboBox_AddRandom.SelectedItem == null)
+            {
+                MessageBox.Show("Сначала выберите расу в списке.", "Раса не выбрана",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (!Enum.TryParse<Race>(comboBox_AddRandom.SelectedItem.ToString(), out Race race))
+            {
+                MessageBox.Show("Не удалось распознать выбранную расу.", "Ошибка",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            var result = logic.AddRandomUnitToCatalog(race);
+            switch (result)
+            {
+                case AddRandomResult.NotEnoughGold:
+                    MessageBox.Show(
+                        $"Недостаточно золота. Нужно {logic.RandomUnitCost}, у вас {logic.Gold}.",
+                        "Мало золота", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    break;
+
+                case AddRandomResult.NoMoreUnits:
+                    MessageBox.Show(
+                        "Больше нельзя сгенерировать юнитов этой расы — все возможные варианты уже есть в каталоге.",
+                        "Больше вариантов нет", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    break;
+
+                case AddRandomResult.Success:
+                    break;
+            }
+
+            RedrawForm();
         }
     }
 }

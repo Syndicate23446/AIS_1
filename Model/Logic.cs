@@ -5,11 +5,19 @@ using System.Linq;
 
 namespace Model
 {
+    public enum AddRandomResult
+    {
+        Success,
+        NotEnoughGold,
+        NoMoreUnits
+    }
     public class Logic : IDisposable
     {
         public readonly GameTimer TickTimer;
         private readonly TimeSpan _baseInterval = TimeSpan.FromSeconds(4);
         private bool _isDisposed;
+        public event Action GameOver;
+        private bool _gameOver;
         private int _gold = 500;
         public int GoldPerTick { get; private set; }
         /// <summary>
@@ -22,8 +30,10 @@ namespace Model
             { 
                 _gold = value;
                 GoldChanged?.Invoke();
+                CheckGameOver();
             }
         }
+        
         public Logic()
         {
             UnitCatalog.AddUnitRandomized(Race.Человек);
@@ -78,6 +88,7 @@ namespace Model
             }
 
             GoldPerTick = totalYield;
+            CheckGameOver();
         }
         /// <summary>
         /// Начисление монет за тик
@@ -121,11 +132,22 @@ namespace Model
         /// Создаёт рандомного юнита по расе и добавляет его в общий каталог магазина.
         /// </summary>
         /// <param name="race">Раса юнита</param>
-        public void AddRandomUnitToCatalog(Race race)
+        private const int RandomUnitBaseCost = 200;
+        private const double RandomUnitCostGrowth = 1.5;
+        public int RandomUnitCost { get; private set; } = RandomUnitBaseCost;
+        public AddRandomResult AddRandomUnitToCatalog(Race race)
         {
-            UnitCatalog.AddUnitRandomized(race);
+            if (Gold < RandomUnitCost)
+                return AddRandomResult.NotEnoughGold;
+
+            if (!UnitCatalog.AddUnitRandomized(race))
+                return AddRandomResult.NoMoreUnits;
+
+            Gold -= RandomUnitCost;
+            RandomUnitCost = (int)Math.Ceiling(RandomUnitCost * RandomUnitCostGrowth);
 
             StateChanged?.Invoke();
+            return AddRandomResult.Success;
         }
         /// <summary>
         /// Возвращает юнитов каталога, цена которых не превышает текущее золото игрока.
@@ -243,6 +265,15 @@ namespace Model
         {
             return PlayerUnits.GroupBy(u => u.Rank)
                                .ToDictionary(g => g.Key, g => g.ToList());
+        }
+        private void CheckGameOver()
+        {
+            if (_gameOver) return;
+            if (Gold <= 0 && GoldPerTick <= 0)
+            {
+                _gameOver = true;
+                GameOver?.Invoke();
+            }
         }
 
         public void Dispose()

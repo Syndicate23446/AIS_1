@@ -21,6 +21,7 @@ namespace WindowsFormsApp
             InitializeComponent();
             logic.SubscribeToStateChanged(RedrawForm);
             logic.SubscribeToGoldChanged(RedrawGold);
+            logic.GameOver += OnGameOver;
 
             for (int i = 0; i < EntityPropNames.Count; i++)
             {
@@ -247,6 +248,26 @@ namespace WindowsFormsApp
         private void comboBox_SortedBy_SelectedIndexChanged(object sender, EventArgs e)
         {
             RedrawForm();
+        }
+        /// <summary>
+        /// Реакция на проигрыш: показать сообщение и закрыть приложение.
+        /// Событие может прийти из таймерного потока, поэтому Invoke.
+        /// </summary>
+        private void OnGameOver()
+        {
+            if (InvokeRequired)
+            {
+                Invoke(new Action(OnGameOver));
+                return;
+            }
+
+            MessageBox.Show(
+                "Вы проиграли!\nУ вас закончилось золото, и нет дохода от армии. \nКак вы вообще умумдрились?!",
+                "Игра окончена",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Stop);
+
+            Close();
         }
     }
 }

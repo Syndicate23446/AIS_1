@@ -24,7 +24,7 @@ namespace Model
         {
             "маг", "паладин", "чернокнижник", "бард", "кучер", "лучник", "шут", "некромант", "герой", "изгой"
         };
-        public static void AddUnitRandomized(Race race)
+        public static bool AddUnitRandomized(Race race)
         {
             Rank[] ranks = (Rank[])Enum.GetValues(typeof(Rank));
             Rank rank = ranks[rand.Next(0, ranks.Length)];
@@ -58,16 +58,30 @@ namespace Model
                     break;
 
                 default:
-                    return;
+                    return false;
             }
             var field = race.GetType().GetField(race.ToString());
-            if (field == null) 
-                name = "Ноунеймище";
+            if (field == null) return false;
+
             var attribute = (NameListAttribute)Attribute.GetCustomAttribute(field, typeof(NameListAttribute));
-            name = attribute.Names[rand.Next(0, attribute.Names.Length)]
-                + '-' 
-                + _nameSuffixes[rand.Next(0, _nameSuffixes.Count)];
+            if (attribute == null || attribute.Names == null || attribute.Names.Length == 0) return false;
+
+            var existingNames = new HashSet<string>(_units.Select(u => u.Name));
+
+            var candidates = new List<string>();
+            foreach (var baseName in attribute.Names)
+                foreach (var suffix in _nameSuffixes)
+                {
+                    string candidate = baseName + "-" + suffix;
+                    if (!existingNames.Contains(candidate))
+                        candidates.Add(candidate);
+                }
+
+            if (candidates.Count == 0) return false;
+
+            name = candidates[rand.Next(candidates.Count)];
             _units.Add(new Entity(name, race, rank, baseYield, price));
+            return true;
         }
         public static void RemoveUnit(Guid id)
         {

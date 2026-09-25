@@ -49,7 +49,7 @@
             // button_Shop
             // 
             this.button_Shop.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
-            this.button_Shop.Location = new System.Drawing.Point(365, 33);
+            this.button_Shop.Location = new System.Drawing.Point(22, 140);
             this.button_Shop.Name = "button_Shop";
             this.button_Shop.Size = new System.Drawing.Size(75, 34);
             this.button_Shop.TabIndex = 0;
@@ -65,9 +65,9 @@
             this.column_Yield,
             this.column_Price});
             this.listView_PlayerUnits.HideSelection = false;
-            this.listView_PlayerUnits.Location = new System.Drawing.Point(42, 88);
+            this.listView_PlayerUnits.Location = new System.Drawing.Point(122, 88);
             this.listView_PlayerUnits.Name = "listView_PlayerUnits";
-            this.listView_PlayerUnits.Size = new System.Drawing.Size(398, 324);
+            this.listView_PlayerUnits.Size = new System.Drawing.Size(406, 324);
             this.listView_PlayerUnits.TabIndex = 1;
             this.listView_PlayerUnits.UseCompatibleStateImageBehavior = false;
             this.listView_PlayerUnits.View = System.Windows.Forms.View.Details;
@@ -95,7 +95,7 @@
             // checkBox_Group
             // 
             this.checkBox_Group.AutoSize = true;
-            this.checkBox_Group.Location = new System.Drawing.Point(57, 486);
+            this.checkBox_Group.Location = new System.Drawing.Point(348, 433);
             this.checkBox_Group.Name = "checkBox_Group";
             this.checkBox_Group.Size = new System.Drawing.Size(69, 17);
             this.checkBox_Group.TabIndex = 15;
@@ -106,7 +106,7 @@
             // checkBox_Sort
             // 
             this.checkBox_Sort.AutoSize = true;
-            this.checkBox_Sort.Location = new System.Drawing.Point(57, 432);
+            this.checkBox_Sort.Location = new System.Drawing.Point(121, 435);
             this.checkBox_Sort.Name = "checkBox_Sort";
             this.checkBox_Sort.Size = new System.Drawing.Size(59, 17);
             this.checkBox_Sort.TabIndex = 13;
@@ -117,7 +117,7 @@
             // button_Sell
             // 
             this.button_Sell.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
-            this.button_Sell.Location = new System.Drawing.Point(42, 33);
+            this.button_Sell.Location = new System.Drawing.Point(22, 88);
             this.button_Sell.Name = "button_Sell";
             this.button_Sell.Size = new System.Drawing.Size(75, 34);
             this.button_Sell.TabIndex = 18;
@@ -130,7 +130,7 @@
             this.label_Gold.AutoSize = true;
             this.label_Gold.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
             this.label_Gold.ForeColor = System.Drawing.Color.Black;
-            this.label_Gold.Location = new System.Drawing.Point(200, 39);
+            this.label_Gold.Location = new System.Drawing.Point(287, 36);
             this.label_Gold.Name = "label_Gold";
             this.label_Gold.Size = new System.Drawing.Size(47, 20);
             this.label_Gold.TabIndex = 19;
@@ -139,7 +139,7 @@
             // checkBox_SortedInverse
             // 
             this.checkBox_SortedInverse.AutoSize = true;
-            this.checkBox_SortedInverse.Location = new System.Drawing.Point(57, 455);
+            this.checkBox_SortedInverse.Location = new System.Drawing.Point(121, 458);
             this.checkBox_SortedInverse.Name = "checkBox_SortedInverse";
             this.checkBox_SortedInverse.Size = new System.Drawing.Size(76, 17);
             this.checkBox_SortedInverse.TabIndex = 23;
@@ -150,7 +150,7 @@
             // comboBox_SortBy
             // 
             this.comboBox_SortBy.FormattingEnabled = true;
-            this.comboBox_SortBy.Location = new System.Drawing.Point(139, 428);
+            this.comboBox_SortBy.Location = new System.Drawing.Point(203, 431);
             this.comboBox_SortBy.Name = "comboBox_SortBy";
             this.comboBox_SortBy.Size = new System.Drawing.Size(97, 21);
             this.comboBox_SortBy.TabIndex = 24;
@@ -159,7 +159,7 @@
             // comboBox_GroupBy
             // 
             this.comboBox_GroupBy.FormattingEnabled = true;
-            this.comboBox_GroupBy.Location = new System.Drawing.Point(139, 482);
+            this.comboBox_GroupBy.Location = new System.Drawing.Point(423, 431);
             this.comboBox_GroupBy.Name = "comboBox_GroupBy";
             this.comboBox_GroupBy.Size = new System.Drawing.Size(97, 21);
             this.comboBox_GroupBy.TabIndex = 25;
@@ -168,7 +168,7 @@
             // pictureBox1
             // 
             this.pictureBox1.Image = global::WindowsFormsApp.Properties.Resources.Coin;
-            this.pictureBox1.Location = new System.Drawing.Point(149, 25);
+            this.pictureBox1.Location = new System.Drawing.Point(236, 22);
             this.pictureBox1.Name = "pictureBox1";
             this.pictureBox1.Size = new System.Drawing.Size(50, 50);
             this.pictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
@@ -177,7 +177,7 @@
             // 
             // progressBar_Earn
             // 
-            this.progressBar_Earn.Location = new System.Drawing.Point(253, 39);
+            this.progressBar_Earn.Location = new System.Drawing.Point(142, 36);
             this.progressBar_Earn.Name = "progressBar_Earn";
             this.progressBar_Earn.Size = new System.Drawing.Size(88, 23);
             this.progressBar_Earn.TabIndex = 38;
@@ -187,7 +187,7 @@
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.SystemColors.ActiveCaption;
-            this.ClientSize = new System.Drawing.Size(484, 531);
+            this.ClientSize = new System.Drawing.Size(554, 491);
             this.Controls.Add(this.progressBar_Earn);
             this.Controls.Add(this.pictureBox1);
             this.Controls.Add(this.comboBox_GroupBy);
@@ -199,8 +199,8 @@
             this.Controls.Add(this.checkBox_Sort);
             this.Controls.Add(this.listView_PlayerUnits);
             this.Controls.Add(this.button_Shop);
-            this.MaximumSize = new System.Drawing.Size(500, 570);
-            this.MinimumSize = new System.Drawing.Size(500, 570);
+            this.MaximumSize = new System.Drawing.Size(570, 530);
+            this.MinimumSize = new System.Drawing.Size(570, 530);
             this.Name = "MainForm";
             this.Text = "Menu";
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();

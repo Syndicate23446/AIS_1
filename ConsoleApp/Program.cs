@@ -40,6 +40,7 @@ namespace ConsoleApp
                 }
             }
         }
+
         /// <summary>
         /// Метод магазина
         /// </summary>

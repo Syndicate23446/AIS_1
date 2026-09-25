@@ -10,6 +10,7 @@ using System.Media;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using WindowsFormsApp.Properties;
 
 namespace WindowsFormsApp
 {
@@ -306,7 +307,7 @@ namespace WindowsFormsApp
             {
                 return;
             }
-            SystemSounds.Hand.Play();
+            new SoundPlayer(Properties.Resources.buy_1).Play();
             logic.BuyUnit(ShownEntities[selectedItems[0].Index].id);
         }
 

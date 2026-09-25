@@ -11,6 +11,7 @@ namespace Model
         NotEnoughGold,
         NoMoreUnits
     }
+
     public class Logic : IDisposable
     {
         public readonly GameTimer TickTimer;
@@ -33,9 +34,22 @@ namespace Model
                 CheckGameOver();
             }
         }
-        
+
+        private const int RandomUnitBaseCost = 200;
+        private const double RandomUnitCostGrowth = 1.5;
+        private const int RandomUnitMaxCost = 1000000;
+
+        public int RandomUnitCost { get; private set; } = RandomUnitBaseCost;
+
+        public int PrestigeLevel { get; private set; } = 0;
+        private static readonly int[] PrestigeMultipliers = { 1, 3, 10, 30 };
+        private static readonly int[] PrestigeIncomeRequirments = { 20000, 60000, 180000 };
+        public int IncomeMultiplier => PrestigeMultipliers[PrestigeLevel];
+
         public Logic()
         {
+            
+
             UnitCatalog.AddUnitRandomized(Race.Человек);
             UnitCatalog.AddUnitRandomized(Race.Нежить);
             UnitCatalog.AddUnitRandomized(Race.Эльф);
@@ -87,7 +101,7 @@ namespace Model
                 totalYield += impact;
             }
 
-            GoldPerTick = totalYield;
+            GoldPerTick = (int)(totalYield * IncomeMultiplier);
             CheckGameOver();
         }
         /// <summary>
@@ -132,9 +146,6 @@ namespace Model
         /// Создаёт рандомного юнита по расе и добавляет его в общий каталог магазина.
         /// </summary>
         /// <param name="race">Раса юнита</param>
-        private const int RandomUnitBaseCost = 200;
-        private const double RandomUnitCostGrowth = 1.5;
-        public int RandomUnitCost { get; private set; } = RandomUnitBaseCost;
         public AddRandomResult AddRandomUnitToCatalog(Race race)
         {
             if (Gold < RandomUnitCost)
@@ -144,7 +155,7 @@ namespace Model
                 return AddRandomResult.NoMoreUnits;
 
             Gold -= RandomUnitCost;
-            RandomUnitCost = (int)Math.Ceiling(RandomUnitCost * RandomUnitCostGrowth);
+            RandomUnitCost = Math.Min(RandomUnitMaxCost, (int)Math.Ceiling(RandomUnitCost * RandomUnitCostGrowth));
 
             StateChanged?.Invoke();
             return AddRandomResult.Success;
@@ -273,6 +284,47 @@ namespace Model
             {
                 _gameOver = true;
                 GameOver?.Invoke();
+            }
+        }
+
+        public void Prestige() 
+        {
+            if (!CanPrestige) return;
+
+            PrestigeLevel++;
+
+            PlayerUnits.Clear();
+            CalculateTotalYield();
+            Gold = 500;
+
+            StateChanged?.Invoke();
+        }
+
+        public int PrestigeIncomeRequirment 
+        {
+            get 
+            {
+                if (PrestigeLevel < PrestigeIncomeRequirments.Length) 
+                    {
+                        return PrestigeIncomeRequirments[PrestigeLevel];
+                    }
+                return int.MaxValue
+            }
+        }
+
+        public bool CanPrestige 
+        {
+            get 
+            {
+                if (PrestigeLevel >= MaxPrestigeLevel) 
+                {
+                    return false;
+                }
+                if (GoldPerTick < PrestigeIncomeRequirment) 
+                {
+                    return false;
+                }
+                return true;
             }
         }
 

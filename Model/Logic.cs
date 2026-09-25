@@ -42,8 +42,9 @@ namespace Model
         public int RandomUnitCost { get; private set; } = RandomUnitBaseCost;
 
         public int PrestigeLevel { get; private set; } = 0;
+        private const int MaxPrestigeLevel = 3;
         private static readonly int[] PrestigeMultipliers = { 1, 3, 10, 30 };
-        private static readonly int[] PrestigeIncomeRequirments = { 20000, 60000, 180000 };
+        private static readonly int[] PrestigeIncomeRequirements = { 20000, 60000, 180000 };
         public int IncomeMultiplier => PrestigeMultipliers[PrestigeLevel];
 
         public Logic()
@@ -300,15 +301,15 @@ namespace Model
             StateChanged?.Invoke();
         }
 
-        public int PrestigeIncomeRequirment 
+        public int PrestigeIncomeRequirement 
         {
             get 
             {
-                if (PrestigeLevel < PrestigeIncomeRequirments.Length) 
+                if (PrestigeLevel < PrestigeIncomeRequirements.Length) 
                     {
-                        return PrestigeIncomeRequirments[PrestigeLevel];
+                        return PrestigeIncomeRequirements[PrestigeLevel];
                     }
-                return int.MaxValue
+                return int.MaxValue;
             }
         }
 
@@ -320,11 +321,22 @@ namespace Model
                 {
                     return false;
                 }
-                if (GoldPerTick < PrestigeIncomeRequirment) 
+                if (GoldPerTick < PrestigeIncomeRequirement) 
                 {
                     return false;
                 }
                 return true;
+            }
+        }
+        public bool IsMaxPrestige
+        {
+            get
+            {
+                if (PrestigeLevel >= MaxPrestigeLevel)
+                {
+                    return true;
+                }
+                return false;
             }
         }
 

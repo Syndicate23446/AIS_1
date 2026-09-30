@@ -23,7 +23,7 @@ namespace WindowsFormsApp
         /// </summary>
         public MainForm()
         {
-            MessageBox.Show("Your task is to assemble the strongest army of creatures in your world! Collect all 250 units to win.", "Start", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show("Перед вами стоит задача собрать самую сильную армию существ вашего мира! Соберите все 250 юнитов, чтобы победить", "Start", MessageBoxButtons.OK, MessageBoxIcon.Information);
             InitializeComponent();
             logic.SubscribeToStateChanged(RedrawForm);
             logic.SubscribeToGoldChanged(RedrawGold);
@@ -273,8 +273,8 @@ namespace WindowsFormsApp
             }
 
             MessageBox.Show(
-                "You lose!\nYou have run out of gold, and there is no income from the army. \nHow did you even manage to get here?!",
-                "Game Over",
+                "Ты проиграл!\nУ тебя кончилось золото и нет дохода от армии. \nКак ты это сделал?!",
+                "Проигрыш",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Stop);
 
@@ -294,8 +294,8 @@ namespace WindowsFormsApp
             }
 
             MessageBox.Show(
-                "Congratulations! You have successfully collected 250 units and won the game!",
-                "Victory!",
+                "Поздравляю! Ты собрал все 250 юнитов и победил!",
+                "Победа!",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);
 
@@ -306,19 +306,19 @@ namespace WindowsFormsApp
         {
             if (logic.IsMaxPrestige)
             {
-                MessageBox.Show("You reached max prestige level", "Error", 
+                MessageBox.Show("Ты достиг максимального престижа", "Error", 
                     MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
             }
             else if (!logic.CanPrestige)
             {
-                MessageBox.Show($"You need ({logic.GetTotalYield()} / {logic.PrestigeIncomeRequirement}) TotalYield to Prestige", "Error",
+                MessageBox.Show($"Тебе нужно ({logic.GetTotalYield()} / {logic.PrestigeIncomeRequirement}) общего дохода для престижа", "Error",
                     MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
             }
             else 
             {
                 DialogResult result = MessageBox.Show
                 (
-                    "Do you want to Prestige?", "Сonfirmation",
+                    "Ты хочешь сделать престиж?", "Подтверждение",
                     MessageBoxButtons.YesNo, MessageBoxIcon.Question
                 );
 

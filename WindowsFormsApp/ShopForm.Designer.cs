@@ -65,17 +65,17 @@
             // 
             // column_Name
             // 
-            this.column_Name.Text = "Name";
+            this.column_Name.Text = "Имя";
             this.column_Name.Width = 132;
             // 
             // column_Yield
             // 
-            this.column_Yield.Text = "Yield";
+            this.column_Yield.Text = "Доход";
             this.column_Yield.Width = 132;
             // 
             // column_Price
             // 
-            this.column_Price.Text = "Price";
+            this.column_Price.Text = "Цена";
             this.column_Price.Width = 132;
             // 
             // button_Info
@@ -85,7 +85,7 @@
             this.button_Info.Name = "button_Info";
             this.button_Info.Size = new System.Drawing.Size(80, 34);
             this.button_Info.TabIndex = 1;
-            this.button_Info.Text = "Info";
+            this.button_Info.Text = "Инфо";
             this.button_Info.UseVisualStyleBackColor = true;
             this.button_Info.Visible = false;
             this.button_Info.Click += new System.EventHandler(this.button_Info_Click);
@@ -97,7 +97,7 @@
             this.button_Remove.Name = "button_Remove";
             this.button_Remove.Size = new System.Drawing.Size(80, 34);
             this.button_Remove.TabIndex = 3;
-            this.button_Remove.Text = "Del";
+            this.button_Remove.Text = "Удалить";
             this.button_Remove.UseVisualStyleBackColor = true;
             this.button_Remove.Visible = false;
             this.button_Remove.Click += new System.EventHandler(this.button_Remove_Click);
@@ -120,7 +120,7 @@
             this.button_Buy.Name = "button_Buy";
             this.button_Buy.Size = new System.Drawing.Size(75, 34);
             this.button_Buy.TabIndex = 9;
-            this.button_Buy.Text = "Buy";
+            this.button_Buy.Text = "Купить";
             this.button_Buy.UseVisualStyleBackColor = true;
             this.button_Buy.Click += new System.EventHandler(this.button_Buy_Click);
             // 
@@ -147,9 +147,9 @@
             this.checkBox_SortedInverse.AutoSize = true;
             this.checkBox_SortedInverse.Location = new System.Drawing.Point(130, 460);
             this.checkBox_SortedInverse.Name = "checkBox_SortedInverse";
-            this.checkBox_SortedInverse.Size = new System.Drawing.Size(76, 17);
+            this.checkBox_SortedInverse.Size = new System.Drawing.Size(71, 17);
             this.checkBox_SortedInverse.TabIndex = 31;
-            this.checkBox_SortedInverse.Text = "Ascending";
+            this.checkBox_SortedInverse.Text = "По Возр.";
             this.checkBox_SortedInverse.UseVisualStyleBackColor = true;
             this.checkBox_SortedInverse.CheckedChanged += new System.EventHandler(this.checkBox_SortedInverse_CheckedChanged);
             // 
@@ -158,9 +158,9 @@
             this.checkBox_Group.AutoSize = true;
             this.checkBox_Group.Location = new System.Drawing.Point(351, 437);
             this.checkBox_Group.Name = "checkBox_Group";
-            this.checkBox_Group.Size = new System.Drawing.Size(69, 17);
+            this.checkBox_Group.Size = new System.Drawing.Size(73, 17);
             this.checkBox_Group.TabIndex = 29;
-            this.checkBox_Group.Text = "Group by";
+            this.checkBox_Group.Text = "Групп. по";
             this.checkBox_Group.UseVisualStyleBackColor = true;
             this.checkBox_Group.CheckedChanged += new System.EventHandler(this.checkBox_Group_CheckedChanged);
             // 
@@ -169,20 +169,20 @@
             this.checkBox_Sort.AutoSize = true;
             this.checkBox_Sort.Location = new System.Drawing.Point(130, 437);
             this.checkBox_Sort.Name = "checkBox_Sort";
-            this.checkBox_Sort.Size = new System.Drawing.Size(59, 17);
+            this.checkBox_Sort.Size = new System.Drawing.Size(68, 17);
             this.checkBox_Sort.TabIndex = 28;
-            this.checkBox_Sort.Text = "Sort by";
+            this.checkBox_Sort.Text = "Сорт. по";
             this.checkBox_Sort.UseVisualStyleBackColor = true;
             this.checkBox_Sort.CheckedChanged += new System.EventHandler(this.checkBox_Sort_CheckedChanged);
             // 
             // button_AddRandom
             // 
             this.button_AddRandom.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
-            this.button_AddRandom.Location = new System.Drawing.Point(28, 238);
+            this.button_AddRandom.Location = new System.Drawing.Point(22, 238);
             this.button_AddRandom.Name = "button_AddRandom";
-            this.button_AddRandom.Size = new System.Drawing.Size(80, 59);
+            this.button_AddRandom.Size = new System.Drawing.Size(91, 59);
             this.button_AddRandom.TabIndex = 34;
-            this.button_AddRandom.Text = "Add Random";
+            this.button_AddRandom.Text = "Создать случайного";
             this.button_AddRandom.UseVisualStyleBackColor = true;
             this.button_AddRandom.Click += new System.EventHandler(this.button_AddRandom_Click);
             // 
@@ -207,11 +207,11 @@
             // checkBox_HideB
             // 
             this.checkBox_HideB.AutoSize = true;
-            this.checkBox_HideB.Location = new System.Drawing.Point(28, 399);
+            this.checkBox_HideB.Location = new System.Drawing.Point(33, 396);
             this.checkBox_HideB.Name = "checkBox_HideB";
-            this.checkBox_HideB.Size = new System.Drawing.Size(85, 17);
+            this.checkBox_HideB.Size = new System.Drawing.Size(80, 30);
             this.checkBox_HideB.TabIndex = 37;
-            this.checkBox_HideB.Text = "Hide Bought";
+            this.checkBox_HideB.Text = "Спрятать \r\nкупленных";
             this.checkBox_HideB.UseVisualStyleBackColor = true;
             this.checkBox_HideB.CheckedChanged += new System.EventHandler(this.checkBox_HideB_CheckedChanged);
             // 

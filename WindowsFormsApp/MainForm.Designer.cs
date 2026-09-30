@@ -60,7 +60,7 @@
             this.button_Shop.Name = "button_Shop";
             this.button_Shop.Size = new System.Drawing.Size(75, 34);
             this.button_Shop.TabIndex = 0;
-            this.button_Shop.Text = "Shop";
+            this.button_Shop.Text = "Магазин";
             this.button_Shop.UseVisualStyleBackColor = true;
             this.button_Shop.Click += new System.EventHandler(this.button_Shop_Click);
             // 
@@ -81,43 +81,43 @@
             // 
             // column_Name
             // 
-            this.column_Name.Text = "Name";
+            this.column_Name.Text = "Имя";
             this.column_Name.Width = 132;
             // 
             // column_Level
             // 
-            this.column_Level.Text = "Level";
+            this.column_Level.Text = "Уровень";
             this.column_Level.Width = 66;
             // 
             // column_Yield
             // 
-            this.column_Yield.Text = "Yield";
+            this.column_Yield.Text = "Доход";
             this.column_Yield.Width = 99;
             // 
             // column_Price
             // 
-            this.column_Price.Text = "Sell Price";
+            this.column_Price.Text = "Цена продажи";
             this.column_Price.Width = 99;
             // 
             // checkBox_Group
             // 
             this.checkBox_Group.AutoSize = true;
-            this.checkBox_Group.Location = new System.Drawing.Point(348, 433);
+            this.checkBox_Group.Location = new System.Drawing.Point(321, 433);
             this.checkBox_Group.Name = "checkBox_Group";
-            this.checkBox_Group.Size = new System.Drawing.Size(69, 17);
+            this.checkBox_Group.Size = new System.Drawing.Size(96, 17);
             this.checkBox_Group.TabIndex = 15;
-            this.checkBox_Group.Text = "Group by";
+            this.checkBox_Group.Text = "Группировать";
             this.checkBox_Group.UseVisualStyleBackColor = true;
             this.checkBox_Group.CheckedChanged += new System.EventHandler(this.checkBox_Group_CheckedChanged);
             // 
             // checkBox_Sort
             // 
             this.checkBox_Sort.AutoSize = true;
-            this.checkBox_Sort.Location = new System.Drawing.Point(121, 435);
+            this.checkBox_Sort.Location = new System.Drawing.Point(108, 435);
             this.checkBox_Sort.Name = "checkBox_Sort";
-            this.checkBox_Sort.Size = new System.Drawing.Size(59, 17);
+            this.checkBox_Sort.Size = new System.Drawing.Size(91, 17);
             this.checkBox_Sort.TabIndex = 13;
-            this.checkBox_Sort.Text = "Sort by";
+            this.checkBox_Sort.Text = "Сортировать";
             this.checkBox_Sort.UseVisualStyleBackColor = true;
             this.checkBox_Sort.CheckedChanged += new System.EventHandler(this.checkBox_Sort_CheckedChanged);
             // 
@@ -128,7 +128,7 @@
             this.button_Sell.Name = "button_Sell";
             this.button_Sell.Size = new System.Drawing.Size(75, 34);
             this.button_Sell.TabIndex = 18;
-            this.button_Sell.Text = "Sell";
+            this.button_Sell.Text = "Продать";
             this.button_Sell.UseVisualStyleBackColor = true;
             this.button_Sell.Click += new System.EventHandler(this.button_Sell_Click);
             // 
@@ -146,18 +146,18 @@
             // checkBox_SortedInverse
             // 
             this.checkBox_SortedInverse.AutoSize = true;
-            this.checkBox_SortedInverse.Location = new System.Drawing.Point(121, 458);
+            this.checkBox_SortedInverse.Location = new System.Drawing.Point(108, 458);
             this.checkBox_SortedInverse.Name = "checkBox_SortedInverse";
-            this.checkBox_SortedInverse.Size = new System.Drawing.Size(76, 17);
+            this.checkBox_SortedInverse.Size = new System.Drawing.Size(88, 17);
             this.checkBox_SortedInverse.TabIndex = 23;
-            this.checkBox_SortedInverse.Text = "Ascending";
+            this.checkBox_SortedInverse.Text = "По Возраст.";
             this.checkBox_SortedInverse.UseVisualStyleBackColor = true;
             this.checkBox_SortedInverse.CheckedChanged += new System.EventHandler(this.checkBox_SortedInverse_CheckedChanged);
             // 
             // comboBox_SortBy
             // 
             this.comboBox_SortBy.FormattingEnabled = true;
-            this.comboBox_SortBy.Location = new System.Drawing.Point(203, 431);
+            this.comboBox_SortBy.Location = new System.Drawing.Point(200, 431);
             this.comboBox_SortBy.Name = "comboBox_SortBy";
             this.comboBox_SortBy.Size = new System.Drawing.Size(97, 21);
             this.comboBox_SortBy.TabIndex = 24;
@@ -196,7 +196,7 @@
             this.button_Prestige.Name = "button_Prestige";
             this.button_Prestige.Size = new System.Drawing.Size(75, 39);
             this.button_Prestige.TabIndex = 39;
-            this.button_Prestige.Text = "Prestige";
+            this.button_Prestige.Text = "Престиж";
             this.button_Prestige.UseVisualStyleBackColor = true;
             this.button_Prestige.Click += new System.EventHandler(this.button_Prestige_Click);
             // 
@@ -206,9 +206,9 @@
             this.label_TotalYieldName.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
             this.label_TotalYieldName.Location = new System.Drawing.Point(12, 385);
             this.label_TotalYieldName.Name = "label_TotalYieldName";
-            this.label_TotalYieldName.Size = new System.Drawing.Size(79, 17);
+            this.label_TotalYieldName.Size = new System.Drawing.Size(100, 17);
             this.label_TotalYieldName.TabIndex = 40;
-            this.label_TotalYieldName.Text = "Total Yield:";
+            this.label_TotalYieldName.Text = "Общий доход:";
             // 
             // label_TotalYield
             // 
@@ -246,9 +246,9 @@
             this.label_YMName.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
             this.label_YMName.Location = new System.Drawing.Point(13, 332);
             this.label_YMName.Name = "label_YMName";
-            this.label_YMName.Size = new System.Drawing.Size(103, 17);
+            this.label_YMName.Size = new System.Drawing.Size(86, 17);
             this.label_YMName.TabIndex = 44;
-            this.label_YMName.Text = "Yield Multiplier:";
+            this.label_YMName.Text = "Множитель:";
             // 
             // s
             // 
@@ -256,9 +256,9 @@
             this.s.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
             this.s.Location = new System.Drawing.Point(12, 280);
             this.s.Name = "s";
-            this.s.Size = new System.Drawing.Size(93, 17);
+            this.s.Size = new System.Drawing.Size(102, 17);
             this.s.TabIndex = 45;
-            this.s.Text = "Prestige LVL:";
+            this.s.Text = "Ур. Престижа:";
             // 
             // MainForm
             // 

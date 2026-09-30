@@ -78,7 +78,7 @@ namespace WindowsFormsApp
             }
 
             label_Gold.Text = $"{logic.Gold}";
-            button_AddRandom.Text = $"Add Random\n({logic.RandomUnitCost})";
+            button_AddRandom.Text = $"Создать случайного\n({logic.RandomUnitCost})";
         }
         
         /// <summary>
@@ -198,7 +198,7 @@ namespace WindowsFormsApp
             if (SelectedItems.Count == 0) return;
             if (SelectedItems.Count > 1)
             {
-                MessageBox.Show("Choose one unit.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Выбери одного юнита.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
             int SelectedIndex = SelectedItems[0].Index;
@@ -244,7 +244,7 @@ namespace WindowsFormsApp
             if (SelectedItems.Count == 0) return;
             if (SelectedItems.Count != 1)
             {
-                MessageBox.Show("Choose one unit.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Выбери одного юнита.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
@@ -284,11 +284,11 @@ namespace WindowsFormsApp
         {
             if (!checkBox_SortedInverse.Checked)
             {
-                checkBox_SortedInverse.Text = "Ascending";
+                checkBox_SortedInverse.Text = "По Возр.";
             }
             else
             {
-                checkBox_SortedInverse.Text = "Descending";
+                checkBox_SortedInverse.Text = "По Убыв.";
             }
             RedrawForm();
         }
@@ -314,7 +314,7 @@ namespace WindowsFormsApp
 
             if (selectedItems.Count > 1)
             {
-                MessageBox.Show("Choose one unit.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Выбери одного юнита.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
             else if (selectedItems.Count == 0)
@@ -328,16 +328,16 @@ namespace WindowsFormsApp
             }
             else if (result == BuyResult.AlreadyOwned)
             {
-                MessageBox.Show("You already own this unit.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("У тебя уже есть этот юнит.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             else if (result == BuyResult.NotEnoughGold)
             {
-                MessageBox.Show("Not enough gold.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Не хватает золота.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             
             else if (result == BuyResult.NotFound)
             {
-                MessageBox.Show("Unit not found.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Юнит не найден.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
 
@@ -345,14 +345,14 @@ namespace WindowsFormsApp
         {
             if (comboBox_AddRandom.SelectedItem == null)
             {
-                MessageBox.Show("Firstly, choose a race in the list.", "Race didnt chose",
+                MessageBox.Show("Для начала, выбери юнита из списка.", "Раса не выбрана",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             if (!Enum.TryParse<Race>(comboBox_AddRandom.SelectedItem.ToString(), out Race race))
             {
-                MessageBox.Show("Race not found.", "Ошибка",
+                MessageBox.Show("Раса не найдена.", "Ошибка",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
@@ -362,14 +362,14 @@ namespace WindowsFormsApp
             {
                 case AddRandomResult.NotEnoughGold:
                     MessageBox.Show(
-                        $"Not enough gold. You need {logic.RandomUnitCost}, you have {logic.Gold}.",
-                        "Not Enough gold", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        $"Не хватает золота. Тебе нужно {logic.RandomUnitCost}, у тебя есть {logic.Gold}.",
+                        "Недостаточно золота", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     break;
 
                 case AddRandomResult.NoMoreUnits:
                     MessageBox.Show(
-                        "You can't generate more units of this race — all possible variants are already in the catalog.",
-                        "No More Units", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        "Ты не можешь больше создать юнитов этой рассы — Все возможные варианты приобретены.",
+                        "Больше юнитов нет", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     break;
 
                 case AddRandomResult.Success:

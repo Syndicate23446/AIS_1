@@ -11,15 +11,35 @@ namespace AIS_1
         private readonly Timer _timer;
         private DateTime _lastTickTime;
         private readonly object _lock = new object();
-
+        /// <summary>
+        /// Текущий интервал срабатывания таймера.
+        /// </summary>
         public TimeSpan Interval { get; private set; }
+        /// <summary>
+        /// Указывает, запущен ли таймер в данный момент.
+        /// </summary>
         public bool IsRunning => _timer.Enabled;
-
+        /// <summary>
+        /// Событие, возникающее при каждом тике таймера.
+        /// </summary>
         public event Action OnTick;
+        /// <summary>
+        /// Событие, возникающее при изменении интервала таймера.
+        /// </summary>
         public event Action<TimeSpan> OnIntervalChanged;
+        /// <summary>
+        /// Событие, возникающее при запуске таймера.
+        /// </summary>
         public event Action OnStarted;
+        /// <summary>
+        /// Событие, возникающее при остановке таймера.
+        /// </summary>
         public event Action OnStopped;
-
+        /// <summary>
+        /// Инициализирует новый экземпляр класса <see cref="GameTimer"/> с заданным интервалом.
+        /// </summary>
+        /// <param name="initialInterval">Начальный интервал таймера (должен быть больше нуля).</param>
+        /// <exception cref="ArgumentException">Вызывается, если интервал меньше или равен нулю.</exception>
         public GameTimer(TimeSpan initialInterval)
         {
             if (initialInterval <= TimeSpan.Zero)

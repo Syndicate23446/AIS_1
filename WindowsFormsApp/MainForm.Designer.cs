@@ -41,8 +41,15 @@
             this.checkBox_SortedInverse = new System.Windows.Forms.CheckBox();
             this.comboBox_SortBy = new System.Windows.Forms.ComboBox();
             this.comboBox_GroupBy = new System.Windows.Forms.ComboBox();
-            this.pictureBox1 = new System.Windows.Forms.PictureBox();
             this.progressBar_Earn = new System.Windows.Forms.ProgressBar();
+            this.pictureBox1 = new System.Windows.Forms.PictureBox();
+            this.button_Prestige = new System.Windows.Forms.Button();
+            this.label_TotalYieldName = new System.Windows.Forms.Label();
+            this.label_TotalYield = new System.Windows.Forms.Label();
+            this.label_YieldMultiplier = new System.Windows.Forms.Label();
+            this.label_PrestigeLvl = new System.Windows.Forms.Label();
+            this.label_YMName = new System.Windows.Forms.Label();
+            this.s = new System.Windows.Forms.Label();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             this.SuspendLayout();
             // 
@@ -165,6 +172,13 @@
             this.comboBox_GroupBy.TabIndex = 25;
             this.comboBox_GroupBy.SelectedIndexChanged += new System.EventHandler(this.comboBox_GroupBy_SelectedIndexChanged);
             // 
+            // progressBar_Earn
+            // 
+            this.progressBar_Earn.Location = new System.Drawing.Point(142, 36);
+            this.progressBar_Earn.Name = "progressBar_Earn";
+            this.progressBar_Earn.Size = new System.Drawing.Size(88, 23);
+            this.progressBar_Earn.TabIndex = 38;
+            // 
             // pictureBox1
             // 
             this.pictureBox1.Image = global::WindowsFormsApp.Properties.Resources.Coin;
@@ -175,12 +189,76 @@
             this.pictureBox1.TabIndex = 26;
             this.pictureBox1.TabStop = false;
             // 
-            // progressBar_Earn
+            // button_Prestige
             // 
-            this.progressBar_Earn.Location = new System.Drawing.Point(142, 36);
-            this.progressBar_Earn.Name = "progressBar_Earn";
-            this.progressBar_Earn.Size = new System.Drawing.Size(88, 23);
-            this.progressBar_Earn.TabIndex = 38;
+            this.button_Prestige.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
+            this.button_Prestige.Location = new System.Drawing.Point(22, 213);
+            this.button_Prestige.Name = "button_Prestige";
+            this.button_Prestige.Size = new System.Drawing.Size(75, 39);
+            this.button_Prestige.TabIndex = 39;
+            this.button_Prestige.Text = "Prestige";
+            this.button_Prestige.UseVisualStyleBackColor = true;
+            this.button_Prestige.Click += new System.EventHandler(this.button_Prestige_Click);
+            // 
+            // label_TotalYieldName
+            // 
+            this.label_TotalYieldName.AutoSize = true;
+            this.label_TotalYieldName.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
+            this.label_TotalYieldName.Location = new System.Drawing.Point(12, 385);
+            this.label_TotalYieldName.Name = "label_TotalYieldName";
+            this.label_TotalYieldName.Size = new System.Drawing.Size(79, 17);
+            this.label_TotalYieldName.TabIndex = 40;
+            this.label_TotalYieldName.Text = "Total Yield:";
+            // 
+            // label_TotalYield
+            // 
+            this.label_TotalYield.AutoSize = true;
+            this.label_TotalYield.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.label_TotalYield.Location = new System.Drawing.Point(12, 402);
+            this.label_TotalYield.Name = "label_TotalYield";
+            this.label_TotalYield.Size = new System.Drawing.Size(53, 16);
+            this.label_TotalYield.TabIndex = 41;
+            this.label_TotalYield.Text = "(Yield)";
+            // 
+            // label_YieldMultiplier
+            // 
+            this.label_YieldMultiplier.AutoSize = true;
+            this.label_YieldMultiplier.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.label_YieldMultiplier.Location = new System.Drawing.Point(12, 349);
+            this.label_YieldMultiplier.Name = "label_YieldMultiplier";
+            this.label_YieldMultiplier.Size = new System.Drawing.Size(80, 16);
+            this.label_YieldMultiplier.TabIndex = 42;
+            this.label_YieldMultiplier.Text = "(Multiplier)";
+            // 
+            // label_PrestigeLvl
+            // 
+            this.label_PrestigeLvl.AutoSize = true;
+            this.label_PrestigeLvl.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+            this.label_PrestigeLvl.Location = new System.Drawing.Point(12, 297);
+            this.label_PrestigeLvl.Name = "label_PrestigeLvl";
+            this.label_PrestigeLvl.Size = new System.Drawing.Size(95, 16);
+            this.label_PrestigeLvl.TabIndex = 43;
+            this.label_PrestigeLvl.Text = "(PrestigeLvl)";
+            // 
+            // label_YMName
+            // 
+            this.label_YMName.AutoSize = true;
+            this.label_YMName.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
+            this.label_YMName.Location = new System.Drawing.Point(13, 332);
+            this.label_YMName.Name = "label_YMName";
+            this.label_YMName.Size = new System.Drawing.Size(103, 17);
+            this.label_YMName.TabIndex = 44;
+            this.label_YMName.Text = "Yield Multiplier:";
+            // 
+            // s
+            // 
+            this.s.AutoSize = true;
+            this.s.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
+            this.s.Location = new System.Drawing.Point(12, 280);
+            this.s.Name = "s";
+            this.s.Size = new System.Drawing.Size(93, 17);
+            this.s.TabIndex = 45;
+            this.s.Text = "Prestige LVL:";
             // 
             // MainForm
             // 
@@ -188,6 +266,13 @@
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.SystemColors.ActiveCaption;
             this.ClientSize = new System.Drawing.Size(554, 491);
+            this.Controls.Add(this.s);
+            this.Controls.Add(this.label_YMName);
+            this.Controls.Add(this.label_PrestigeLvl);
+            this.Controls.Add(this.label_YieldMultiplier);
+            this.Controls.Add(this.label_TotalYield);
+            this.Controls.Add(this.label_TotalYieldName);
+            this.Controls.Add(this.button_Prestige);
             this.Controls.Add(this.progressBar_Earn);
             this.Controls.Add(this.pictureBox1);
             this.Controls.Add(this.comboBox_GroupBy);
@@ -226,5 +311,12 @@
         private System.Windows.Forms.ComboBox comboBox_GroupBy;
         private System.Windows.Forms.PictureBox pictureBox1;
         private System.Windows.Forms.ProgressBar progressBar_Earn;
+        private System.Windows.Forms.Button button_Prestige;
+        private System.Windows.Forms.Label label_TotalYieldName;
+        private System.Windows.Forms.Label label_TotalYield;
+        private System.Windows.Forms.Label label_YieldMultiplier;
+        private System.Windows.Forms.Label label_PrestigeLvl;
+        private System.Windows.Forms.Label label_YMName;
+        private System.Windows.Forms.Label s;
     }
 }

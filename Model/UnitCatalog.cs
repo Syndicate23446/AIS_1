@@ -19,6 +19,10 @@ namespace Model
         {
             _units.Add(entity);
         }
+        public static void Clear()
+        {
+            _units.Clear();
+        }
         private static Random rand = new Random();
         private static List<string> _nameSuffixes = new List<string>()
         {
@@ -83,6 +87,10 @@ namespace Model
             _units.Add(new Entity(name, race, rank, baseYield, price));
             return true;
         }
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="id"></param>
         public static void RemoveUnit(Guid id)
         {
             var unit = GetUnitById(id);

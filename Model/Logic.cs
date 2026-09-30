@@ -9,64 +9,106 @@ namespace Model
     {
         Success,
         NotEnoughGold,
-        NoMoreUnits
+        NoMoreUnits,
+        
+    }
+    public enum BuyResult 
+    {
+        Success,
+        NotEnoughGold,
+        AlreadyOwned,
+        NotFound
+    }
+    public enum GameOverResult
+    {
+        Win,
+        Lose
     }
 
     public class Logic : IDisposable
     {
+        /// <summary>
+        /// Таймер игровых тиков.
+        /// </summary>
         public readonly GameTimer TickTimer;
         private readonly TimeSpan _baseInterval = TimeSpan.FromSeconds(4);
         private bool _isDisposed;
-        public event Action GameOver;
+        /// <summary>
+        /// Событие поражения в игре.
+        /// </summary>
+        public event Action LoseGame;
+        /// <summary>
+        /// Событие победы в игре.
+        /// </summary>
+        public event Action WinGame;
         private bool _gameOver;
-        private int _gold = 500;
+        private Random _rand = new Random();
+        private long _gold = 500;
+        /// <summary>
+        /// Доход за один тик с учетом текущего уровня престижа.
+        /// </summary>
         public int GoldPerTick { get; private set; }
         /// <summary>
         /// Текущее количество золота игрока
         /// </summary>
-        public int Gold
+        public long Gold
         {
             get { return _gold; }
             set 
             { 
                 _gold = value;
                 GoldChanged?.Invoke();
-                CheckGameOver();
             }
         }
 
         private const int RandomUnitBaseCost = 200;
         private const double RandomUnitCostGrowth = 1.5;
         private const int RandomUnitMaxCost = 1000000;
-
+        /// <summary>
+        /// Текущая стоимость генерации случайного юнита.
+        /// </summary>
         public int RandomUnitCost { get; private set; } = RandomUnitBaseCost;
-
+        /// <summary>
+        /// Текущий уровень престижа.
+        /// </summary>
         public int PrestigeLevel { get; private set; } = 0;
         private const int MaxPrestigeLevel = 3;
         private static readonly int[] PrestigeMultipliers = { 1, 3, 10, 30 };
         private static readonly int[] PrestigeIncomeRequirements = { 20000, 60000, 180000 };
+        /// <summary>
+        /// Множитель дохода для текущего уровня престижа.
+        /// </summary>
         public int IncomeMultiplier => PrestigeMultipliers[PrestigeLevel];
-
+        /// <summary>
+        /// Инициализирует новый экземпляр класса <see cref="Logic"/> и запускает игровой таймер.
+        /// </summary>
         public Logic()
         {
-            
-
             UnitCatalog.AddUnitRandomized(Race.Человек);
-            UnitCatalog.AddUnitRandomized(Race.Нежить);
-            UnitCatalog.AddUnitRandomized(Race.Эльф);
-            UnitCatalog.AddUnitRandomized(Race.Небожитель);
-            UnitCatalog.AddUnitRandomized(Race.Демон);
 
             _isDisposed = false;
             TickTimer = new GameTimer(_baseInterval);
-            SubsribeToTick(GoldTickAdd);
-            SubscribeToStateChanged(CalculateTotalYield);
+            SubsribeToTick(GoldTickAdd, RandomLevelUp);
+            SubscribeToStateChanged(CalculateTotalYield, CheckGameOver);
             TickTimer.Start();
             CalculateTotalYield();
         }
+        /// <summary>
+        /// Событие изменения состояния игры.
+        /// </summary>
         protected event Action StateChanged;
+        /// <summary>
+        /// Событие изменения баланса золота.
+        /// </summary>
         protected event Action GoldChanged;
+        /// <summary>
+        /// Событие изменения состава армии игрока.
+        /// </summary>
         protected event Action PlayerUnitsChanged;
+        /// <summary>
+        /// Подписывает обработчики на событие изменения общего состояния.
+        /// </summary>
+        /// <param name="handlers">Массив обработчиков событий.</param>
         public void SubscribeToStateChanged(params Action[] handlers)
         {
             for (int i = 0; i < handlers.Length; i++)
@@ -74,6 +116,10 @@ namespace Model
                 StateChanged += handlers[i];
             }
         }
+        /// <summary>
+        /// Подписывает обработчики на событие изменения количества золота.
+        /// </summary>
+        /// <param name="handlers">Массив обработчиков событий.</param>
         public void SubscribeToGoldChanged(params Action[] handlers)
         {
             for (int i = 0; i < handlers.Length; i++)
@@ -81,6 +127,10 @@ namespace Model
                 GoldChanged += handlers[i];
             }
         }
+        /// <summary>
+        /// Подписывает обработчики на событие тика таймера.
+        /// </summary>
+        /// <param name="handlers">Массив обработчиков событий.</param>
         public void SubsribeToTick(params Action[] handlers)
         {
             for (int i = 0; i < handlers.Length; i++)
@@ -102,7 +152,7 @@ namespace Model
                 totalYield += impact;
             }
 
-            GoldPerTick = (int)(totalYield * IncomeMultiplier);
+            GoldPerTick = totalYield * IncomeMultiplier;
             CheckGameOver();
         }
         /// <summary>
@@ -111,6 +161,14 @@ namespace Model
         public void GoldTickAdd()
         {
             Gold += Math.Max(0, GoldPerTick);
+        }
+        /// <summary>
+        /// Возвращает суммарный базовый доход всех юнитов армии игрока.
+        /// </summary>
+        /// <returns>Сумма дохода всех юнитов в армии.</returns>
+        public int GetTotalYield()
+        {
+            return PlayerUnits.Select(e => e.Yield).Sum();
         }
         /// <summary>
         /// Возвращает каталог юнитов, доступных для покупки.
@@ -208,24 +266,56 @@ namespace Model
             UnitCatalog.RemoveUnit(id);
             return true;
         }
+        /// <summary>
+        /// Проверяет по имени, куплен ли юнит
+        /// </summary>
+        /// <param name="unit">Юнит</param>
+        /// <returns>true, если юнит имеется в инвентаре; иначе false</returns>
+        public bool IsUnitOwnedbyName(Entity unit)
+        {
+            bool alreadyOwned = false;
+            for (int i = 0; i < PlayerUnits.Count; i++)
+            {
+                if (PlayerUnits[i].Name == unit.Name)
+                {
+                    alreadyOwned = true;
+                    break;
+                }
+            }
+            if (alreadyOwned) return true;
+            return false;
+        }
 
         /// <summary>
         /// Покупает юнита из каталога: списывает цену из золота и добавляет копию в армию.
         /// </summary>
         /// <param name="unitId">ID юнита</param>
         /// <returns>false, если юнита нет в каталоге или не хватает золота.</returns>
-        public bool BuyUnit(Guid unitId) 
+        public BuyResult BuyUnit(Guid unitId) 
         {
             Entity temp = UnitCatalog.GetUnitById(unitId);
 
-            if ((temp == null) || (temp.Price > Gold)) { return false; }
+            if (temp == null) { return BuyResult.NotFound; }
+            if (temp.Price > Gold) { return BuyResult.NotEnoughGold; }
+
+            bool alreadyOwned = false;
+            for (int i = 0; i < PlayerUnits.Count; i++) 
+            {
+                if (PlayerUnits[i].Name == temp.Name) 
+                {
+                    alreadyOwned = true;
+                    break;
+                }
+            }
+            if (alreadyOwned) return BuyResult.AlreadyOwned;
 
             Gold -= temp.Price;
             PlayerUnits.Add(temp.Clone());
 
             StateChanged?.Invoke();
-            return true;
+            return BuyResult.Success;
         }
+
         /// <summary>
         /// Продаёт юнита из армии: удаляет его и возвращает половину цены в золото.
         /// </summary>
@@ -264,30 +354,136 @@ namespace Model
 
             return UnitCatalog.UpdateUnit(updated);
         }
-        /// <summary>Группирует армию игрока по расе.</summary>
+        /// <summary>
+        /// Группирует армию игрока по расе.
+        /// </summary>
         /// <returns>Словарь с ключом по расе</returns>
-        public Dictionary<Race, List<Entity>> GetPlayerUnitsByRace()
+        public Dictionary<string, List<Entity>> GetPlayerUnitsByRace()
         {
-            return PlayerUnits.GroupBy(u => u.Race)
+            return PlayerUnits.GroupBy(u => u.Race.ToString())
                                .ToDictionary(g => g.Key, g => g.ToList());
         }
-        /// <summary>Группирует армию игрока по рангу.</summary>
+        /// <summary>
+        /// Группирует армию игрока по рангу.
+        /// </summary>
         /// <returns>Словарь с ключом по расе</returns>
-        public Dictionary<Rank, List<Entity>> GetPlayerUnitsByRank()
+        public Dictionary<string, List<Entity>> GetPlayerUnitsByRank()
         {
-            return PlayerUnits.GroupBy(u => u.Rank)
+            return PlayerUnits.GroupBy(u => u.Rank.ToString())
                                .ToDictionary(g => g.Key, g => g.ToList());
         }
+        /// <summary>
+        /// Группирует каталог юнитов по расе.
+        /// </summary>
+        /// <returns>Словарь с ключом по расе</returns>
+        public Dictionary<string, List<Entity>> GetCatalogUnitsByRace()
+        {
+            return UnitCatalog.Units
+                              .GroupBy(u => u.Race.ToString())
+                              .ToDictionary(g => g.Key, g => g.ToList());
+        }
+        /// <summary>
+        /// Группирует каталог юнитов по рангу.
+        /// </summary>
+        /// <returns>Словарь с ключом по рангу</returns>
+        public Dictionary<string, List<Entity>> GetCatalogUnitsByRank()
+        {
+            return UnitCatalog.Units
+                              .GroupBy(u => u.Rank.ToString())
+                              .ToDictionary(g => g.Key, g => g.ToList());
+        }
+        /// <summary>
+        /// Проверяет условия окончания игры (победа при достижении 250 юнитов или поражение при отсутствии ресурсов).
+        /// </summary>
         private void CheckGameOver()
         {
             if (_gameOver) return;
-            if (Gold <= 0 && GoldPerTick <= 0)
+
+            if (PlayerUnits.Count >= 250)
             {
                 _gameOver = true;
-                GameOver?.Invoke();
+                WinGame?.Invoke();
+                return;
+            }
+
+            bool dead;
+
+            if (PlayerUnits.Count == 0)
+            {
+                dead = Gold < CheapestAvailableCost();
+            }
+            else
+            {
+                dead = Gold <= 0 && GoldPerTick <= 0;
+            }
+
+            if (dead)
+            {
+                _gameOver = true;
+                LoseGame?.Invoke();
             }
         }
+        /// <summary>
+        /// Находит юнита с наименьшей ценой в каталоге
+        /// </summary>
+        /// <returns>Индекс самого дешевого юнита</returns>
+        private int CheapestAvailableCost()
+        {
+            int cheapest = RandomUnitCost;
 
+            IReadOnlyList<Entity> catalog = UnitCatalog.Units;
+            for (int i = 0; i < catalog.Count; i++)
+            {
+                int price = catalog[i].Price;
+                if (price < cheapest)
+                {
+                    cheapest = price;
+                }
+            }
+
+            return cheapest;
+        }
+        /// <summary>
+        /// Выбирает рандомного юнита и проводит проверку на удачу, при успехе - повышет уровень юнита
+        /// </summary>
+        public void RandomLevelUp()
+        {
+            if (PlayerUnits.Count == 0) return;
+            int index = _rand.Next(PlayerUnits.Count);
+            if (PlayerUnits[index].Level >= 99) return;
+
+            double successChance;
+            switch(PlayerUnits[index].Race)
+            {
+                case Race.Человек:
+                    successChance = 0.05;
+                    break;
+                case Race.Нежить:
+                    successChance = 0.04;
+                    break;
+                case Race.Эльф:
+                    successChance = 0.03;
+                    break;
+                case Race.Небожитель:
+                    successChance = 0.02;
+                    break;
+                case Race.Демон:
+                    successChance = 0.01;
+                    break;
+                default:
+                    successChance = 0;
+                    break;
+            }
+
+            if (_rand.NextDouble() < successChance)
+            {
+                PlayerUnits[index].Level++;
+            }
+            StateChanged?.Invoke();
+        }
+        /// <summary>
+        /// Повышает престиж при выполнении условий
+        /// </summary>
         public void Prestige() 
         {
             if (!CanPrestige) return;
@@ -295,12 +491,29 @@ namespace Model
             PrestigeLevel++;
 
             PlayerUnits.Clear();
+            UnitCatalog.Clear();
+            RandomUnitCost = RandomUnitBaseCost;
             CalculateTotalYield();
             Gold = 500;
 
+            if (PrestigeLevel == 0)
+            {
+                UnitCatalog.AddUnitRandomized(Race.Человек);
+            }
+            else
+            {
+                UnitCatalog.AddUnitRandomized(Race.Человек);
+                UnitCatalog.AddUnitRandomized(Race.Нежить);
+                UnitCatalog.AddUnitRandomized(Race.Эльф);
+                UnitCatalog.AddUnitRandomized(Race.Небожитель);
+                UnitCatalog.AddUnitRandomized(Race.Демон);
+            }
+
             StateChanged?.Invoke();
         }
-
+        /// <summary>
+        /// Возвращает размер доходности, требуемый для престижа
+        /// </summary>
         public int PrestigeIncomeRequirement 
         {
             get 
@@ -312,22 +525,27 @@ namespace Model
                 return int.MaxValue;
             }
         }
-
-        public bool CanPrestige 
+        /// <summary>
+        /// Возвращает может ли быть повышен престиж
+        /// </summary>
+        public bool CanPrestige
         {
-            get 
+            get
             {
-                if (PrestigeLevel >= MaxPrestigeLevel) 
+                if (PrestigeLevel >= MaxPrestigeLevel)
                 {
                     return false;
                 }
-                if (GoldPerTick < PrestigeIncomeRequirement) 
+                if (GoldPerTick < PrestigeIncomeRequirement)
                 {
                     return false;
                 }
                 return true;
             }
         }
+        /// <summary>
+        /// Возвращает, достигнут ли максимальный престиж
+        /// </summary>
         public bool IsMaxPrestige
         {
             get
@@ -339,7 +557,9 @@ namespace Model
                 return false;
             }
         }
-
+        /// <summary>
+        /// Сбрасывает ресурс объекта
+        /// </summary>
         public void Dispose()
         {
             if (_isDisposed) return;

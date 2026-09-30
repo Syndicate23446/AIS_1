@@ -18,10 +18,16 @@ namespace WindowsFormsApp
     {
         protected Logic logic;
         public event Action OnChanged;
+        private readonly SoundPlayer _buySound = new SoundPlayer(Properties.Resources.buy_1);
         public ShopForm(Logic logic)
         {
             InitializeComponent();
             this.logic = logic;
+
+#if DEBUG
+            button_Info.Visible = true;
+            button_Remove.Visible = true;
+#endif
 
             for (int i = 0; i < EntityPropNames.Count; i++)
             {
@@ -44,7 +50,7 @@ namespace WindowsFormsApp
 
         internal IReadOnlyList<Entity> ShownEntities;
         protected Action ListViewOut;
-        protected List<string> EntityPropNames = new List<string>() { "Name", "Level", "Yield", "Price" };
+        protected List<string> EntityPropNames = new List<string>() { "Name", "Yield", "Price" };
         protected List<string> GroupByNames = new List<string>() { "Race", "Rank" };
         /// <summary>
         /// Обновляет форму
@@ -82,13 +88,15 @@ namespace WindowsFormsApp
         {
             IReadOnlyList<Entity> entities = logic.GetUnitCatalog();
 
+            if (checkBox_HideB.Checked)
+            {
+                entities = entities.Where(e => !logic.IsUnitOwnedbyName(e)).ToList();
+            }
+
             switch (comboBox_SortBy.SelectedItem)
             {
                 case "Name":
                     entities = entities.OrderBy(e => e.Name).ToList();
-                    break;
-                case "Level":
-                    entities = entities.OrderBy(e => e.Level).ToList();
                     break;
                 case "Yield":
                     entities = entities.OrderBy(e => e.Yield).ToList();
@@ -124,7 +132,10 @@ namespace WindowsFormsApp
             foreach (var unit in ShownEntities)
             {
                 var item = new ListViewItem(unit.Name);
-                item.SubItems.Add(unit.Level.ToString());
+                if (logic.IsUnitOwnedbyName(unit))
+                {
+                    item.BackColor = Color.LightGreen;
+                }
                 item.SubItems.Add(unit.Yield.ToString());
                 item.SubItems.Add(unit.Price.ToString());
                 listView_main.Items.Add(item);
@@ -155,7 +166,10 @@ namespace WindowsFormsApp
                 foreach (var unit in group)
                 {
                     var item = new ListViewItem(unit.Name, listGroup);
-                    item.SubItems.Add(unit.Level.ToString());
+                    if (logic.IsUnitOwnedbyName(unit))
+                    {
+                        item.BackColor = Color.LightGreen;
+                    }
                     item.SubItems.Add(unit.Yield.ToString());
                     item.SubItems.Add(unit.Price.ToString());
                     listView_main.Items.Add(item);
@@ -184,7 +198,7 @@ namespace WindowsFormsApp
             if (SelectedItems.Count == 0) return;
             if (SelectedItems.Count > 1)
             {
-                MessageBox.Show("Выберите в списке одну сущность.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Choose one unit.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
             int SelectedIndex = SelectedItems[0].Index;
@@ -230,7 +244,7 @@ namespace WindowsFormsApp
             if (SelectedItems.Count == 0) return;
             if (SelectedItems.Count != 1)
             {
-                MessageBox.Show("Выберите в списке одну сущность.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Choose one unit.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
@@ -300,29 +314,45 @@ namespace WindowsFormsApp
 
             if (selectedItems.Count > 1)
             {
-                MessageBox.Show("Выберите в списке одну сущность.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Choose one unit.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
             else if (selectedItems.Count == 0)
             {
                 return;
             }
-            new SoundPlayer(Properties.Resources.buy_1).Play();
-            logic.BuyUnit(ShownEntities[selectedItems[0].Index].id);
+            BuyResult result = logic.BuyUnit(ShownEntities[selectedItems[0].Index].id);
+            if (result == BuyResult.Success)
+            {
+                _buySound.Play();
+            }
+            else if (result == BuyResult.AlreadyOwned)
+            {
+                MessageBox.Show("You already own this unit.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            else if (result == BuyResult.NotEnoughGold)
+            {
+                MessageBox.Show("Not enough gold.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            
+            else if (result == BuyResult.NotFound)
+            {
+                MessageBox.Show("Unit not found.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
         }
 
         private void button_AddRandom_Click(object sender, EventArgs e)
         {
             if (comboBox_AddRandom.SelectedItem == null)
             {
-                MessageBox.Show("Сначала выберите расу в списке.", "Раса не выбрана",
+                MessageBox.Show("Firstly, choose a race in the list.", "Race didnt chose",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             if (!Enum.TryParse<Race>(comboBox_AddRandom.SelectedItem.ToString(), out Race race))
             {
-                MessageBox.Show("Не удалось распознать выбранную расу.", "Ошибка",
+                MessageBox.Show("Race not found.", "Ошибка",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
@@ -332,20 +362,26 @@ namespace WindowsFormsApp
             {
                 case AddRandomResult.NotEnoughGold:
                     MessageBox.Show(
-                        $"Недостаточно золота. Нужно {logic.RandomUnitCost}, у вас {logic.Gold}.",
-                        "Мало золота", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        $"Not enough gold. You need {logic.RandomUnitCost}, you have {logic.Gold}.",
+                        "Not Enough gold", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     break;
 
                 case AddRandomResult.NoMoreUnits:
                     MessageBox.Show(
-                        "Больше нельзя сгенерировать юнитов этой расы — все возможные варианты уже есть в каталоге.",
-                        "Больше вариантов нет", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        "You can't generate more units of this race — all possible variants are already in the catalog.",
+                        "No More Units", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     break;
 
                 case AddRandomResult.Success:
+                    _buySound.Play();
                     break;
             }
 
+            RedrawForm();
+        }
+
+        private void checkBox_HideB_CheckedChanged(object sender, EventArgs e)
+        {
             RedrawForm();
         }
     }

@@ -71,14 +71,54 @@ namespace Model
             Price = entity.Price;
             Level = entity.Level;
         }
+        /// <summary>
+        /// Уникальный идентификатор сущности.
+        /// </summary>
         public Guid id;
+        /// <summary>
+        /// Раса сущности
+        /// </summary>
         public Race Race;
+        /// <summary>
+        /// Ранг сущности
+        /// </summary>
         public Rank Rank;
+        /// <summary>
+        /// Имя сущности.
+        /// </summary>
         public string Name { get; set; }
+        /// <summary>
+        /// Цена покупки юнита.
+        /// </summary>
         public int Price { get; set; }
-        public int Level { get; set; }
+        private int _level;
+        /// <summary>
+        /// Текущий уровень юнита (от 1 до 99).
+        /// </summary>
+        public int Level
+        {
+            get { return _level; }
+            set
+            {
+                if (value < 1)
+                {
+                    _level = 1;
+                }
+                else if (value > 99)
+                {
+                    _level = 99;
+                }
+                else
+                {
+                    _level = value;
+                }
+            }
+        }
 
         private int _baseYield;
+        /// <summary>
+        /// Доходность юнита с учетом уровня и ранга.
+        /// </summary>
         public int Yield
         {
             get
@@ -86,7 +126,7 @@ namespace Model
                 if (Level <= 0)
                     return 0;
 
-                int impact = (int)Math.Round(_baseYield * (((Level * 2) / 100.0) + 1));
+                int impact = (int)Math.Round(_baseYield * (((Level - 1) * 2 / 100.0) + 1));
 
                 if (Rank == Rank.Опытный)
                     impact = (int)Math.Round(impact * 1.5);
@@ -100,6 +140,10 @@ namespace Model
                 _baseYield = value < 0 ? 0 : value; 
             }
         }
+        /// <summary>
+        /// Возвращает базовый доход юнита без учета модификаторов уровня и ранга.
+        /// </summary>
+        /// <returns>Базовое значение дохода.</returns>
         public int GetBaseYield() => _baseYield;
 
         /// <summary>

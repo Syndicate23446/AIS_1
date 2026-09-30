@@ -5,6 +5,7 @@ using System.ComponentModel;
 using System.Data;
 using System.Drawing;
 using System.Linq;
+using System.Media;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -16,12 +17,18 @@ namespace WindowsFormsApp
     {
         static Logic logic = new Logic();
         private readonly Timer _uiAnimationTimer = new Timer();
+        private readonly SoundPlayer _buySound = new SoundPlayer(Properties.Resources.buy_1);
+        /// <summary>
+        /// Инициализирует новый экземпляр формы <see cref="MainForm"/> и подписывается на события игровой логики.
+        /// </summary>
         public MainForm()
         {
+            MessageBox.Show("Your task is to assemble the strongest army of creatures in your world! Collect all 250 units to win.", "Start", MessageBoxButtons.OK, MessageBoxIcon.Information);
             InitializeComponent();
             logic.SubscribeToStateChanged(RedrawForm);
             logic.SubscribeToGoldChanged(RedrawGold);
-            logic.GameOver += OnGameOver;
+            logic.LoseGame += OnGameOver;
+            logic.WinGame += OnWinGame;
 
             for (int i = 0; i < EntityPropNames.Count; i++)
             {
@@ -42,7 +49,7 @@ namespace WindowsFormsApp
 
         internal IReadOnlyList<Entity> ShownEntities;
         protected Action ListViewOut;
-        protected List<string> EntityPropNames = new List<string>() { "Name", "Level", "Health", "Damage", "Defense", "Price" };
+        protected List<string> EntityPropNames = new List<string>() { "Name", "Level", "Yield", "Price" };
         protected List<string> GroupByNames = new List<string>() { "Race", "Rank" };
 
 
@@ -56,6 +63,10 @@ namespace WindowsFormsApp
                 Invoke(new Action(RedrawForm));
                 return;
             }
+
+            label_TotalYield.Text = logic.GetTotalYield().ToString();
+            label_PrestigeLvl.Text = logic.PrestigeLevel.ToString();
+            label_YieldMultiplier.Text = "x" + logic.IncomeMultiplier.ToString();
 
             RedrawGold();
             RedrawListView();
@@ -73,9 +84,6 @@ namespace WindowsFormsApp
 
             label_Gold.Text = $"{logic.Gold}";
         }
-        /// <summary>
-        /// Обновляет прогресс-бар
-        /// </summary>
         private void UpdateProgressBar(object sender, EventArgs e)
         {
             if (logic == null || logic.TickTimer == null) return;
@@ -211,7 +219,10 @@ namespace WindowsFormsApp
                 var unitToSell = logic.GetPlayerUnits().FirstOrDefault(u => u.Name == unitName);
                 if (unitToSell != null)
                 {
-                    logic.SellPlayerUnit(unitToSell.id);
+                    if (logic.SellPlayerUnit(unitToSell.id))
+                    {
+                        _buySound.Play();
+                    }
                     RedrawForm();
                 }
             }
@@ -262,12 +273,62 @@ namespace WindowsFormsApp
             }
 
             MessageBox.Show(
-                "Вы проиграли!\nУ вас закончилось золото, и нет дохода от армии. \nКак вы вообще умумдрились?!",
-                "Игра окончена",
+                "You lose!\nYou have run out of gold, and there is no income from the army. \nHow did you even manage to get here?!",
+                "Game Over",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Stop);
 
             Close();
+        }
+
+        /// <summary>
+        /// Реакция на победу: отображает сообщение о победе и закрывает приложение.
+        /// Вызывается с помощью Invoke при получении события из таймерного потока.
+        /// </summary>
+        private void OnWinGame()
+        {
+            if (InvokeRequired)
+            {
+                Invoke(new Action(OnWinGame));
+                return;
+            }
+
+            MessageBox.Show(
+                "Congratulations! You have successfully collected 250 units and won the game!",
+                "Victory!",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+
+            Close();
+        }
+
+        private void button_Prestige_Click(object sender, EventArgs e)
+        {
+            if (logic.IsMaxPrestige)
+            {
+                MessageBox.Show("You reached max prestige level", "Error", 
+                    MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+            }
+            else if (!logic.CanPrestige)
+            {
+                MessageBox.Show($"You need ({logic.GetTotalYield()} / {logic.PrestigeIncomeRequirement}) TotalYield to Prestige", "Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+            }
+            else 
+            {
+                DialogResult result = MessageBox.Show
+                (
+                    "Do you want to Prestige?", "Сonfirmation",
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Question
+                );
+
+                if (result == DialogResult.Yes)
+                {
+                    logic.Prestige();
+                    SystemSounds.Beep.Play();
+                    RedrawForm();
+                }
+            }
         }
     }
 }

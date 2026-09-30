@@ -30,19 +30,21 @@ namespace WindowsFormsApp
 
         private void textBox_PriceInput_TextChanged(object sender, EventArgs e)
         {
-            if (int.TryParse(textBox_PriceInput.Text, out int value))
+            if (!int.TryParse(textBox_PriceInput.Text, out int value) && textBox_PriceInput.Text != null)
             {
-                textBox_PriceInput.Text = value.ToString();
+                textBox_PriceInput.Text = null;
+                MessageBox.Show("Not a number", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             else if (value < 1)
             {
+                textBox_PriceInput.Text = null;
                 MessageBox.Show("Price must be >= 1", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
-            else
+            else 
             {
-                MessageBox.Show("Not a number", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                textBox_PriceInput.Text = null;
+                textBox_PriceInput.Text = value.ToString();
             }
+              
         }
         private void textBox_BaseYieldInput_TextChanged(object sender, EventArgs e)
         {

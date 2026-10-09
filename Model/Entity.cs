@@ -1,6 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Security.Policy;
 
 namespace Model
 {
@@ -31,8 +29,10 @@ namespace Model
         Ветеран
     }
 
-    public class Entity
+    public class Entity : IDomainObject
     {
+        public Entity() { Id = Guid.NewGuid(); Level = 1; }
+
         /// <summary>
         /// Создаёт нового юнита с указанными характеристиками. Уровень устанавливается в 1.
         /// </summary>
@@ -48,7 +48,7 @@ namespace Model
             if (price < 1)
                 throw new ArgumentException("Цена должна быть >= 1");
 
-            id = Guid.NewGuid();
+            Id = Guid.NewGuid();
             Name = name;
             Race = race;
             Rank = rank;
@@ -63,7 +63,7 @@ namespace Model
         /// <param name="entity">Сущность Entity</param>
         public Entity(Entity entity)
         {
-            id = Guid.NewGuid();
+            Id = Guid.NewGuid();
             Name = entity.Name;
             Race = entity.Race;
             Rank = entity.Rank;
@@ -74,15 +74,15 @@ namespace Model
         /// <summary>
         /// Уникальный идентификатор сущности.
         /// </summary>
-        public Guid id;
+        public Guid Id { get; private set; }
         /// <summary>
         /// Раса сущности
         /// </summary>
-        public Race Race;
+        public Race Race { get; set; }
         /// <summary>
         /// Ранг сущности
         /// </summary>
-        public Rank Rank;
+        public Rank Rank { get; set; }
         /// <summary>
         /// Имя сущности.
         /// </summary>
@@ -116,6 +116,12 @@ namespace Model
         }
 
         private int _baseYield;
+        
+        public int BaseYield
+        {
+            get => _baseYield;
+            set => _baseYield = value < 0 ? 0 : value;
+        }
         /// <summary>
         /// Доходность юнита с учетом уровня и ранга.
         /// </summary>
@@ -135,9 +141,9 @@ namespace Model
 
                 return impact;
             }
-            set 
-            { 
-                _baseYield = value < 0 ? 0 : value; 
+            set
+            {
+                _baseYield = value < 0 ? 0 : value;
             }
         }
         /// <summary>

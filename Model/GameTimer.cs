@@ -1,10 +1,7 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Timers;
 
-namespace AIS_1
+namespace Model
 {
     public class GameTimer : IDisposable
     {

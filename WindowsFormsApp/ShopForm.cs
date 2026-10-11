@@ -250,7 +250,7 @@ namespace WindowsFormsApp
 
             Entity selectedEntity = ShownEntities[SelectedItems[0].Index];
 
-            logic.RemoveCatalogUnit(selectedEntity.id);
+            logic.RemoveCatalogUnit(selectedEntity.Id);
 
             RedrawForm();
         }
@@ -321,7 +321,7 @@ namespace WindowsFormsApp
             {
                 return;
             }
-            BuyResult result = logic.BuyUnit(ShownEntities[selectedItems[0].Index].id);
+            BuyResult result = logic.BuyUnit(ShownEntities[selectedItems[0].Index].Id);
             if (result == BuyResult.Success)
             {
                 _buySound.Play();

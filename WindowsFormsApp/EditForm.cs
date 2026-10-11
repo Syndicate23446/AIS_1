@@ -88,7 +88,7 @@ namespace WindowsFormsApp
             entity.Yield = int.Parse(textBox_BaseYieldInput.Text);
             entity.Price = int.Parse(textBox_PriceInput.Text);
 
-            logic.EditCatalogUnit(entity.id, entity.GetBaseYield(), entity.Price);
+            logic.EditCatalogUnit(entity.Id, entity.GetBaseYield(), entity.Price);
         }
     }
 }

@@ -107,7 +107,7 @@ namespace Model
         /// <returns>Сущность Entity</returns>
         public static Entity GetUnitById(Guid id) 
         {
-            return _units.FirstOrDefault(g => g.id == id);
+            return _units.FirstOrDefault(g => g.Id == id);
         }
         /// <summary>
         /// Заменяет существующего юнита (по совпадению id) на обновлённого.
@@ -116,7 +116,7 @@ namespace Model
         /// <returns>true, если юнит найден и обновлён; иначе false.</returns>
         public static bool UpdateUnit(Entity updated)
         {
-            int index = _units.FindIndex(u => u.id == updated.id);
+            int index = _units.FindIndex(u => u.Id == updated.Id);
             if (index == -1) return false;
             _units[index] = updated;
             return true;

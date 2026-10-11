@@ -1,21 +1,17 @@
-﻿using Model;
-using System;
+﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Data;
-using System.Drawing;
 using System.Linq;
 using System.Media;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement;
+using DataAccessLayer;
+using Model;
 
 namespace WindowsFormsApp
 {
     public partial class MainForm : Form
     {
-        static Logic logic = new Logic();
+        static Logic logic;
         private readonly Timer _uiAnimationTimer = new Timer();
         private readonly SoundPlayer _buySound = new SoundPlayer(Properties.Resources.buy_1);
         /// <summary>
@@ -23,6 +19,12 @@ namespace WindowsFormsApp
         /// </summary>
         public MainForm()
         {
+            if (logic == null)
+            {
+                IRepository<Entity> playerRepo = new EntityRepository<Entity>();
+                logic = new Logic(playerRepo);
+            }
+
             MessageBox.Show("Your task is to assemble the strongest army of creatures in your world! Collect all 250 units to win.", "Start", MessageBoxButtons.OK, MessageBoxIcon.Information);
             InitializeComponent();
             logic.SubscribeToStateChanged(RedrawForm);
@@ -219,7 +221,7 @@ namespace WindowsFormsApp
                 var unitToSell = logic.GetPlayerUnits().FirstOrDefault(u => u.Name == unitName);
                 if (unitToSell != null)
                 {
-                    if (logic.SellPlayerUnit(unitToSell.id))
+                    if (logic.SellPlayerUnit(unitToSell.Id))
                     {
                         _buySound.Play();
                     }

@@ -74,7 +74,7 @@ namespace Model
         /// <summary>
         /// Уникальный идентификатор сущности.
         /// </summary>
-        public Guid Id { get; private set; }
+        public Guid Id { get; set; }
         /// <summary>
         /// Раса сущности
         /// </summary>

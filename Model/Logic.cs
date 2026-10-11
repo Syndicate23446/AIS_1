@@ -26,6 +26,7 @@ namespace Model
 
     public class Logic : IDisposable
     {
+        private readonly IRepository<Entity> _playerRepository;
         /// <summary>
         /// Таймер игровых тиков.
         /// </summary>
@@ -81,16 +82,18 @@ namespace Model
         /// <summary>
         /// Инициализирует новый экземпляр класса <see cref="Logic"/> и запускает игровой таймер.
         /// </summary>
-        public Logic()
+        public Logic(IRepository<Entity> playerRepository)
         {
-            UnitCatalog.AddUnitRandomized(Race.Человек);
 
+            _playerRepository = playerRepository;
+            UnitCatalog.AddUnitRandomized(Race.Человек);
             _isDisposed = false;
             TickTimer = new GameTimer(_baseInterval);
             SubsribeToTick(GoldTickAdd, RandomLevelUp);
             SubscribeToStateChanged(CalculateTotalYield, CheckGameOver);
             TickTimer.Start();
             CalculateTotalYield();
+            
         }
         /// <summary>
         /// Событие изменения состояния игры.
@@ -137,7 +140,7 @@ namespace Model
                 TickTimer.OnTick += handlers[i];
             }
         }
-        private List<Entity> PlayerUnits = new List<Entity>();
+        //private List<Entity> PlayerUnits = new List<Entity>();
         /// <summary>
         /// Подсчет общей доходности юнитов
         /// </summary>
@@ -145,7 +148,7 @@ namespace Model
         {
             int totalYield = 0;
 
-            foreach (var unit in PlayerUnits)
+            foreach (var unit in _playerRepository.ReadAll())
             {
                 int impact = unit.Yield;
                 totalYield += impact;
@@ -167,7 +170,12 @@ namespace Model
         /// <returns>Сумма дохода всех юнитов в армии.</returns>
         public int GetTotalYield()
         {
-            return PlayerUnits.Select(e => e.Yield).Sum();
+            int sum = 0;
+            foreach (Entity e in _playerRepository.ReadAll())
+            {
+                sum += e.Yield;
+            }
+            return sum;
         }
         /// <summary>
         /// Возвращает каталог юнитов, доступных для покупки.
@@ -183,7 +191,7 @@ namespace Model
         /// <returns>Список</returns>
         public IReadOnlyList<Entity> GetPlayerUnits() 
         {
-            return PlayerUnits.AsReadOnly();
+            return _playerRepository.ReadAll().ToList().AsReadOnly();
         }
         /// <summary>
         /// Создаёт нового юнита и добавляет его в общий каталог магазина.
@@ -246,13 +254,12 @@ namespace Model
         /// <returns>true, если юнит найден и удалён; иначе false.</returns>
         public bool RemovePlayerUnit(Guid id)
         {
-            var unit = PlayerUnits.FirstOrDefault(e => e.id == id);
-            if (unit != null)
-            {
-                StateChanged?.Invoke();
-                PlayerUnits.Remove(unit);
-            }
-            return false;
+            Entity unit = _playerRepository.ReadById(id);
+            if (unit == null) return false;
+
+            _playerRepository.Delete(id);
+            StateChanged?.Invoke();
+            return true;
         }
         /// <summary>
         /// Удаляет юнита из каталога по идентификатору.
@@ -272,16 +279,10 @@ namespace Model
         /// <returns>true, если юнит имеется в инвентаре; иначе false</returns>
         public bool IsUnitOwnedbyName(Entity unit)
         {
-            bool alreadyOwned = false;
-            for (int i = 0; i < PlayerUnits.Count; i++)
+            foreach (Entity e in _playerRepository.ReadAll())
             {
-                if (PlayerUnits[i].Name == unit.Name)
-                {
-                    alreadyOwned = true;
-                    break;
-                }
+                if (e.Name == unit.Name) return true;
             }
-            if (alreadyOwned) return true;
             return false;
         }
 
@@ -294,22 +295,12 @@ namespace Model
         {
             Entity temp = UnitCatalog.GetUnitById(unitId);
 
-            if (temp == null) { return BuyResult.NotFound; }
-            if (temp.Price > Gold) { return BuyResult.NotEnoughGold; }
-
-            bool alreadyOwned = false;
-            for (int i = 0; i < PlayerUnits.Count; i++) 
-            {
-                if (PlayerUnits[i].Name == temp.Name) 
-                {
-                    alreadyOwned = true;
-                    break;
-                }
-            }
-            if (alreadyOwned) return BuyResult.AlreadyOwned;
+            if (temp == null) return BuyResult.NotFound;
+            if (temp.Price > Gold) return BuyResult.NotEnoughGold;
+            if (IsUnitOwnedbyName(temp)) return BuyResult.AlreadyOwned;
 
             Gold -= temp.Price;
-            PlayerUnits.Add(temp.Clone());
+            _playerRepository.Add(temp.Clone());
 
             StateChanged?.Invoke();
             return BuyResult.Success;
@@ -322,16 +313,14 @@ namespace Model
         /// <returns>false, если юнит с таким id не найден.</returns>
         public bool SellPlayerUnit(Guid unitId)
         {
-            Entity unit = PlayerUnits.FirstOrDefault(a => a.id == unitId);
-            if (unit != null) 
-            {
-                PlayerUnits.Remove(unit);
-                Gold += unit.Price/2;
+            Entity unit = _playerRepository.ReadById(unitId);
+            if (unit == null) return false;
 
-                StateChanged?.Invoke();
-                return true;
-            }
-            return false;
+            _playerRepository.Delete(unitId);
+            Gold += unit.Price / 2;
+
+            StateChanged?.Invoke();
+            return true;
         }
         /// <summary>
         /// Обновляет характеристики юнита в каталоге.
@@ -347,7 +336,7 @@ namespace Model
             if (old == null) return false;
 
             var updated = new Entity(old.Name, old.Race, old.Rank, baseYield, price);
-            updated.id = id;
+            updated.Id = id;
 
             StateChanged?.Invoke();
 
@@ -359,8 +348,9 @@ namespace Model
         /// <returns>Словарь с ключом по расе</returns>
         public Dictionary<string, List<Entity>> GetPlayerUnitsByRace()
         {
-            return PlayerUnits.GroupBy(u => u.Race.ToString())
-                               .ToDictionary(g => g.Key, g => g.ToList());
+            return _playerRepository.ReadAll()
+                .GroupBy(u => u.Race.ToString())
+                .ToDictionary(g => g.Key, g => g.ToList());
         }
         /// <summary>
         /// Группирует армию игрока по рангу.
@@ -368,8 +358,9 @@ namespace Model
         /// <returns>Словарь с ключом по расе</returns>
         public Dictionary<string, List<Entity>> GetPlayerUnitsByRank()
         {
-            return PlayerUnits.GroupBy(u => u.Rank.ToString())
-                               .ToDictionary(g => g.Key, g => g.ToList());
+            return _playerRepository.ReadAll()
+                .GroupBy(u => u.Rank.ToString())
+                .ToDictionary(g => g.Key, g => g.ToList());
         }
         /// <summary>
         /// Группирует каталог юнитов по расе.
@@ -398,7 +389,9 @@ namespace Model
         {
             if (_gameOver) return;
 
-            if (PlayerUnits.Count >= 250)
+            int count = _playerRepository.ReadAll().Count();
+
+            if (count >= 250)
             {
                 _gameOver = true;
                 WinGame?.Invoke();
@@ -407,7 +400,7 @@ namespace Model
 
             bool dead;
 
-            if (PlayerUnits.Count == 0)
+            if (count == 0)
             {
                 dead = Gold < CheapestAvailableCost();
             }
@@ -447,12 +440,14 @@ namespace Model
         /// </summary>
         public void RandomLevelUp()
         {
-            if (PlayerUnits.Count == 0) return;
-            int index = _rand.Next(PlayerUnits.Count);
-            if (PlayerUnits[index].Level >= 99) return;
+            List<Entity> units = _playerRepository.ReadAll().ToList();
+            if (units.Count == 0) return;
+
+            int index = _rand.Next(units.Count);
+            if (units[index].Level >= 99) return;
 
             double successChance;
-            switch(PlayerUnits[index].Race)
+            switch (units[index].Race)
             {
                 case Race.Человек:
                     successChance = 0.05;
@@ -476,8 +471,10 @@ namespace Model
 
             if (_rand.NextDouble() < successChance)
             {
-                PlayerUnits[index].Level++;
+                units[index].Level++;
+                _playerRepository.Update(units[index]);
             }
+
             StateChanged?.Invoke();
         }
         /// <summary>
@@ -489,7 +486,12 @@ namespace Model
 
             PrestigeLevel++;
 
-            PlayerUnits.Clear();
+            List<Entity> units = _playerRepository.ReadAll().ToList();
+            foreach (Entity unit in units)
+            {
+                _playerRepository.Delete(unit.Id);
+            }
+
             UnitCatalog.Clear();
             RandomUnitCost = RandomUnitBaseCost;
             CalculateTotalYield();

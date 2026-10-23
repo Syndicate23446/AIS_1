@@ -4,6 +4,9 @@ using System.Linq;
 
 namespace Model
 {
+    /// <summary>
+    /// Результат добавления случайного юнита в каталог.
+    /// </summary>
     public enum AddRandomResult
     {
         Success,
@@ -11,6 +14,9 @@ namespace Model
         NoMoreUnits,
         
     }
+    /// <summary>
+    /// Результат покупки юнита из каталога.
+    /// </summary>
     public enum BuyResult 
     {
         Success,
@@ -18,18 +24,24 @@ namespace Model
         AlreadyOwned,
         NotFound
     }
+    /// <summary>
+    /// Возможный результат завершения игры.
+    /// </summary>
     public enum GameOverResult
     {
         Win,
         Lose
     }
-
+    /// <summary>
+    /// Управляет состоянием игры, армией, каталогом, доходом и престижем.
+    /// Сохраняет изменения через <see cref="IUnitOfWork"/>.
+    /// </summary>
     public class Logic : IDisposable
     {
-        /// <summary>
-        /// Таймер игровых тиков.
-        /// </summary>
         private Guid gameStateId;
+        /// <summary>
+        /// Таймер начисления дохода и попыток повышения уровня юнитов.
+        /// </summary>
         public readonly GameTimer TickTimer;
         private readonly TimeSpan _baseInterval = TimeSpan.FromSeconds(4);
         private readonly object gameLock = new object();
@@ -86,8 +98,12 @@ namespace Model
         /// </summary>
         public int IncomeMultiplier => PrestigeMultipliers[PrestigeLevel];
         /// <summary>
-        /// Инициализирует новый экземпляр класса <see cref="Logic"/> и запускает игровой таймер.
+        /// Загружает сохранённую игру или создаёт начальное состояние,
+        /// подключает обработчики событий и запускает игровой таймер.
         /// </summary>
+        /// <param name="unitOfWorkCreate">
+        /// Объект, реализующий <see cref="IUnitOfWorkCreate"/> для доступа к хранилищу.
+        /// </param>
         public Logic(IUnitOfWorkCreate unitOfWorkCreate)
         {
             this.unitOfWorkCreate = unitOfWorkCreate;
@@ -254,9 +270,15 @@ namespace Model
             StateChanged?.Invoke();
         }
         /// <summary>
-        /// Создаёт рандомного юнита по расе и добавляет его в общий каталог магазина.
+        /// Добавляет случайного юнита заданной расы в каталог.
+        /// При успехе списывает золото, повышает стоимость следующей генерации и сохраняет изменения.
         /// </summary>
-        /// <param name="race">Раса юнита</param>
+        /// <param name="race">Раса создаваемого юнита из перечисления <see cref="Race"/>.</param>
+        /// <returns>
+        /// <see cref="AddRandomResult.Success"/> при успехе;
+        /// <see cref="AddRandomResult.NotEnoughGold"/> при нехватке золота;
+        /// <see cref="AddRandomResult.NoMoreUnits"/> при невозможности создать юнита.
+        /// </returns>
         public AddRandomResult AddRandomUnitToCatalog(Race race)
         {
             lock (gameLock)
@@ -304,9 +326,9 @@ namespace Model
             return AddRandomResult.Success;
         }
         /// <summary>
-        /// Возвращает юнитов каталога, цена которых не превышает текущее золото игрока.
+        /// Находит юнитов каталога, цена которых не превышает текущий запас золота.
         /// </summary>
-        /// <returns>Список</returns>
+        /// <returns>Список подходящих юнитов типа <see cref="Entity"/>.</returns>
         public List<Entity> GetAffordableUnits()
         {
             return UnitCatalog.Units
@@ -314,10 +336,10 @@ namespace Model
                 .ToList();
         }
         /// <summary>
-        /// Возвращает юнитов каталога указанной расы.
+        /// Находит юнитов указанной расы в каталоге.
         /// </summary>
-        /// <param name="race">Раса юнитов</param>
-        /// <returns>Список</returns>
+        /// <param name="race">Искомая раса из перечисления <see cref="Race"/>.</param>
+        /// <returns>Список юнитов типа <see cref="Entity"/> с указанной расой.</returns>
         public List<Entity> GetUnitsByRace(Race race)
         {
             return UnitCatalog.Units
@@ -325,10 +347,12 @@ namespace Model
                 .ToList();
         }
         /// <summary>
-        /// Удаляет юнита из армии игрока по идентификатору, без возврата золота.
+        /// Удаляет юнита армии из хранилища без возврата золота.
         /// </summary>
-        /// <param name="id">ID юнита</param>
-        /// <returns>true, если юнит найден и удалён; иначе false.</returns>
+        /// <param name="id">Идентификатор юнита типа <see cref="Guid"/>.</param>
+        /// <returns>
+        /// <see langword="true"/>, если юнит игрока найден и удалён; иначе <see langword="false"/>.
+        /// </returns>
         public bool RemovePlayerUnit(Guid id)
         {
             lock (gameLock)
@@ -351,10 +375,12 @@ namespace Model
             return true;
         }
         /// <summary>
-        /// Удаляет юнита из каталога по идентификатору.
+        /// Удаляет юнита из каталога и хранилища.
         /// </summary>
-        /// <param name="id">ID юнита</param>
-        /// <returns>true, если юнит найден и удалён; иначе false.</returns>
+        /// <param name="id">Идентификатор юнита типа <see cref="Guid"/>.</param>
+        /// <returns>
+        /// <see langword="true"/>, если юнит каталога найден и удалён; иначе <see langword="false"/>.
+        /// </returns>
         public bool RemoveCatalogUnit(Guid id)
         {
             lock (gameLock)
@@ -379,10 +405,13 @@ namespace Model
             return true;
         }
         /// <summary>
-        /// Проверяет по имени, куплен ли юнит
+        /// Проверяет наличие в армии юнита с таким же именем.
         /// </summary>
-        /// <param name="unit">Юнит</param>
-        /// <returns>true, если юнит имеется в инвентаре; иначе false</returns>
+        /// <param name="unit">Юнит типа <see cref="Entity"/>, имя которого проверяется.</param>
+        /// <returns>
+        /// <see langword="true"/>, если юнит с таким именем уже есть в армии;
+        /// иначе <see langword="false"/>.
+        /// </returns>
         public bool IsUnitOwnedbyName(Entity unit)
         {
             foreach (var playerUnit in GetPlayerUnits())
@@ -397,10 +426,16 @@ namespace Model
         }
 
         /// <summary>
-        /// Покупает юнита из каталога: списывает цену из золота и добавляет копию в армию.
+        /// Покупает юнита из каталога: создаёт копию для армии,
+        /// списывает его цену и сохраняет изменения.
         /// </summary>
-        /// <param name="unitId">ID юнита</param>
-        /// <returns>false, если юнита нет в каталоге или не хватает золота.</returns>
+        /// <param name="unitId">Идентификатор юнита каталога типа <see cref="Guid"/>.</param>
+        /// <returns>
+        /// <see cref="BuyResult.Success"/> при успешной покупке;
+        /// <see cref="BuyResult.NotFound"/>, если юнит отсутствует;
+        /// <see cref="BuyResult.NotEnoughGold"/> при нехватке золота;
+        /// <see cref="BuyResult.AlreadyOwned"/>, если юнит с таким именем уже куплен.
+        /// </returns>
         public BuyResult BuyUnit(Guid unitId)
         {
             lock (gameLock)
@@ -442,10 +477,14 @@ namespace Model
         }
 
         /// <summary>
-        /// Продаёт юнита из армии: удаляет его и возвращает половину цены в золото.
+        /// Удаляет юнита из армии, начисляет половину его цены с округлением вниз
+        /// и сохраняет изменения.
         /// </summary>
-        /// <param name="unitId">ID юнита</param>
-        /// <returns>false, если юнит с таким id не найден.</returns>
+        /// <param name="unitId">Идентификатор продаваемого юнита типа <see cref="Guid"/>.</param>
+        /// <returns>
+        /// <see langword="true"/> при успешной продаже;
+        /// <see langword="false"/>, если юнит отсутствует или не принадлежит игроку.
+        /// </returns>
         public bool SellPlayerUnit(Guid unitId)
         {
             lock (gameLock)
@@ -463,8 +502,7 @@ namespace Model
 
                     unitOfWork.Entities.Delete(unitId);
 
-                    UpdateGameState(
-                        unitOfWork, newGold, PrestigeLevel, RandomUnitCost);
+                    UpdateGameState(unitOfWork, newGold, PrestigeLevel, RandomUnitCost);
 
                     unitOfWork.Save();
 
@@ -478,13 +516,18 @@ namespace Model
             return true;
         }
         /// <summary>
-        /// Обновляет характеристики юнита в каталоге.
-        /// Меняются только здоровье, урон, защита и цена; имя, раса, ранг и id сохраняются.
+        /// Изменяет базовый доход и цену юнита каталога и сохраняет результат.
+        /// Остальные характеристики сохраняются.
         /// </summary>
-        /// <param name="id">ID юнита</param>
-        /// <param name="baseYield">Базовый доход юнита</param>
-        /// <param name="price">Цена юнита</param>
-        /// <returns>false, если юнит с таким id не найден.</returns>
+        /// <param name="id">Идентификатор юнита каталога типа <see cref="Guid"/>.</param>
+        /// <param name="baseYield">
+        /// Новый базовый доход типа <see cref="Int32"/>. Отрицательное значение заменяется нулём.
+        /// </param>
+        /// <param name="price">Новая цена типа <see cref="Int32"/>, не меньше единицы.</param>
+        /// <returns>
+        /// <see langword="true"/> при успешном изменении;
+        /// <see langword="false"/>, если юнит отсутствует или принадлежит игроку.
+        /// </returns>
         public bool EditCatalogUnit(Guid id, int baseYield, int price)
         {
             lock (gameLock)
@@ -515,27 +558,27 @@ namespace Model
             return true;
         }
         /// <summary>
-        /// Группирует армию игрока по расе.
+        /// Группирует юнитов армии по расе.
         /// </summary>
-        /// <returns>Словарь с ключом по расе</returns>
+        /// <returns>Словарь, где ключ — название расы, а значение — список её юнитов.</returns>
         public Dictionary<string, List<Entity>> GetPlayerUnitsByRace()
         {
             return GetPlayerUnits().GroupBy(u => u.Race.ToString())
                                .ToDictionary(g => g.Key, g => g.ToList());
         }
         /// <summary>
-        /// Группирует армию игрока по рангу.
+        /// Группирует юнитов армии по рангу.
         /// </summary>
-        /// <returns>Словарь с ключом по расе</returns>
+        /// <returns>Словарь, где ключ — название ранга, а значение — список его юнитов.</returns>
         public Dictionary<string, List<Entity>> GetPlayerUnitsByRank()
         {
             return GetPlayerUnits().GroupBy(u => u.Rank.ToString())
                                .ToDictionary(g => g.Key, g => g.ToList());
         }
         /// <summary>
-        /// Группирует каталог юнитов по расе.
+        /// Группирует юнитов каталога по расе.
         /// </summary>
-        /// <returns>Словарь с ключом по расе</returns>
+        /// <returns>Словарь, где ключ — название расы, а значение — список её юнитов.</returns>
         public Dictionary<string, List<Entity>> GetCatalogUnitsByRace()
         {
             return UnitCatalog.Units
@@ -543,9 +586,9 @@ namespace Model
                               .ToDictionary(g => g.Key, g => g.ToList());
         }
         /// <summary>
-        /// Группирует каталог юнитов по рангу.
+        /// Группирует юнитов каталога по рангу.
         /// </summary>
-        /// <returns>Словарь с ключом по рангу</returns>
+        /// <returns>Словарь, где ключ — название ранга, а значение — список его юнитов.</returns>
         public Dictionary<string, List<Entity>> GetCatalogUnitsByRank()
         {
             return UnitCatalog.Units
@@ -771,7 +814,8 @@ namespace Model
             }
         }
         /// <summary>
-        /// Сбрасывает ресурс объекта
+        /// Освобождает ресурсы игрового таймера.
+        /// Повторный вызов ничего не делает.
         /// </summary>
         public void Dispose()
         {
@@ -786,8 +830,7 @@ namespace Model
 
             using (var unitOfWork = CreateUnitOfWork())
             {
-                GameState state =
-                    unitOfWork.GameStates.ReadAll().SingleOrDefault();
+                GameState state = unitOfWork.GameStates.ReadAll().SingleOrDefault();
 
                 if (state == null)
                 {
@@ -854,6 +897,11 @@ namespace Model
 
             return units;
         }
+        /// <summary>
+        /// Удаляет прежних юнитов и сохранения, создаёт начальное состояние игры
+        /// и каталог с одним случайным человеком.
+        /// Сбрасывает показатели игры и запускает таймер с начальным интервалом.
+        /// </summary>
         public void NewGame()
         {
             bool wasRunning = TickTimer.IsRunning;

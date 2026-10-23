@@ -8,6 +8,9 @@ namespace Model
         public string[] Names { get; }
         public NameListAttribute(params string[] names) => Names = names;
     }
+    /// <summary>
+    /// Возможные расы юнитов.
+    /// </summary>
     public enum Race
     {
         [NameList("Крестьянин", "Пехотинец", "Рыцарь", "Ополченец", "Аристократ")]
@@ -23,15 +26,24 @@ namespace Model
         [NameList("Дьявол", "Ифрит", "Жнец", "Истязатель", "Лорд Демон")]
         Демон
     }
+    /// <summary>
+    /// Ранги юнитов, влияющие на их доход.
+    /// </summary>
     public enum Rank 
     {
         Обычный,
         Опытный,
         Ветеран
     }
+    /// <summary>
+    /// Представляет юнита каталога или армии игрока и его характеристики.
+    /// </summary>
     [Table("Entities")]
     public class Entity : IDomainObject
     {
+        /// <summary>
+        /// Создаёт юнита с новым идентификатором и первым уровнем.
+        /// </summary>
         public Entity() { Id = Guid.NewGuid(); Level = 1; }
 
         /// <summary>
@@ -92,6 +104,10 @@ namespace Model
         /// Цена покупки юнита.
         /// </summary>
         public int Price { get; set; }
+        /// <summary>
+        /// Указывает, принадлежит ли юнит армии игрока.
+        /// Значение <see langword="false"/> обозначает юнита каталога.
+        /// </summary>
         public bool IsPlayerUnit { get; set; } = false;
         private int _level;
         /// <summary>
@@ -118,13 +134,19 @@ namespace Model
         }
 
         private int _baseYield;
+        /// <summary>
+        /// Базовый доход без учёта уровня и ранга.
+        /// Отрицательное значение заменяется нулём.
+        /// </summary>
         public int BaseYield
         {
             get => _baseYield;
             set => _baseYield = value < 0 ? 0 : value;
         }
         /// <summary>
-        /// Доходность юнита с учетом уровня и ранга.
+        /// При чтении возвращает доход с учётом уровня и ранга.
+        /// При присваивании устанавливает базовый доход.
+        /// Не сохраняется в отдельном поле базы данных.
         /// </summary>
         [NotMapped]
         public int Yield
@@ -155,17 +177,18 @@ namespace Model
         public int GetBaseYield() => _baseYield;
 
         /// <summary>
-        /// Возвращает независимую копию юнита с новым id.
-        /// Изменения копии не влияют на оригинал.
+        /// Создаёт независимую копию характеристик юнита с новым идентификатором.
+        /// Признак принадлежности игроку не копируется.
         /// </summary>
+        /// <returns>Новый объект <see cref="Entity"/>.</returns>
         public Entity Clone()
         {
             return new Entity(this);
         }
         /// <summary>
-        /// Возвращает строку с краткой информацией о юните для отображения в консоли.
+        /// Формирует краткое описание юнита для отображения в консоли.
         /// </summary>
-        /// <returns>Строка с информацией</returns>
+        /// <returns>Строка с расой, именем, уровнем, рангом и ценой юнита.</returns>
         public string Info() { return $"{Enum.GetName(typeof(Race), Race)}: {Name}, Уровень: {Level}, Ранг: {Enum.GetName(typeof(Rank), Rank)}, Цена: {Price}"; }
     }
 }

@@ -5,6 +5,9 @@ using System.Linq;
 
 namespace Model
 {
+    /// <summary>
+    /// Хранит каталог юнитов в памяти и создаёт случайных юнитов.
+    /// </summary>
     internal static class UnitCatalog
     {
         private static List<Entity> _units { get; } = new List<Entity>() { };
@@ -13,12 +16,17 @@ namespace Model
         /// Изменять каталог можно только через <see cref="AddUnit"/> и <see cref="UpdateUnit"/>.
         /// </summary>
         public static IReadOnlyList<Entity> Units => _units.AsReadOnly();
-        /// <summary>Добавляет нового юнита в каталог магазина.</summary>
-        /// <param name="entity">Сущность <see cref="Entity"/></param>
+        /// <summary>
+        /// Добавляет юнита в каталог в памяти.
+        /// </summary>
+        /// <param name="entity">Добавляемый юнит типа <see cref="Entity"/>.</param>
         public static void AddUnit(Entity entity) 
         {
             _units.Add(entity);
         }
+        /// <summary>
+        /// Удаляет всех юнитов из каталога в памяти.
+        /// </summary>
         public static void Clear()
         {
             _units.Clear();
@@ -28,6 +36,15 @@ namespace Model
         {
             "маг", "паладин", "чернокнижник", "бард", "кучер", "лучник", "шут", "некромант", "герой", "изгой"
         };
+        /// <summary>
+        /// Создаёт юнита заданной расы со случайными характеристиками
+        /// и именем, отсутствующим в текущем каталоге.
+        /// </summary>
+        /// <param name="race">Раса создаваемого юнита из перечисления <see cref="Race"/>.</param>
+        /// <returns>
+        /// <see langword="true"/>, если юнит создан и добавлен;
+        /// <see langword="false"/>, если раса не поддерживается или доступных имён нет.
+        /// </returns>
         public static bool AddUnitRandomized(Race race)
         {
             Rank[] ranks = (Rank[])Enum.GetValues(typeof(Rank));

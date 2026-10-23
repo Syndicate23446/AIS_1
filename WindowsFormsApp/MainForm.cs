@@ -13,14 +13,18 @@ using Model;
 
 namespace WindowsFormsApp
 {
+    /// <summary>
+    /// Отображает состояние игры и предоставляет управление армией, магазином и престижем.
+    /// </summary>
     public partial class MainForm : Form
     {
         private readonly Logic logic;
         private readonly Timer _uiAnimationTimer = new Timer();
         private readonly SoundPlayer _buySound = new SoundPlayer(Properties.Resources.buy_1);
         /// <summary>
-        /// Инициализирует новый экземпляр формы <see cref="MainForm"/> и подписывается на события игровой логики.
+        /// Создаёт главную форму, подписывается на события игры и запускает обновление индикатора дохода.
         /// </summary>
+        /// <param name="logic">Объект игровой логики типа <see cref="Logic"/>.</param>
         public MainForm(Logic logic)
         {
             this.logic = logic;
@@ -55,7 +59,8 @@ namespace WindowsFormsApp
 
 
         /// <summary>
-        /// Обновляет форму
+        /// Обновляет показатели дохода, престижа, золота и список юнитов игрока.
+        /// При необходимости выполняет обновление в потоке интерфейса.
         /// </summary>
         public void RedrawForm()
         {

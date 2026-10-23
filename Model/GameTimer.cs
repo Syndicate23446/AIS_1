@@ -3,6 +3,9 @@ using System.Timers;
 
 namespace Model
 {
+    /// <summary>
+    /// Управляет игровыми тиками, их интервалом и событиями таймера.
+    /// </summary>
     public class GameTimer : IDisposable
     {
         private readonly Timer _timer;

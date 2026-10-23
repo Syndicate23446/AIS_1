@@ -1,8 +1,7 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using System.Windows.Forms;
+using DataAccessLayer;
+using Model;
 
 namespace WindowsFormsApp
 {
@@ -16,7 +15,16 @@ namespace WindowsFormsApp
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new MainForm());
+
+            DatabaseInitializer.Initialize();
+
+            var creator = new DapperUnitOfWorkCreate(@"Data Source=(LocalDB)\MSSQLLocalDB;
+                                     AttachDbFilename=C:\Users\Crusia\Desktop\Лабы\AIS_1\Database\Database1.mdf;Integrated Security=True");
+
+            using (Logic logic = new Logic(creator))
+            {
+                Application.Run(new MainForm(logic));
+            }
         }
     }
 }

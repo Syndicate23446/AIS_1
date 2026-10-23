@@ -29,8 +29,10 @@ namespace Model
         /// <summary>
         /// Таймер игровых тиков.
         /// </summary>
+        private Guid gameStateId;
         public readonly GameTimer TickTimer;
         private readonly TimeSpan _baseInterval = TimeSpan.FromSeconds(4);
+        private readonly object gameLock = new object();
         private bool _isDisposed;
         /// <summary>
         /// Событие поражения в игре.
@@ -74,6 +76,11 @@ namespace Model
         private const int MaxPrestigeLevel = 3;
         private static readonly int[] PrestigeMultipliers = { 1, 3, 10, 30 };
         private static readonly int[] PrestigeIncomeRequirements = { 20000, 60000, 180000 };
+        private readonly IUnitOfWorkCreate unitOfWorkCreate;
+        private IUnitOfWork CreateUnitOfWork()
+        {
+            return unitOfWorkCreate.Create();
+        }
         /// <summary>
         /// Множитель дохода для текущего уровня престижа.
         /// </summary>
@@ -81,16 +88,16 @@ namespace Model
         /// <summary>
         /// Инициализирует новый экземпляр класса <see cref="Logic"/> и запускает игровой таймер.
         /// </summary>
-        public Logic()
+        public Logic(IUnitOfWorkCreate unitOfWorkCreate)
         {
-            UnitCatalog.AddUnitRandomized(Race.Человек);
-
+            this.unitOfWorkCreate = unitOfWorkCreate;
+            InitializeGame();
             _isDisposed = false;
             TickTimer = new GameTimer(_baseInterval);
             SubsribeToTick(GoldTickAdd, RandomLevelUp);
             SubscribeToStateChanged(CalculateTotalYield, CheckGameOver);
-            TickTimer.Start();
             CalculateTotalYield();
+            TickTimer.Start();
         }
         /// <summary>
         /// Событие изменения состояния игры.
@@ -137,7 +144,6 @@ namespace Model
                 TickTimer.OnTick += handlers[i];
             }
         }
-        private List<Entity> PlayerUnits = new List<Entity>();
         /// <summary>
         /// Подсчет общей доходности юнитов
         /// </summary>
@@ -145,7 +151,7 @@ namespace Model
         {
             int totalYield = 0;
 
-            foreach (var unit in PlayerUnits)
+            foreach (var unit in GetPlayerUnits())
             {
                 int impact = unit.Yield;
                 totalYield += impact;
@@ -159,7 +165,37 @@ namespace Model
         /// </summary>
         public void GoldTickAdd()
         {
-            Gold += Math.Max(0, GoldPerTick);
+            lock (gameLock)
+            {
+                using (var unitOfWork = CreateUnitOfWork())
+                {
+                    int totalYield = 0;
+
+                    foreach (var unit in ReadPlayerUnits(unitOfWork))
+                    {
+                        totalYield += unit.Yield;
+                    }
+
+                    int income = totalYield * IncomeMultiplier;
+
+                    if (income <= 0)
+                    {
+                        GoldPerTick = 0;
+                        return;
+                    }
+
+                    long newGold = _gold + income;
+
+                    UpdateGameState(unitOfWork, newGold, PrestigeLevel, RandomUnitCost);
+
+                    unitOfWork.Save();
+
+                    _gold = newGold;
+                    GoldPerTick = income;
+                }
+            }
+
+            GoldChanged?.Invoke();
         }
         /// <summary>
         /// Возвращает суммарный базовый доход всех юнитов армии игрока.
@@ -167,23 +203,29 @@ namespace Model
         /// <returns>Сумма дохода всех юнитов в армии.</returns>
         public int GetTotalYield()
         {
-            return PlayerUnits.Select(e => e.Yield).Sum();
+            return GetPlayerUnits().Select(e => e.Yield).Sum();
         }
         /// <summary>
         /// Возвращает каталог юнитов, доступных для покупки.
         /// </summary>
         /// <returns>Список</returns>
-        public IReadOnlyList<Entity> GetUnitCatalog() 
+        public IReadOnlyList<Entity> GetUnitCatalog()
         {
-            return UnitCatalog.Units;
+            lock (gameLock)
+            {
+                return UnitCatalog.Units.ToList().AsReadOnly();
+            }
         }
         /// <summary>
         /// Возвращает список купленных игроком юнитов (только для чтения).
         /// </summary>
         /// <returns>Список</returns>
-        public IReadOnlyList<Entity> GetPlayerUnits() 
+        public IReadOnlyList<Entity> GetPlayerUnits()
         {
-            return PlayerUnits.AsReadOnly();
+            using (var unitOfWork = CreateUnitOfWork())
+            {
+                return ReadPlayerUnits(unitOfWork).AsReadOnly();
+            }
         }
         /// <summary>
         /// Создаёт нового юнита и добавляет его в общий каталог магазина.
@@ -193,10 +235,21 @@ namespace Model
         /// <param name="rank">Ранг юнита</param>
         /// <param name="baseYield">Базовый доход юнита</param>
         /// <param name="price">Цена юнита</param>
-        public void AddUnitToCatalog(string name, Race race, Rank rank, int baseYield, int price) 
+        public void AddUnitToCatalog(string name, Race race, Rank rank, int baseYield,  int price)
         {
-            Entity newUnit = new Entity(name, race, rank, baseYield, price);
-            UnitCatalog.AddUnit(newUnit);
+            lock (gameLock)
+            {
+                Entity unit = new Entity(name, race, rank, baseYield, price);
+                unit.IsPlayerUnit = false;
+
+                using (var unitOfWork = CreateUnitOfWork())
+                {
+                    unitOfWork.Entities.Add(unit);
+                    unitOfWork.Save();
+                }
+
+                UnitCatalog.AddUnit(unit);
+            }
 
             StateChanged?.Invoke();
         }
@@ -206,16 +259,48 @@ namespace Model
         /// <param name="race">Раса юнита</param>
         public AddRandomResult AddRandomUnitToCatalog(Race race)
         {
-            if (Gold < RandomUnitCost)
-                return AddRandomResult.NotEnoughGold;
+            lock (gameLock)
+            {
+                if (_gold < RandomUnitCost)
+                {
+                    return AddRandomResult.NotEnoughGold;
+                }
 
-            if (!UnitCatalog.AddUnitRandomized(race))
-                return AddRandomResult.NoMoreUnits;
+                if (!UnitCatalog.AddUnitRandomized(race))
+                {
+                    return AddRandomResult.NoMoreUnits;
+                }
 
-            Gold -= RandomUnitCost;
-            RandomUnitCost = Math.Min(RandomUnitMaxCost, (int)Math.Ceiling(RandomUnitCost * RandomUnitCostGrowth));
+                Entity unit = UnitCatalog.Units[UnitCatalog.Units.Count - 1];
 
+                long newGold = _gold - RandomUnitCost;
+
+                int newCost = Math.Min(RandomUnitMaxCost,(int)Math.Ceiling(RandomUnitCost * RandomUnitCostGrowth));
+
+                try
+                {
+                    using (var unitOfWork = CreateUnitOfWork())
+                    {
+                        unitOfWork.Entities.Add(unit);
+
+                        UpdateGameState(unitOfWork, newGold, PrestigeLevel, newCost);
+
+                        unitOfWork.Save();
+                    }
+                }
+                catch
+                {
+                    UnitCatalog.RemoveUnit(unit.Id);
+                    throw;
+                }
+
+                _gold = newGold;
+                RandomUnitCost = newCost;
+            }
+
+            GoldChanged?.Invoke();
             StateChanged?.Invoke();
+
             return AddRandomResult.Success;
         }
         /// <summary>
@@ -246,13 +331,24 @@ namespace Model
         /// <returns>true, если юнит найден и удалён; иначе false.</returns>
         public bool RemovePlayerUnit(Guid id)
         {
-            var unit = PlayerUnits.FirstOrDefault(e => e.id == id);
-            if (unit != null)
+            lock (gameLock)
             {
-                StateChanged?.Invoke();
-                PlayerUnits.Remove(unit);
+                using (var unitOfWork = CreateUnitOfWork())
+                {
+                    Entity unit = unitOfWork.Entities.ReadById(id);
+
+                    if (unit == null || !unit.IsPlayerUnit)
+                    {
+                        return false;
+                    }
+
+                    unitOfWork.Entities.Delete(id);
+                    unitOfWork.Save();
+                }
             }
-            return false;
+
+            StateChanged?.Invoke();
+            return true;
         }
         /// <summary>
         /// Удаляет юнита из каталога по идентификатору.
@@ -261,8 +357,25 @@ namespace Model
         /// <returns>true, если юнит найден и удалён; иначе false.</returns>
         public bool RemoveCatalogUnit(Guid id)
         {
+            lock (gameLock)
+            {
+                using (var unitOfWork = CreateUnitOfWork())
+                {
+                    Entity unit = unitOfWork.Entities.ReadById(id);
+
+                    if (unit == null || unit.IsPlayerUnit)
+                    {
+                        return false;
+                    }
+
+                    unitOfWork.Entities.Delete(id);
+                    unitOfWork.Save();
+                }
+
+                UnitCatalog.RemoveUnit(id);
+            }
+
             StateChanged?.Invoke();
-            UnitCatalog.RemoveUnit(id);
             return true;
         }
         /// <summary>
@@ -272,16 +385,14 @@ namespace Model
         /// <returns>true, если юнит имеется в инвентаре; иначе false</returns>
         public bool IsUnitOwnedbyName(Entity unit)
         {
-            bool alreadyOwned = false;
-            for (int i = 0; i < PlayerUnits.Count; i++)
+            foreach (var playerUnit in GetPlayerUnits())
             {
-                if (PlayerUnits[i].Name == unit.Name)
+                if (playerUnit.Name == unit.Name)
                 {
-                    alreadyOwned = true;
-                    break;
+                    return true;
                 }
             }
-            if (alreadyOwned) return true;
+
             return false;
         }
 
@@ -290,28 +401,43 @@ namespace Model
         /// </summary>
         /// <param name="unitId">ID юнита</param>
         /// <returns>false, если юнита нет в каталоге или не хватает золота.</returns>
-        public BuyResult BuyUnit(Guid unitId) 
+        public BuyResult BuyUnit(Guid unitId)
         {
-            Entity temp = UnitCatalog.GetUnitById(unitId);
-
-            if (temp == null) { return BuyResult.NotFound; }
-            if (temp.Price > Gold) { return BuyResult.NotEnoughGold; }
-
-            bool alreadyOwned = false;
-            for (int i = 0; i < PlayerUnits.Count; i++) 
+            lock (gameLock)
             {
-                if (PlayerUnits[i].Name == temp.Name) 
+                Entity unit = UnitCatalog.GetUnitById(unitId);
+
+                if (unit == null) return BuyResult.NotFound;
+                if (unit.Price > _gold) return BuyResult.NotEnoughGold;
+
+                using (var unitOfWork = CreateUnitOfWork())
                 {
-                    alreadyOwned = true;
-                    break;
+                    foreach (var playerUnit in ReadPlayerUnits(unitOfWork))
+                    {
+                        if (playerUnit.Name == unit.Name)
+                        {
+                            return BuyResult.AlreadyOwned;
+                        }
+                    }
+
+                    Entity boughtUnit = unit.Clone();
+                    boughtUnit.IsPlayerUnit = true;
+
+                    long newGold = _gold - unit.Price;
+
+                    unitOfWork.Entities.Add(boughtUnit);
+
+                    UpdateGameState(unitOfWork, newGold, PrestigeLevel, RandomUnitCost);
+
+                    unitOfWork.Save();
+
+                    _gold = newGold;
                 }
             }
-            if (alreadyOwned) return BuyResult.AlreadyOwned;
 
-            Gold -= temp.Price;
-            PlayerUnits.Add(temp.Clone());
-
+            GoldChanged?.Invoke();
             StateChanged?.Invoke();
+
             return BuyResult.Success;
         }
 
@@ -322,16 +448,34 @@ namespace Model
         /// <returns>false, если юнит с таким id не найден.</returns>
         public bool SellPlayerUnit(Guid unitId)
         {
-            Entity unit = PlayerUnits.FirstOrDefault(a => a.id == unitId);
-            if (unit != null) 
+            lock (gameLock)
             {
-                PlayerUnits.Remove(unit);
-                Gold += unit.Price/2;
+                using (var unitOfWork = CreateUnitOfWork())
+                {
+                    Entity unit = unitOfWork.Entities.ReadById(unitId);
 
-                StateChanged?.Invoke();
-                return true;
+                    if (unit == null || !unit.IsPlayerUnit)
+                    {
+                        return false;
+                    }
+
+                    long newGold = _gold + unit.Price / 2;
+
+                    unitOfWork.Entities.Delete(unitId);
+
+                    UpdateGameState(
+                        unitOfWork, newGold, PrestigeLevel, RandomUnitCost);
+
+                    unitOfWork.Save();
+
+                    _gold = newGold;
+                }
             }
-            return false;
+
+            GoldChanged?.Invoke();
+            StateChanged?.Invoke();
+
+            return true;
         }
         /// <summary>
         /// Обновляет характеристики юнита в каталоге.
@@ -343,15 +487,32 @@ namespace Model
         /// <returns>false, если юнит с таким id не найден.</returns>
         public bool EditCatalogUnit(Guid id, int baseYield, int price)
         {
-            var old = UnitCatalog.GetUnitById(id);
-            if (old == null) return false;
+            lock (gameLock)
+            {
+                using (var unitOfWork = CreateUnitOfWork())
+                {
+                    Entity old = unitOfWork.Entities.ReadById(id);
 
-            var updated = new Entity(old.Name, old.Race, old.Rank, baseYield, price);
-            updated.id = id;
+                    if (old == null || old.IsPlayerUnit)
+                    {
+                        return false;
+                    }
+
+                    Entity updated = new Entity(old.Name,old.Race,old.Rank,baseYield,price);
+
+                    updated.Id = old.Id;
+                    updated.Level = old.Level;
+                    updated.IsPlayerUnit = false;
+
+                    unitOfWork.Entities.Update(updated);
+                    unitOfWork.Save();
+
+                    UnitCatalog.UpdateUnit(updated);
+                }
+            }
 
             StateChanged?.Invoke();
-
-            return UnitCatalog.UpdateUnit(updated);
+            return true;
         }
         /// <summary>
         /// Группирует армию игрока по расе.
@@ -359,7 +520,7 @@ namespace Model
         /// <returns>Словарь с ключом по расе</returns>
         public Dictionary<string, List<Entity>> GetPlayerUnitsByRace()
         {
-            return PlayerUnits.GroupBy(u => u.Race.ToString())
+            return GetPlayerUnits().GroupBy(u => u.Race.ToString())
                                .ToDictionary(g => g.Key, g => g.ToList());
         }
         /// <summary>
@@ -368,7 +529,7 @@ namespace Model
         /// <returns>Словарь с ключом по расе</returns>
         public Dictionary<string, List<Entity>> GetPlayerUnitsByRank()
         {
-            return PlayerUnits.GroupBy(u => u.Rank.ToString())
+            return GetPlayerUnits().GroupBy(u => u.Rank.ToString())
                                .ToDictionary(g => g.Key, g => g.ToList());
         }
         /// <summary>
@@ -397,8 +558,9 @@ namespace Model
         private void CheckGameOver()
         {
             if (_gameOver) return;
+            int count = GetPlayerUnits().Count;
 
-            if (PlayerUnits.Count >= 250)
+            if (count >= 250)
             {
                 _gameOver = true;
                 WinGame?.Invoke();
@@ -407,7 +569,7 @@ namespace Model
 
             bool dead;
 
-            if (PlayerUnits.Count == 0)
+            if (count == 0)
             {
                 dead = Gold < CheapestAvailableCost();
             }
@@ -430,7 +592,7 @@ namespace Model
         {
             int cheapest = RandomUnitCost;
 
-            IReadOnlyList<Entity> catalog = UnitCatalog.Units;
+            IReadOnlyList<Entity> catalog = GetUnitCatalog();
             for (int i = 0; i < catalog.Count; i++)
             {
                 int price = catalog[i].Price;
@@ -447,67 +609,119 @@ namespace Model
         /// </summary>
         public void RandomLevelUp()
         {
-            if (PlayerUnits.Count == 0) return;
-            int index = _rand.Next(PlayerUnits.Count);
-            if (PlayerUnits[index].Level >= 99) return;
-
-            double successChance;
-            switch(PlayerUnits[index].Race)
+            lock (gameLock)
             {
-                case Race.Человек:
-                    successChance = 0.05;
-                    break;
-                case Race.Нежить:
-                    successChance = 0.04;
-                    break;
-                case Race.Эльф:
-                    successChance = 0.03;
-                    break;
-                case Race.Небожитель:
-                    successChance = 0.02;
-                    break;
-                case Race.Демон:
-                    successChance = 0.01;
-                    break;
-                default:
-                    successChance = 0;
-                    break;
+                using (var unitOfWork = CreateUnitOfWork())
+                {
+                    List<Entity> units = ReadPlayerUnits(unitOfWork);
+
+                    if (units.Count == 0) return;
+
+                    Entity unit = units[_rand.Next(units.Count)];
+
+                    if (unit.Level >= 99) return;
+
+                    double successChance;
+
+                    switch (unit.Race)
+                    {
+                        case Race.Человек:
+                            successChance = 0.05;
+                            break;
+
+                        case Race.Нежить:
+                            successChance = 0.04;
+                            break;
+
+                        case Race.Эльф:
+                            successChance = 0.03;
+                            break;
+
+                        case Race.Небожитель:
+                            successChance = 0.02;
+                            break;
+
+                        case Race.Демон:
+                            successChance = 0.01;
+                            break;
+
+                        default:
+                            successChance = 0;
+                            break;
+                    }
+
+                    if (_rand.NextDouble() < successChance)
+                    {
+                        unit.Level++;
+
+                        unitOfWork.Entities.Update(unit);
+                        unitOfWork.Save();
+                    }
+                }
             }
 
-            if (_rand.NextDouble() < successChance)
-            {
-                PlayerUnits[index].Level++;
-            }
             StateChanged?.Invoke();
         }
         /// <summary>
         /// Повышает престиж при выполнении условий
         /// </summary>
-        public void Prestige() 
+        public void Prestige()
         {
-            if (!CanPrestige) return;
-
-            PrestigeLevel++;
-
-            PlayerUnits.Clear();
-            UnitCatalog.Clear();
-            RandomUnitCost = RandomUnitBaseCost;
-            CalculateTotalYield();
-            Gold = 500;
-
-            if (PrestigeLevel == 0)
+            lock (gameLock)
             {
-                UnitCatalog.AddUnitRandomized(Race.Человек);
-            }
-            else
-            {
-                UnitCatalog.AddUnitRandomized(Race.Человек);
-                UnitCatalog.AddUnitRandomized(Race.Нежить);
-                UnitCatalog.AddUnitRandomized(Race.Эльф);
-                UnitCatalog.AddUnitRandomized(Race.Небожитель);
-                UnitCatalog.AddUnitRandomized(Race.Демон);
+                if (!CanPrestige) return;
+
+                int newPrestigeLevel = PrestigeLevel + 1;
+                List<Entity> oldCatalog = UnitCatalog.Units.ToList();
+
+                try
+                {
+                    UnitCatalog.Clear();
+
+                    foreach (Race race in Enum.GetValues(typeof(Race)))
+                    {
+                        if (!UnitCatalog.AddUnitRandomized(race))
+                        {
+                            throw new InvalidOperationException("Не удалось создать каталог для нового престижа.");
+                        }
+                    }
+
+                    using (var unitOfWork = CreateUnitOfWork())
+                    {
+                        foreach (var unit in unitOfWork.Entities.ReadAll())
+                        {
+                            unitOfWork.Entities.Delete(unit.Id);
+                        }
+
+                        foreach (var unit in UnitCatalog.Units)
+                        {
+                            unitOfWork.Entities.Add(unit);
+                        }
+
+                        UpdateGameState(unitOfWork, 500, newPrestigeLevel, RandomUnitBaseCost);
+
+                        unitOfWork.Save();
+                    }
+                }
+                catch
+                {
+                    UnitCatalog.Clear();
+
+                    foreach (var unit in oldCatalog)
+                    {
+                        UnitCatalog.AddUnit(unit);
+                    }
+
+                    throw;
+                }
+
+                PrestigeLevel = newPrestigeLevel;
+                RandomUnitCost = RandomUnitBaseCost;
+                _gold = 500;
+                GoldPerTick = 0;
             }
 
+            GoldChanged?.Invoke();
             StateChanged?.Invoke();
         }
         /// <summary>
@@ -565,6 +779,159 @@ namespace Model
             TickTimer.Dispose();
 
             _isDisposed = true;
+        }
+        private void InitializeGame()
+        {
+            UnitCatalog.Clear();
+
+            using (var unitOfWork = CreateUnitOfWork())
+            {
+                GameState state =
+                    unitOfWork.GameStates.ReadAll().SingleOrDefault();
+
+                if (state == null)
+                {
+                    state = new GameState();
+
+                    bool added = UnitCatalog.AddUnitRandomized(Race.Человек);
+
+                    if (!added)
+                    {
+                        throw new InvalidOperationException(
+                            "Не удалось создать первого юнита.");
+                    }
+
+                    Entity firstUnit = UnitCatalog.Units[0];
+
+                    unitOfWork.GameStates.Add(state);
+                    unitOfWork.Entities.Add(firstUnit);
+
+                    unitOfWork.Save();
+                }
+                else
+                {
+                    foreach (var entity in unitOfWork.Entities.ReadAll())
+                    {
+                        if (!entity.IsPlayerUnit)
+                        {
+                            UnitCatalog.AddUnit(entity);
+                        }
+                    }
+                }
+
+                gameStateId = state.Id;
+                _gold = state.Gold;
+                PrestigeLevel = state.PrestigeLevel;
+                RandomUnitCost = state.RandomUnitCost;
+            }
+        }
+        private void UpdateGameState(IUnitOfWork unitOfWork, long gold, int prestigeLevel, int randomUnitCost)
+        {
+            GameState state = unitOfWork.GameStates.ReadById(gameStateId);
+
+            if (state == null)
+            {
+                throw new InvalidOperationException("Сохранение игры не найдено.");
+            }
+
+            state.Gold = gold;
+            state.PrestigeLevel = prestigeLevel;
+            state.RandomUnitCost = randomUnitCost;
+
+            unitOfWork.GameStates.Update(state);
+        }
+        private List<Entity> ReadPlayerUnits(IUnitOfWork unitOfWork)
+        {
+            List<Entity> units = new List<Entity>();
+
+            foreach (var entity in unitOfWork.Entities.ReadAll())
+            {
+                if (entity.IsPlayerUnit)
+                {
+                    units.Add(entity);
+                }
+            }
+
+            return units;
+        }
+        public void NewGame()
+        {
+            bool wasRunning = TickTimer.IsRunning;
+            TickTimer.Stop();
+
+            try
+            {
+                lock (gameLock)
+                {
+                    List<Entity> oldCatalog = UnitCatalog.Units.ToList();
+
+                    try
+                    {
+                        UnitCatalog.Clear();
+
+                        if (!UnitCatalog.AddUnitRandomized(Race.Человек))
+                        {
+                            throw new InvalidOperationException("Не удалось создать первого юнита.");
+                        }
+
+                        GameState state = new GameState();
+                        Entity firstUnit = UnitCatalog.Units[0];
+
+                        using (var unitOfWork = CreateUnitOfWork())
+                        {
+                            foreach (var unit in unitOfWork.Entities.ReadAll())
+                            {
+                                unitOfWork.Entities.Delete(unit.Id);
+                            }
+
+                            foreach (var oldState in unitOfWork.GameStates.ReadAll())
+                            {
+                                unitOfWork.GameStates.Delete(oldState.Id);
+                            }
+
+                            unitOfWork.GameStates.Add(state);
+                            unitOfWork.Entities.Add(firstUnit);
+
+                            unitOfWork.Save();
+                        }
+
+                        gameStateId = state.Id;
+                        _gold = state.Gold;
+                        PrestigeLevel = state.PrestigeLevel;
+                        RandomUnitCost = state.RandomUnitCost;
+
+                        GoldPerTick = 0;
+                        _gameOver = false;
+                    }
+                    catch
+                    {
+                        UnitCatalog.Clear();
+
+                        foreach (var unit in oldCatalog)
+                        {
+                            UnitCatalog.AddUnit(unit);
+                        }
+
+                        throw;
+                    }
+                }
+            }
+            catch
+            {
+                if (wasRunning)
+                {
+                    TickTimer.Start();
+                }
+
+                throw;
+            }
+
+            TickTimer.SetInterval(_baseInterval);
+
+            GoldChanged?.Invoke();
+            StateChanged?.Invoke();
+
+            TickTimer.Start();
         }
     }
 }

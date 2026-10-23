@@ -1,4 +1,5 @@
 ﻿using System;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Model
 {
@@ -28,7 +29,7 @@ namespace Model
         Опытный,
         Ветеран
     }
-
+    [Table("Entities")]
     public class Entity : IDomainObject
     {
         public Entity() { Id = Guid.NewGuid(); Level = 1; }
@@ -74,7 +75,7 @@ namespace Model
         /// <summary>
         /// Уникальный идентификатор сущности.
         /// </summary>
-        public Guid Id { get; private set; }
+        public Guid Id { get; set; }
         /// <summary>
         /// Раса сущности
         /// </summary>
@@ -91,6 +92,7 @@ namespace Model
         /// Цена покупки юнита.
         /// </summary>
         public int Price { get; set; }
+        public bool IsPlayerUnit { get; set; } = false;
         private int _level;
         /// <summary>
         /// Текущий уровень юнита (от 1 до 99).
@@ -116,7 +118,6 @@ namespace Model
         }
 
         private int _baseYield;
-        
         public int BaseYield
         {
             get => _baseYield;
@@ -125,6 +126,7 @@ namespace Model
         /// <summary>
         /// Доходность юнита с учетом уровня и ранга.
         /// </summary>
+        [NotMapped]
         public int Yield
         {
             get

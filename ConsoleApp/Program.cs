@@ -1,16 +1,16 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Net;
 using System.Text;
 using System.Threading;
 using Model;
+using DataAccessLayer;
 
 namespace ConsoleApp
 {
     internal class Program
     {
-        static readonly Logic logic = new Logic();
+        static Logic logic;
         static bool tickHappened = false;
         static bool gameOver = false;
         static bool gameWon = false;
@@ -18,6 +18,10 @@ namespace ConsoleApp
 
         static void Main(string[] args)
         {
+            DatabaseInitializer.Initialize();
+
+            var creator = new EntityUnitOfWorkCreate();
+            logic = new Logic(creator);
             logic.SubsribeToTick(() => tickHappened = true);
             logic.LoseGame += () => gameOver = true;
             logic.WinGame += () => gameWon = true;
@@ -267,7 +271,7 @@ namespace ConsoleApp
             if (int.TryParse(ReadLineLive(), out int idx) && idx > 0 && idx <= display.Count)
             {
                 var unit = display[idx - 1];
-                if (logic.SellPlayerUnit(unit.id))
+                if (logic.SellPlayerUnit(unit.Id))
                     Console.WriteLine($"\n{unit.Name} продан за {unit.Price / 2} золота.");
                 else
                     Console.WriteLine("\nНе удалось продать юнита.");
@@ -370,7 +374,7 @@ namespace ConsoleApp
                 return;
             }
             var unit = display[idx - 1];
-            BuyResult result = logic.BuyUnit(unit.id);
+            BuyResult result = logic.BuyUnit(unit.Id);
     
             if (result == BuyResult.Success) 
             {
@@ -440,7 +444,7 @@ namespace ConsoleApp
             int newYield = ReadIntMin("Новый доход (>= 0): ", 0);
             int newPrice = ReadIntMin("Новая цена (>= 1): ", 1);
 
-            if (logic.EditCatalogUnit(unit.id, newYield, newPrice))
+            if (logic.EditCatalogUnit(unit.Id, newYield, newPrice))
                 Console.WriteLine("\nЮнит обновлён!");
             else
                 Console.WriteLine("\nНе удалось обновить юнита.");
@@ -453,7 +457,7 @@ namespace ConsoleApp
             if (int.TryParse(ReadLineLive(), out int idx) && idx > 0 && idx <= display.Count)
             {
                 var unit = display[idx - 1];
-                logic.RemoveCatalogUnit(unit.id);
+                logic.RemoveCatalogUnit(unit.Id);
                 Console.WriteLine($"\n{unit.Name} удалён из каталога.");
             }
             else

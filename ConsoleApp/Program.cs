@@ -20,7 +20,7 @@ namespace ConsoleApp
         {
             DatabaseInitializer.Initialize();
 
-            var creator = new EntityUnitOfWorkCreate();
+            var creator = new EntityUnitOfWorkCreate<Entity, GameState>();
             logic = new Logic(creator);
             logic.SubsribeToTick(() => tickHappened = true);
             logic.LoseGame += () => gameOver = true;

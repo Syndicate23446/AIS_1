@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Timers;
 
-namespace Model
+namespace Model.Services
 {
     public class GameTimer : IDisposable
     {

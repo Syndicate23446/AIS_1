@@ -1,5 +1,6 @@
 ﻿using System;
 using System.ComponentModel.DataAnnotations.Schema;
+using Shared;
 
 namespace Model
 {
@@ -8,18 +9,30 @@ namespace Model
         public string[] Names { get; }
         public NameListAttribute(params string[] names) => Names = names;
     }
+    internal class TierAttribute : Attribute
+    {
+        public int Tier { get; }
+        public TierAttribute(int tier) => Tier = tier;
+    }
     public enum Race
     {
+        [Tier(1)]
         [NameList("Крестьянин", "Пехотинец", "Рыцарь", "Ополченец", "Аристократ")]
         Человек,
+
+        [Tier(2)]
         [NameList("Альва", "Высший эльф", "Ночной эльф", "Ваньяр", "Нандор")]
         Эльф,
+
+        [Tier(3)]
         [NameList("Скелет", "Зомби", "Призрак", "Вампир", "Вурдалак")]
         Нежить,
-
+        
+        [Tier(4)]   
         [NameList("Ангел", "Серафим", "Архонт", "Архангел", "Вестник")]
         Небожитель,
-
+        
+        [Tier(5)]
         [NameList("Дьявол", "Ифрит", "Жнец", "Истязатель", "Лорд Демон")]
         Демон
     }

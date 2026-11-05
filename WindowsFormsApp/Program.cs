@@ -2,6 +2,7 @@
 using System.Windows.Forms;
 using DataAccessLayer;
 using Model;
+using Shared;
 
 namespace WindowsFormsApp
 {
@@ -18,8 +19,8 @@ namespace WindowsFormsApp
 
             DatabaseInitializer.Initialize();
 
-            var creator = new DapperUnitOfWorkCreate(@"Data Source=(LocalDB)\MSSQLLocalDB;
-                                     AttachDbFilename=C:\Users\Crusia\Desktop\Лабы\AIS_1\Database\Database1.mdf;Integrated Security=True");
+            var creator = new DapperUnitOfWorkCreate<Entity, GameState>(@"Data Source=(LocalDB)\MSSQLLocalDB;
+                                     AttachDbFilename=D:\Files\Just Files\Работы по вузу\Архитектура\AIS_1\Database\Database1.mdf;Integrated Security=True");
 
             using (Logic logic = new Logic(creator))
             {

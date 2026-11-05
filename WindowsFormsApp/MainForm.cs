@@ -66,8 +66,8 @@ namespace WindowsFormsApp
             }
 
             label_TotalYield.Text = logic.GetTotalYield().ToString();
-            label_PrestigeLvl.Text = logic.PrestigeLevel.ToString();
-            label_YieldMultiplier.Text = "x" + logic.IncomeMultiplier.ToString();
+            label_PrestigeLvl.Text = logic.GetPrestigeLevel().ToString();
+            label_YieldMultiplier.Text = "x" + logic.GetIncomeMultiplier().ToString();
 
             RedrawGold();
             RedrawListView();
@@ -305,14 +305,14 @@ namespace WindowsFormsApp
 
         private void button_Prestige_Click(object sender, EventArgs e)
         {
-            if (logic.IsMaxPrestige)
+            if (logic.IsMaxPrestige())
             {
                 MessageBox.Show("You reached max prestige level", "Error", 
                     MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
             }
-            else if (!logic.CanPrestige)
+            else if (!logic.CanPrestige())
             {
-                MessageBox.Show($"You need ({logic.GetTotalYield()} / {logic.PrestigeIncomeRequirement}) TotalYield to Prestige", "Error",
+                MessageBox.Show($"You need ({logic.GetTotalYield()} / {logic.GetIncomeRequirement()}) TotalYield to Prestige", "Error",
                     MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
             }
             else 

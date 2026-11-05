@@ -47,6 +47,10 @@
       <Project>{73a37902-93e8-431e-8a39-dd1cbc4eb203}</Project>
       <Name>Model</Name>
     </ProjectReference>
+    <ProjectReference Include="..\Shared\Shared.csproj">
+      <Project>{845b83e4-ef26-48fa-9496-caf9b4b1a22a}</Project>
+      <Name>Shared</Name>
+    </ProjectReference>
   </ItemGroup>
   <ItemGroup>
     <Reference Include="Dapper, Version=2.0.0.0, Culture=neutral, processorArchitecture=MSIL">
@@ -81,7 +85,6 @@
     <Compile Include="EntityRepository.cs" />
     <Compile Include="EntityUnitOfWork.cs" />
     <Compile Include="EntityUnitOfWorkCreate.cs" />
-    <Compile Include="IRepository.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">

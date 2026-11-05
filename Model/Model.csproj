@@ -48,21 +48,29 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Entity.cs" />
+    <Compile Include="Enums\AddRandomResult.cs" />
+    <Compile Include="Enums\BuyResult.cs" />
+    <Compile Include="Enums\GameOverResult.cs" />
     <Compile Include="GameState.cs" />
-    <Compile Include="IDomainObject.cs" />
-    <Compile Include="IRepositoryBase.cs" />
-    <Compile Include="IUnitOfWork.cs" />
-    <Compile Include="IUnitOfWorkCreate.cs" />
     <Compile Include="Logic.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="GameTimer.cs" />
-    <Compile Include="UnitCatalog.cs" />
+    <Compile Include="Services\GameTimer.cs" />
+    <Compile Include="Services\IUnitCatalog.cs" />
+    <Compile Include="Services\ProgressionService.cs" />
+    <Compile Include="Services\UnitCatalog.cs" />
+    <Compile Include="Services\UnitService.cs" />
   </ItemGroup>
   <ItemGroup>
     <WCFMetadata Include="Connected Services\" />
   </ItemGroup>
   <ItemGroup>
     <None Include="app.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Shared\Shared.csproj">
+      <Project>{845b83e4-ef26-48fa-9496-caf9b4b1a22a}</Project>
+      <Name>Shared</Name>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

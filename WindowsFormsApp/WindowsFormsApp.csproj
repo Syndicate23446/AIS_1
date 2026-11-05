@@ -113,6 +113,10 @@
       <Project>{73A37902-93E8-431E-8A39-DD1CBC4EB203}</Project>
       <Name>Model</Name>
     </ProjectReference>
+    <ProjectReference Include="..\Shared\Shared.csproj">
+      <Project>{845b83e4-ef26-48fa-9496-caf9b4b1a22a}</Project>
+      <Name>Shared</Name>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

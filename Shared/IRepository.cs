@@ -1,10 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
-using Model;
 
-namespace DataAccessLayer
+namespace Shared
 {
-    public interface IRepository<T> : IRepositoryBase<T> where T: class, IDomainObject, new()
+    public interface IRepository<T> where T : class, IDomainObject, new()
     {
         void Add(T entity);
 

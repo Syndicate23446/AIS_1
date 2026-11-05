@@ -1,15 +1,30 @@
 ﻿using Model;
+using Shared;
 
 namespace DataAccessLayer
 {
-    public class EntityUnitOfWork : IUnitOfWork
+    /// <summary>
+    /// Реализация паттерна Unit of Work на базе Entity Framework DbContext.
+    /// </summary>
+    /// <typeparam name="TEntity">Тип сущности юнитов.</typeparam>
+    /// <typeparam name="TGameState">Тип состояния игры.</typeparam>
+    public class EntityUnitOfWork<TEntity, TGameState> : IUnitOfWork<Entity, GameState>
     {
         private readonly DataContext _context;
 
-        public IRepositoryBase<Entity> Entities { get; private set; }
+        /// <summary>
+        /// Получает репозиторий сущностей юнитов.
+        /// </summary>
+        public IRepository<Entity> Entities { get; private set; }
 
-        public IRepositoryBase<GameState> GameStates { get; private set; }
+        /// <summary>
+        /// Получает репозиторий состояний игры.
+        /// </summary>
+        public IRepository<GameState> GameStates { get; private set; }
 
+        /// <summary>
+        /// Инициализирует новый экземпляр класса <see cref="EntityUnitOfWork{TEntity, TGameState}"/> и создаёт соответствующие репозитории Entity Framework.
+        /// </summary>
         public EntityUnitOfWork()
         {
             _context = new DataContext();
@@ -19,11 +34,18 @@ namespace DataAccessLayer
             GameStates = new EntityRepository<GameState>(_context);
         }
 
-        public void Save() 
+        /// <summary>
+        /// Сохраняет все изменения, внесенные в контекст Entity Framework, в базу данных.
+        /// </summary>
+        public void Save()
         {
             _context.SaveChanges();
         }
-        public void Dispose() 
+
+        /// <summary>
+        /// Освобождает ресурсы контекста данных Entity Framework.
+        /// </summary>
+        public void Dispose()
         {
             _context.Dispose();
         }

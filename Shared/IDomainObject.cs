@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Model
+namespace Shared
 {
     public interface IDomainObject
     {

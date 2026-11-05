@@ -3,32 +3,32 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 
-namespace Model
+namespace Model.Services
 {
-    internal static class UnitCatalog
+    internal class UnitCatalog : IUnitCatalog
     {
-        private static List<Entity> _units { get; } = new List<Entity>() { };
+        private List<Entity> _units { get; } = new List<Entity>() { };
         /// <summary>
         /// Список всех юнитов каталога, доступный только для чтения.
         /// Изменять каталог можно только через <see cref="AddUnit"/> и <see cref="UpdateUnit"/>.
         /// </summary>
-        public static IReadOnlyList<Entity> Units => _units.AsReadOnly();
+        public IReadOnlyList<Entity> Units => _units.AsReadOnly();
         /// <summary>Добавляет нового юнита в каталог магазина.</summary>
         /// <param name="entity">Сущность <see cref="Entity"/></param>
-        public static void AddUnit(Entity entity) 
+        public void AddUnit(Entity entity) 
         {
             _units.Add(entity);
         }
-        public static void Clear()
+        public void Clear()
         {
             _units.Clear();
         }
-        private static Random rand = new Random();
-        private static List<string> _nameSuffixes = new List<string>()
+        private Random rand = new Random();
+        private List<string> _nameSuffixes = new List<string>()
         {
             "маг", "паладин", "чернокнижник", "бард", "кучер", "лучник", "шут", "некромант", "герой", "изгой"
         };
-        public static bool AddUnitRandomized(Race race)
+        public bool AddUnitRandomized(Race race)
         {
             Rank[] ranks = (Rank[])Enum.GetValues(typeof(Rank));
             Rank rank = ranks[rand.Next(0, ranks.Length)];
@@ -67,13 +67,13 @@ namespace Model
             var field = race.GetType().GetField(race.ToString());
             if (field == null) return false;
 
-            var attribute = (NameListAttribute)Attribute.GetCustomAttribute(field, typeof(NameListAttribute));
-            if (attribute == null || attribute.Names == null || attribute.Names.Length == 0) return false;
+            var nameListAttr = (NameListAttribute)Attribute.GetCustomAttribute(field, typeof(NameListAttribute));
+            if (nameListAttr == null || nameListAttr.Names == null || nameListAttr.Names.Length == 0) return false;
 
             var existingNames = new HashSet<string>(_units.Select(u => u.Name));
 
             var candidates = new List<string>();
-            foreach (var baseName in attribute.Names)
+            foreach (var baseName in nameListAttr.Names)
                 foreach (var suffix in _nameSuffixes)
                 {
                     string candidate = baseName + "-" + suffix;
@@ -91,7 +91,7 @@ namespace Model
         /// 
         /// </summary>
         /// <param name="id"></param>
-        public static void RemoveUnit(Guid id)
+        public void RemoveUnit(Guid id)
         {
             var unit = GetUnitById(id);
             if (unit != null)
@@ -105,7 +105,7 @@ namespace Model
         /// </summary>
         /// <param name="id">ID юнита</param>
         /// <returns>Сущность Entity</returns>
-        public static Entity GetUnitById(Guid id) 
+        public Entity GetUnitById(Guid id) 
         {
             return _units.FirstOrDefault(g => g.Id == id);
         }
@@ -114,7 +114,7 @@ namespace Model
         /// </summary>
         /// <param name="updated">Юнит, по данным которого произойдёт обновление</param>
         /// <returns>true, если юнит найден и обновлён; иначе false.</returns>
-        public static bool UpdateUnit(Entity updated)
+        public bool UpdateUnit(Entity updated)
         {
             int index = _units.FindIndex(u => u.Id == updated.Id);
             if (index == -1) return false;

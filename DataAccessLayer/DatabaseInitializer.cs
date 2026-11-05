@@ -6,8 +6,14 @@ using System.Threading.Tasks;
 
 namespace DataAccessLayer
 {
+    /// <summary>
+    /// Класс инициализации базы данных.
+    /// </summary>
     public static class DatabaseInitializer
     {
+        /// <summary>
+        /// Инициализирует базу данных Entity Framework при первом запуске приложения.
+        /// </summary>
         public static void Initialize()
         {
             using (DataContext context = new DataContext())

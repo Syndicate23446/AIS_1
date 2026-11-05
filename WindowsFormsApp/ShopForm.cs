@@ -1,4 +1,5 @@
 ﻿using Model;
+using Model.Enums;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -78,7 +79,7 @@ namespace WindowsFormsApp
             }
 
             label_Gold.Text = $"{logic.Gold}";
-            button_AddRandom.Text = $"Add Random\n({logic.RandomUnitCost})";
+            button_AddRandom.Text = $"Add Random\n({logic.GetRandomUnitCost()})";
         }
         
         /// <summary>
@@ -90,7 +91,10 @@ namespace WindowsFormsApp
 
             if (checkBox_HideB.Checked)
             {
-                entities = entities.Where(e => !logic.IsUnitOwnedbyName(e)).ToList();
+                var ownedUnitNames = logic.GetPlayerUnits()
+                                          .Select(u => u.Name)
+                                          .ToHashSet();
+                entities = entities.Where(e => !ownedUnitNames.Contains(e.Name)).ToList();
             }
 
             switch (comboBox_SortBy.SelectedItem)
@@ -362,7 +366,7 @@ namespace WindowsFormsApp
             {
                 case AddRandomResult.NotEnoughGold:
                     MessageBox.Show(
-                        $"Not enough gold. You need {logic.RandomUnitCost}, you have {logic.Gold}.",
+                        $"Not enough gold. You need {logic.GetRandomUnitCost()}, you have {logic.Gold}.",
                         "Not Enough gold", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     break;
 

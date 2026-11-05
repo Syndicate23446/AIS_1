@@ -1,10 +1,13 @@
-﻿using System;
+﻿using DataAccessLayer;
+using Model;
+using Model.Enums;
+using Model.Services;
+using Ninject;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading;
-using Model;
-using DataAccessLayer;
 
 namespace ConsoleApp
 {
@@ -20,8 +23,9 @@ namespace ConsoleApp
         {
             DatabaseInitializer.Initialize();
 
-            var creator = new EntityUnitOfWorkCreate<Entity, GameState>();
-            logic = new Logic(creator);
+            IKernel kernel = new StandardKernel(new SimpleConfigModule(), new DataAccessModule());
+            logic = kernel.Get<Logic>();
+
             logic.SubsribeToTick(() => tickHappened = true);
             logic.LoseGame += () => gameOver = true;
             logic.WinGame += () => gameWon = true;

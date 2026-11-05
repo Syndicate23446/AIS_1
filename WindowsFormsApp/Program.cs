@@ -1,8 +1,10 @@
-﻿using System;
-using System.Windows.Forms;
-using DataAccessLayer;
+﻿using DataAccessLayer;
 using Model;
+using Model.Services;
+using Ninject;
 using Shared;
+using System;
+using System.Windows.Forms;
 
 namespace WindowsFormsApp
 {
@@ -19,10 +21,11 @@ namespace WindowsFormsApp
 
             DatabaseInitializer.Initialize();
 
-            var creator = new DapperUnitOfWorkCreate<Entity, GameState>(@"Data Source=(LocalDB)\MSSQLLocalDB;
-                                     AttachDbFilename=D:\Files\Just Files\Работы по вузу\Архитектура\AIS_1\Database\Database1.mdf;Integrated Security=True");
+            //var creator = new DapperUnitOfWorkCreate<Entity, GameState>(@"Data Source=(LocalDB)\MSSQLLocalDB;
+            //                         AttachDbFilename=D:\Files\Just Files\Работы по вузу\Архитектура\AIS_1\Database\Database1.mdf;Integrated Security=True");
 
-            using (Logic logic = new Logic(creator))
+            using (IKernel kernel = new StandardKernel(new SimpleConfigModule(), new DataAccessModule()))
+            using (Logic logic = kernel.Get<Logic>())
             {
                 Application.Run(new MainForm(logic));
             }

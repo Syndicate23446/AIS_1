@@ -79,7 +79,7 @@ namespace WindowsFormsApp
             }
 
             label_Gold.Text = $"{logic.Gold}";
-            button_AddRandom.Text = $"Add Random\n({logic.GetRandomUnitCost()})";
+            button_AddRandom.Text = $"Add Random\n({logic.RandomUnitCost})";
         }
         
         /// <summary>
@@ -366,7 +366,7 @@ namespace WindowsFormsApp
             {
                 case AddRandomResult.NotEnoughGold:
                     MessageBox.Show(
-                        $"Not enough gold. You need {logic.GetRandomUnitCost()}, you have {logic.Gold}.",
+                        $"Not enough gold. You need {logic.RandomUnitCost}, you have {logic.Gold}.",
                         "Not Enough gold", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     break;
 

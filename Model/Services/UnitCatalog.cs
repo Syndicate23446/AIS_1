@@ -5,7 +5,7 @@ using System.Linq;
 
 namespace Model.Services
 {
-    internal class UnitCatalog : IUnitCatalog
+    public class UnitCatalog : IUnitCatalog
     {
         private List<Entity> _units { get; } = new List<Entity>() { };
         /// <summary>
@@ -19,6 +19,9 @@ namespace Model.Services
         {
             _units.Add(entity);
         }
+        /// <summary>
+        /// Очищает каталог магазина от всех юнитов.
+        /// </summary>
         public void Clear()
         {
             _units.Clear();
@@ -28,6 +31,11 @@ namespace Model.Services
         {
             "маг", "паладин", "чернокнижник", "бард", "кучер", "лучник", "шут", "некромант", "герой", "изгой"
         };
+        /// <summary>
+        /// Добавляет нового юнита в каталог магазина с рандомизированными параметрами.
+        /// </summary>
+        /// <param name="race">Раса юнита</param>
+        /// <returns>true, если юнит успешно добавлен; false в противном случае</returns>
         public bool AddUnitRandomized(Race race)
         {
             Rank[] ranks = (Rank[])Enum.GetValues(typeof(Rank));

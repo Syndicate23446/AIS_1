@@ -13,7 +13,7 @@ namespace Model.Services
 
         private readonly IUnitCatalog _unitCatalog;
 
-        private const int RandomUnitBaseCost = 200;
+        internal const int RandomUnitBaseCost = 200;
         private const double RandomUnitCostGrowth = 1.5;
         private const int RandomUnitMaxCost = 1000000;
 
@@ -131,60 +131,19 @@ namespace Model.Services
             _unitCatalog.AddUnit(unit);
         }
         /// <summary>
-        /// Создаёт нового юнита и добавляет его в армию игрока.
+        /// Создаёт случайного юнита в каталоге. Возвращает null, если создать больше нельзя.
         /// </summary>
-        /// <param name="race">Раса юнита</param>
-        /// <param name="playerGold">Золото игрока</param>
-        /// <param name="prestigeLevel">Уровень престижа</param>
-        /// <param name="newCost">Новая стоимость случайного юнита</param>
-        /// <returns>Результат добавления случайного юнита</returns>
-        public AddRandomResult TryAddRandomUnit(Race race, ref long playerGold, int prestigeLevel, out int newCost)
+        public Entity TryCreateRandomUnit(Race race)
         {
-            newCost = RandomUnitCost;
-
-            if (playerGold < RandomUnitCost)
-            {
-                return AddRandomResult.NotEnoughGold;
-            }
-
-            if (!_unitCatalog.AddUnitRandomized(race))
-            {
-                return AddRandomResult.NoMoreUnits;
-            }
-
-            Entity unit = _unitCatalog.Units[_unitCatalog.Units.Count - 1];
-            long newGold = playerGold - RandomUnitCost;
-            int calculatedCost = Math.Min(RandomUnitMaxCost, (int)Math.Ceiling(RandomUnitCost * RandomUnitCostGrowth));
-
-            try
-            {
-                using (var unitOfWork = CreateUnitOfWork())
-                {
-                    unitOfWork.Entities.Add(unit);
-                    var state = unitOfWork.GameStates.ReadAll().SingleOrDefault();
-                    if (state != null)
-                    {
-                        state.Gold = newGold;
-                        state.PrestigeLevel = prestigeLevel;
-                        state.RandomUnitCost = calculatedCost;
-                        unitOfWork.GameStates.Update(state);
-                    }
-
-                    unitOfWork.Save();
-                }
-            }
-            catch
-            {
-                _unitCatalog.RemoveUnit(unit.Id);
-                throw;
-            }
-
-            playerGold = newGold;
-            RandomUnitCost = calculatedCost;
-            newCost = calculatedCost;
-
-            return AddRandomResult.Success;
+            if (!_unitCatalog.AddUnitRandomized(race)) return null;
+            return _unitCatalog.Units[_unitCatalog.Units.Count - 1];
         }
+        /// <summary>
+        /// Возвращает стоимость следующего случайного юнита, учитывая рост стоимости.
+        /// </summary>
+        /// <returns>Стоимость следующего случайного юнита</returns>
+        public int GetNextRandomUnitCost() =>
+            Math.Min(RandomUnitMaxCost, (int)Math.Ceiling(RandomUnitCost * RandomUnitCostGrowth));
 
         /// <summary>
         /// Возвращает юнитов каталога, цена которых не превышает текущее золото игрока.

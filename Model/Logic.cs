@@ -41,7 +41,7 @@ namespace Model
         public long Gold
         {
             get { return _gold; }
-            set 
+            private set 
             { 
                 _gold = value;
                 GoldChanged?.Invoke();
@@ -56,11 +56,11 @@ namespace Model
         /// <summary>
         /// Инициализирует новый экземпляр класса <see cref="Logic"/> и запускает игровой таймер.
         /// </summary>
-        public Logic(IUnitOfWorkCreate<Entity, GameState> unitOfWorkCreate)
+        public Logic(IUnitOfWorkCreate<Entity, GameState> unitOfWorkCreate, IUnitCatalog unitCatalog)
         {
             this.unitOfWorkCreate = unitOfWorkCreate;
+            _unitCatalog = unitCatalog;
             _unitService = new UnitService(this.unitOfWorkCreate, _unitCatalog);
-            _unitCatalog = new UnitCatalog();
 
             InitializeGame();
             _isDisposed = false;
@@ -80,15 +80,11 @@ namespace Model
         /// <summary>
         /// Событие изменения состояния игры.
         /// </summary>
-        protected event Action StateChanged;
+        private event Action StateChanged;
         /// <summary>
         /// Событие изменения баланса золота.
         /// </summary>
-        protected event Action GoldChanged;
-        /// <summary>
-        /// Событие изменения состава армии игрока.
-        /// </summary>
-        protected event Action PlayerUnitsChanged;
+        private event Action GoldChanged;
         /// <summary>
         /// Подписывает обработчики на событие изменения общего состояния.
         /// </summary>
@@ -154,8 +150,10 @@ namespace Model
         }
 
         /// <summary>
-        /// Покупает юнита из каталога: списывает цену и добавляет в армию.
+        /// Покупает юнита из каталога, если хватает золота.
         /// </summary>
+        /// <param name="unitId">ID юнита</param>
+        /// <returns>Результат транзакции</returns>
         public BuyResult BuyUnit(Guid unitId)
         {
             lock (gameLock)
@@ -262,46 +260,74 @@ namespace Model
                 NewGame();
             }
         }
+
         /// <summary>
-        /// Получает уровень престижа из сервиса прогрессии.
+        /// Получает текущий уровень престижа.
         /// </summary>
-        /// <returns>Текущий уровень престижа</returns>
-        public int GetPrestigeLevel()
-        {
-            return _progressionService.PrestigeLevel;
-        }
+        public int PrestigeLevel => _progressionService.PrestigeLevel;
+
         /// <summary>
-        /// Получает множитель дохода из сервиса прогрессии.
+        /// Получает текущий множитель дохода в зависимости от уровня престижа.
         /// </summary>
-        /// <returns>Текущий множитель дохода</returns>
-        public int GetIncomeMultiplier()
-        {
-            return _progressionService.IncomeMultiplier;
-        }
+        public int IncomeMultiplier => _progressionService.IncomeMultiplier;
+
         /// <summary>
-        /// Получает требуемую доходность для повышения престижа из сервиса прогрессии.
+        /// Получает размер доходности, требуемый для перехода на следующий уровень престижа.
         /// </summary>
-        /// <returns>Требуемая доходность</returns>
-        public int GetIncomeRequirement()
-        {
-            return _progressionService.PrestigeIncomeRequirement;
-        }
+        public int PrestigeIncomeRequirement => _progressionService.PrestigeIncomeRequirement;
+
         /// <summary>
-        /// Проверяет, достигнут ли максимальный уровень престижа через сервис прогрессии.
+        /// Возвращает значение, указывающее, достигнут ли максимальный уровень престижа.
         /// </summary>
-        /// <returns>True, если достигнут максимальный уровень престижа, иначе False</returns>
-        public bool IsMaxPrestige()
-        {
-            return _progressionService.IsMaxPrestige ? true : false;
-        }
+        public bool IsMaxPrestige => _progressionService.IsMaxPrestige;
+
         /// <summary>
-        /// Проверяет, можно ли повысить престиж.
+        /// Возвращает значение, указывающее, может ли быть повышен престиж при текущей доходности за тик.
         /// </summary>
-        /// <returns>True, если можно повысить престиж, иначе False</returns>
-        public bool CanPrestige()
-        {
-            return _progressionService.CanPrestige(GoldPerTick);
-        }
+        public bool CanPrestige => _progressionService.CanPrestige(GoldPerTick);
+
+        /// <summary>
+        /// Получает текущую стоимость генерации случайного юнита.
+        /// </summary>
+        public int RandomUnitCost => _unitService.RandomUnitCost;
+
+        /// <summary>
+        /// Возвращает список юнитов из каталога, цена которых не превышает текущее золото игрока.
+        /// </summary>
+        /// <returns>Список доступных для покупки юнитов.</returns>
+        public List<Entity> GetAffordableUnits() => _unitService.GetAffordableUnits(_gold);
+
+        /// <summary>
+        /// Возвращает юнитов каталога указанной расы.
+        /// </summary>
+        /// <param name="race">Раса юнитов.</param>
+        /// <returns>Список юнитов выбранной расы.</returns>
+        public List<Entity> GetUnitsByRace(Race race) => _unitService.GetUnitsByRace(race);
+
+        /// <summary>
+        /// Группирует армию игрока по расам.
+        /// </summary>
+        /// <returns>Словарь, где ключ — название расы, а значение — список юнитов игрока.</returns>
+        public Dictionary<string, List<Entity>> GetPlayerUnitsByRace() => _unitService.GetPlayerUnitsByRace();
+
+        /// <summary>
+        /// Группирует армию игрока по рангам.
+        /// </summary>
+        /// <returns>Словарь, где ключ — название ранга, а значение — список юнитов игрока.</returns>
+        public Dictionary<string, List<Entity>> GetPlayerUnitsByRank() => _unitService.GetPlayerUnitsByRank();
+
+        /// <summary>
+        /// Группирует каталог юнитов по расам.
+        /// </summary>
+        /// <returns>Словарь, где ключ — название расы, а значение — список юнитов в каталоге.</returns>
+        public Dictionary<string, List<Entity>> GetCatalogUnitsByRace() => _unitService.GetCatalogUnitsByRace();
+
+        /// <summary>
+        /// Группирует каталог юнитов по рангам.
+        /// </summary>
+        /// <returns>Словарь, где ключ — название ранга, а значение — список юнитов в каталоге.</returns>
+        public Dictionary<string, List<Entity>> GetCatalogUnitsByRank() => _unitService.GetCatalogUnitsByRank();
+
         /// <summary>
         /// Повышает престиж при выполнении условий
         /// </summary>
@@ -337,10 +363,10 @@ namespace Model
                             unitOfWork.Entities.Add(unit);
                         }
 
-                        UpdateGameState(unitOfWork, 500, newPrestigeLevel, 200);
+                        UpdateGameState(unitOfWork, 500, newPrestigeLevel, UnitService.RandomUnitBaseCost);
                         unitOfWork.Save();
                     }
-                    _unitService.RandomUnitCost = 200;
+                    _unitService.ResetRandomUnitCost();
                     _gold = 500;
                     GoldPerTick = 0;
                 }
@@ -388,14 +414,7 @@ namespace Model
         {
             return _unitService.GetTotalYield();
         }
-        /// <summary>
-        /// Получает стоимость случайного юнита через сервис юнитов.
-        /// </summary>
-        /// <returns>Стоимость случайного юнита</returns>
-        public int GetRandomUnitCost()
-        {
-            return _unitService.RandomUnitCost;
-        }
+        
         /// <summary>
         /// Проверяет наличие юнита в армии игрока по имени через сервис юнитов.
         /// </summary>
@@ -412,14 +431,45 @@ namespace Model
         /// <returns>Результат добавления случайного юнита</returns>
         public AddRandomResult AddRandomUnitToCatalog(Race race)
         {
-            return _unitService.TryAddRandomUnit(race, ref _gold, _progressionService.PrestigeLevel, out int newCost);
+            lock (gameLock)
+            {
+                if (_gold < _unitService.RandomUnitCost) return AddRandomResult.NotEnoughGold;
+
+                Entity unit = _unitService.TryCreateRandomUnit(race);
+                if (unit == null) return AddRandomResult.NoMoreUnits;
+
+                long newGold = _gold - _unitService.RandomUnitCost;
+                int newCost = _unitService.GetNextRandomUnitCost();
+
+                try
+                {
+                    using (var uow = CreateUnitOfWork())
+                    {
+                        uow.Entities.Add(unit);
+                        UpdateGameState(uow, newGold, _progressionService.PrestigeLevel, newCost);
+                        uow.Save();
+                    }
+                }
+                catch
+                {
+                    _unitCatalog.RemoveUnit(unit.Id);
+                    throw;
+                }
+
+                _gold = newGold;
+                _unitService.RandomUnitCost = newCost;
+            }
+
+            GoldChanged?.Invoke();
+            StateChanged?.Invoke();
+            return AddRandomResult.Success;
         }
         /// <summary>
         /// Добавляет нового юнита в общий каталог.
         /// </summary>
         public void AddUnitToCatalog(string name, Race race, Rank rank, int baseYield, int price)
         {
-            _unitService.AddUnitToCatalog(name, race, rank, baseYield, price);
+            lock (gameLock) { _unitService.AddUnitToCatalog(name, race, rank, baseYield, price); }
             StateChanged?.Invoke();
         }
 
@@ -428,7 +478,8 @@ namespace Model
         /// </summary>
         public bool RemovePlayerUnit(Guid id)
         {
-            bool success = _unitService.RemovePlayerUnit(id);
+            bool success;
+            lock (gameLock) { success = _unitService.RemovePlayerUnit(id); }
             if (success)
             {
                 StateChanged?.Invoke();
@@ -441,10 +492,11 @@ namespace Model
         /// </summary>
         public bool RemoveCatalogUnit(Guid id)
         {
-            bool success = _unitService.RemoveCatalogUnit(id);
-            if (success)
-            {
-                StateChanged?.Invoke();
+            bool success;
+            lock (gameLock) { success = _unitService.RemoveCatalogUnit(id); }
+            if (success) 
+            { 
+                StateChanged?.Invoke(); 
             }
             return success;
         }
@@ -454,7 +506,8 @@ namespace Model
         /// </summary>
         public bool EditCatalogUnit(Guid id, int baseYield, int price)
         {
-            bool success = _unitService.EditCatalogUnit(id, baseYield, price);
+            bool success;
+            lock (gameLock) { success = _unitService.EditCatalogUnit(id, baseYield, price); }
             if (success)
             {
                 StateChanged?.Invoke();

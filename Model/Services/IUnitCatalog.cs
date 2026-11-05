@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Model.Services
 {
-    internal interface IUnitCatalog
+    public interface IUnitCatalog
     {
         IReadOnlyList<Entity> Units { get; }
         void AddUnit(Entity entity);

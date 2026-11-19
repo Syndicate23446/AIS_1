@@ -1,20 +1,17 @@
 ﻿using Model.Enums;
+using Model.Interfaces;
 using Model.Services;
 using Shared;
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Linq;
 
 namespace Model
 {
-    public class Logic : IDisposable
+    public class Logic : ILogic
     {
-        /// <summary>
-        /// Таймер игровых тиков.
-        /// </summary>
         private Guid gameStateId;
-        public readonly GameTimer TickTimer;
+        private readonly GameTimer _tickTimer;
         private readonly IUnitCatalog _unitCatalog;
         private readonly ProgressionService _progressionService = new ProgressionService();
         private readonly UnitService _unitService;
@@ -64,9 +61,9 @@ namespace Model
 
             InitializeGame();
             _isDisposed = false;
-            TickTimer = new GameTimer(_baseInterval);
+            _tickTimer = new GameTimer(_baseInterval);
 
-            SubsribeToTick(GoldTickAdd, () => {
+            SubscribeToTick(GoldTickAdd, () => {
                 if (_unitService.TryRandomLevelUp())
                 {
                     StateChanged?.Invoke();
@@ -75,7 +72,7 @@ namespace Model
             SubscribeToStateChanged(CalculateTotalYield, CheckGameOver);
 
             CalculateTotalYield();
-            TickTimer.Start();
+            _tickTimer.Start();
         }
         /// <summary>
         /// Событие изменения состояния игры.
@@ -111,11 +108,11 @@ namespace Model
         /// Подписывает обработчики на событие тика таймера.
         /// </summary>
         /// <param name="handlers">Массив обработчиков событий.</param>
-        public void SubsribeToTick(params Action[] handlers)
+        public void SubscribeToTick(params Action[] handlers)
         {
             for (int i = 0; i < handlers.Length; i++)
             {
-                TickTimer.OnTick += handlers[i];
+                _tickTimer.OnTick += handlers[i];
             }
         }
         /// <summary>
@@ -147,6 +144,11 @@ namespace Model
             }
 
             GoldChanged?.Invoke();
+        }
+
+        public double GetProgressFraction()
+        {
+            return _tickTimer.GetProgressFraction();
         }
 
         /// <summary>
@@ -521,7 +523,7 @@ namespace Model
         public void Dispose()
         {
             if (_isDisposed) return;
-            TickTimer.Dispose();
+            _tickTimer.Dispose();
 
             _isDisposed = true;
         }
@@ -602,8 +604,8 @@ namespace Model
         /// </summary>
         public void NewGame()
         {
-            bool wasRunning = TickTimer.IsRunning;
-            TickTimer.Stop();
+            bool wasRunning = _tickTimer.IsRunning;
+            _tickTimer.Stop();
 
             try
             {
@@ -666,18 +668,18 @@ namespace Model
             {
                 if (wasRunning)
                 {
-                    TickTimer.Start();
+                    _tickTimer.Start();
                 }
 
                 throw;
             }
 
-            TickTimer.SetInterval(_baseInterval);
+            _tickTimer.SetInterval(_baseInterval);
 
             GoldChanged?.Invoke();
             StateChanged?.Invoke();
 
-            TickTimer.Start();
+            _tickTimer.Start();
         }
     }
 }

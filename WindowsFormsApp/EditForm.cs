@@ -1,4 +1,5 @@
 ﻿using Model;
+using Model.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -13,9 +14,9 @@ namespace WindowsFormsApp
 {
     public partial class EditForm : Form
     {
-        protected Logic logic;
+        protected ILogic logic;
         protected Entity entity;
-        public EditForm(Logic logic, Entity entity)
+        public EditForm(ILogic logic, Entity entity)
         {
             this.logic = logic;
             this.entity = entity;

@@ -1,7 +1,7 @@
 ﻿using DataAccessLayer;
 using Model;
 using Model.Enums;
-using Model.Services;
+using Model.Interfaces;
 using Ninject;
 using System;
 using System.Collections.Generic;
@@ -13,7 +13,7 @@ namespace ConsoleApp
 {
     internal class Program
     {
-        static Logic logic;
+        static ILogic logic;
         static bool tickHappened = false;
         static bool gameOver = false;
         static bool gameWon = false;
@@ -26,7 +26,7 @@ namespace ConsoleApp
             IKernel kernel = new StandardKernel(new SimpleConfigModule(), new DataAccessModule());
             logic = kernel.Get<Logic>();
 
-            logic.SubsribeToTick(() => tickHappened = true);
+            logic.SubscribeToTick(() => tickHappened = true);
             logic.LoseGame += () => gameOver = true;
             logic.WinGame += () => gameWon = true;
             try { Console.OutputEncoding = Encoding.UTF8; } catch { }

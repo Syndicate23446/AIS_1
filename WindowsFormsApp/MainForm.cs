@@ -10,18 +10,19 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 using Model;
+using Model.Interfaces;
 
 namespace WindowsFormsApp
 {
     public partial class MainForm : Form
     {
-        private readonly Logic logic;
+        private readonly ILogic logic;
         private readonly Timer _uiAnimationTimer = new Timer();
         private readonly SoundPlayer _buySound = new SoundPlayer(Properties.Resources.buy_1);
         /// <summary>
         /// Инициализирует новый экземпляр формы <see cref="MainForm"/> и подписывается на события игровой логики.
         /// </summary>
-        public MainForm(Logic logic)
+        public MainForm(ILogic logic)
         {
             this.logic = logic;
             MessageBox.Show("Your task is to assemble the strongest army of creatures in your world! Collect all 250 units to win.", "Start", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -87,14 +88,14 @@ namespace WindowsFormsApp
         }
         private void UpdateProgressBar(object sender, EventArgs e)
         {
-            if (logic == null || logic.TickTimer == null) return;
+            if (logic == null) return;
             if (logic.GoldPerTick == 0)
             {
                 progressBar_Earn.Value = 0;
                 return;
             }
 
-            double progress = logic.TickTimer.GetProgressFraction();
+            double progress = logic.GetProgressFraction();
             int targetValue = (int)(progress * progressBar_Earn.Maximum);
 
             targetValue = Math.Max(0, Math.Min(targetValue, progressBar_Earn.Maximum));

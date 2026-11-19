@@ -2,7 +2,7 @@
 using Model;
 using Model.Services;
 using Ninject;
-using Shared;
+using Model.Interfaces;
 using System;
 using System.Windows.Forms;
 
@@ -25,7 +25,7 @@ namespace WindowsFormsApp
             //                         AttachDbFilename=D:\Files\Just Files\Работы по вузу\Архитектура\AIS_1\Database\Database1.mdf;Integrated Security=True");
 
             using (IKernel kernel = new StandardKernel(new SimpleConfigModule(), new DataAccessModule()))
-            using (Logic logic = kernel.Get<Logic>())
+            using (ILogic logic = kernel.Get<ILogic>())
             {
                 Application.Run(new MainForm(logic));
             }

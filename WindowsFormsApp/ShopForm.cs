@@ -1,5 +1,6 @@
 ﻿using Model;
 using Model.Enums;
+using Model.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -17,10 +18,10 @@ namespace WindowsFormsApp
 {
     public partial class ShopForm : Form
     {
-        protected Logic logic;
+        protected ILogic logic;
         public event Action OnChanged;
         private readonly SoundPlayer _buySound = new SoundPlayer(Properties.Resources.buy_1);
-        public ShopForm(Logic logic)
+        public ShopForm(ILogic logic)
         {
             InitializeComponent();
             this.logic = logic;

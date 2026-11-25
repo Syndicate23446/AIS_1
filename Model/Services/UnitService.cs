@@ -1,7 +1,5 @@
 ﻿using Model.Enums;
-using Model.Interfaces;
 using Shared;
-using Shared.DTO;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -81,19 +79,9 @@ namespace Model.Services
         /// <summary>
         /// Возвращает каталог юнитов, доступных для покупки.
         /// </summary>
-        public IReadOnlyList<ShopUnitDto> GetUnitCatalog()
+        public IReadOnlyList<Entity> GetUnitCatalog()
         {
-            var ownedNames = new HashSet<string>(GetPlayerUnits().Select(unit => unit.Name), StringComparer.Ordinal);
-
-            var rows = new List<ShopUnitDto>();
-
-            foreach (var unit in _unitCatalog.Units)
-            {
-                rows.Add(new ShopUnitDto(unit.Id, unit.Name, unit.Race.ToString(), unit.Rank.ToString(), unit.Level, unit.GetBaseYield(),
-                    unit.Yield, unit.Price, ownedNames.Contains(unit.Name)));
-            }
-
-            return rows.AsReadOnly();
+            return _unitCatalog.Units.ToList().AsReadOnly();
         }
 
         /// <summary>
@@ -105,11 +93,6 @@ namespace Model.Services
             {
                 return ReadPlayerUnits(unitOfWork).AsReadOnly();
             }
-        }
-
-        public IReadOnlyList<ArmyUnitDto> GetArmyRows()
-        {
-            return GetPlayerUnits().Select(unit => new ArmyUnitDto(unit.Id, unit.Name, unit.Race.ToString(), unit.Rank.ToString(), unit.Level, unit.Yield, unit.Price, unit.SalePrice)).ToList();
         }
         /// <summary>
         /// Используется для получения списка юнитов игрока в рамках одной транзакции.
@@ -283,7 +266,7 @@ namespace Model.Services
         internal int CheapestAvailableCost()
         {
             int cheapest = RandomUnitCost;
-            IReadOnlyList<Entity> catalog = _unitCatalog.Units;
+            IReadOnlyList<Entity> catalog = GetUnitCatalog();
             for (int i = 0; i < catalog.Count; i++)
             {
                 int price = catalog[i].Price;

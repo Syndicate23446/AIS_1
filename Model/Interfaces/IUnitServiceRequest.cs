@@ -1,6 +1,9 @@
-﻿using Shared;
-using Shared.DTO;
+﻿using Model;
+using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
 
 namespace Model.Interfaces
 {
@@ -12,12 +15,12 @@ namespace Model.Interfaces
         /// <summary>
         /// Возвращает каталог доступных юнитов.
         /// </summary>
-        IReadOnlyList<ShopUnitDto> GetUnitCatalog();
+        IReadOnlyList<Entity> GetUnitCatalog();
 
         /// <summary>
         /// Возвращает список купленных юнитов игрока.
         /// </summary>
-        IReadOnlyList<ArmyUnitDto> GetPlayerUnits();
+        IReadOnlyList<Entity> GetPlayerUnits();
 
         /// <summary>
         /// Возвращает юнитов каталога, цена которых не превышает текущее золото игрока.

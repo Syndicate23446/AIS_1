@@ -105,9 +105,6 @@ namespace Model
         /// Цена покупки юнита.
         /// </summary>
         public int Price { get; set; }
-
-        [NotMapped]
-        public int SalePrice => Price / 2;
         public bool IsPlayerUnit { get; set; } = false;
         private int _level;
         /// <summary>

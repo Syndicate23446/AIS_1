@@ -2,7 +2,6 @@
 using Model.Interfaces;
 using Model.Services;
 using Shared;
-using Shared.DTO;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -27,11 +26,6 @@ namespace Model
         /// Событие победы в игре.
         /// </summary>
         public event Action WinGame;
-        /// <summary>
-        /// Событие изменения баланса золота.
-        /// </summary>
-        public event Action GoldChanged;
-
         private bool _gameOver;
         private long _gold = 500;
         /// <summary>
@@ -75,9 +69,7 @@ namespace Model
                     StateChanged?.Invoke();
                 }
             });
-
-            StateChanged += CalculateTotalYield;
-            StateChanged += CheckGameOver;
+            SubscribeToStateChanged(CalculateTotalYield, CheckGameOver);
 
             CalculateTotalYield();
             _tickTimer.Start();
@@ -85,7 +77,33 @@ namespace Model
         /// <summary>
         /// Событие изменения состояния игры.
         /// </summary>
-        public event Action StateChanged;
+        private event Action StateChanged;
+        /// <summary>
+        /// Событие изменения баланса золота.
+        /// </summary>
+        private event Action GoldChanged;
+        /// <summary>
+        /// Подписывает обработчики на событие изменения общего состояния.
+        /// </summary>
+        /// <param name="handlers">Массив обработчиков событий.</param>
+        public void SubscribeToStateChanged(params Action[] handlers)
+        {
+            for (int i = 0; i < handlers.Length; i++)
+            {
+                StateChanged += handlers[i];
+            }
+        }
+        /// <summary>
+        /// Подписывает обработчики на событие изменения количества золота.
+        /// </summary>
+        /// <param name="handlers">Массив обработчиков событий.</param>
+        public void SubscribeToGoldChanged(params Action[] handlers)
+        {
+            for (int i = 0; i < handlers.Length; i++)
+            {
+                GoldChanged += handlers[i];
+            }
+        }
         /// <summary>
         /// Подписывает обработчики на событие тика таймера.
         /// </summary>
@@ -192,11 +210,13 @@ namespace Model
                         return false;
                     }
 
-                    long newGold = _gold + unit.SalePrice;
+                    long newGold = _gold + unit.Price / 2;
 
                     unitOfWork.Entities.Delete(unitId);
 
-                    UpdateGameState(unitOfWork, newGold, _progressionService.PrestigeLevel, _unitService.RandomUnitCost);
+                    UpdateGameState(
+                        unitOfWork, newGold, _progressionService.PrestigeLevel, _unitService.RandomUnitCost
+                    );
 
                     unitOfWork.Save();
 
@@ -313,11 +333,11 @@ namespace Model
         /// <summary>
         /// Повышает престиж при выполнении условий
         /// </summary>
-        public bool Prestige()
+        public void Prestige()
         {
             lock (gameLock)
             {
-                if (!_progressionService.TryPrestige(GoldPerTick)) return false;
+                if (!_progressionService.TryPrestige(GoldPerTick)) return;
 
                 int newPrestigeLevel = _progressionService.PrestigeLevel;
                 List<Entity> oldCatalog = _unitCatalog.Units.ToList();
@@ -367,26 +387,17 @@ namespace Model
             }
             GoldChanged?.Invoke();
             StateChanged?.Invoke();
-            return true;
         }
 
         /// <summary>
         /// Возвращает каталог доступных юнитов.
         /// </summary>
-        public IReadOnlyList<ShopUnitDto> GetUnitCatalog()
-        {
-            lock (gameLock)
-            {
-                return _unitService.GetUnitCatalog();
-            }
-        }
+        public IReadOnlyList<Entity> GetUnitCatalog() => _unitService.GetUnitCatalog();
+
         /// <summary>
         /// Возвращает список купленных юнитов игрока.
         /// </summary>
-        public IReadOnlyList<ArmyUnitDto> GetPlayerUnits()
-        {
-            return _unitService.GetArmyRows();
-        }
+        public IReadOnlyList<Entity> GetPlayerUnits() => _unitService.GetPlayerUnits();
 
         /// <summary>
         /// Подсчет общей доходности юнитов через сервисы.

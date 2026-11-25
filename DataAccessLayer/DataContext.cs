@@ -8,6 +8,8 @@ namespace DataAccessLayer
         public DbSet<Entity> Entities { get; set; }
         public DbSet<GameState> GameStates { get; set; }
 
-        public DataContext() : base (@"Data Source=(LocalDB)\MSSQLLocalDB;AttachDbFilename=C:\Users\Crusia\Desktop\Лабы\AIS_1\Database\Database1.mdf;Integrated Security=True"){}
+        public DataContext() : base (@"Data Source=(LocalDB)\MSSQLLocalDB;
+                                     AttachDbFilename=D:\Files\Just Files\Работы по вузу\Архитектура\AIS_1\Database\Database1.mdf;Integrated Security=True")
+        {}
     }
 }

@@ -1,9 +1,4 @@
-﻿
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System;
 
 namespace Model.Interfaces
 {
@@ -30,12 +25,12 @@ namespace Model.Interfaces
         /// <summary>
         /// Подписывает обработчики на событие изменения общего состояния.
         /// </summary>
-        void SubscribeToStateChanged(params Action[] handlers);
+        event Action StateChanged;
 
         /// <summary>
         /// Подписывает обработчики на событие изменения количества золота.
         /// </summary>
-        void SubscribeToGoldChanged(params Action[] handlers);
+        event Action GoldChanged;
 
         /// <summary>
         /// Старт новой игры: сброс состояния, создание нового юнита и сохранение.

@@ -1,32 +1,20 @@
-﻿using Model;
-using Model.Interfaces;
+﻿using Shared;
 using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace WindowsFormsApp
 {
     public partial class EditForm : Form
     {
-        protected ILogic logic;
-        protected Entity entity;
-        public EditForm(ILogic logic, Entity entity)
+        private readonly Guid unitId;
+        public event Action<EditUnitDto> ApplyRequest;
+        public EditForm(EditUnitDto dto)
         {
-            this.logic = logic;
-            this.entity = entity;
-
             InitializeComponent();
-            textBox_BaseYieldInput.Text = entity.GetBaseYield().ToString();
-            textBox_PriceInput.Text = entity.Price.ToString();
 
-
-            logic.SubscribeToStateChanged();
+            unitId = dto.Id;
+            textBox_BaseYieldInput.Text = dto.BaseYield.ToString();
+            textBox_PriceInput.Text = dto.Price.ToString();
         }
 
         private void textBox_PriceInput_TextChanged(object sender, EventArgs e)
@@ -86,10 +74,16 @@ namespace WindowsFormsApp
             //    int.Parse(textBox_PriceInput.Text),
             //    int.Parse(textBox_DefenseInput.Text)
             //);
-            entity.Yield = int.Parse(textBox_BaseYieldInput.Text);
-            entity.Price = int.Parse(textBox_PriceInput.Text);
+            //entity.Yield = int.Parse(textBox_BaseYieldInput.Text);
+            //entity.Price = int.Parse(textBox_PriceInput.Text);
 
-            logic.EditCatalogUnit(entity.Id, entity.GetBaseYield(), entity.Price);
+            //logic.EditCatalogUnit(entity.Id, entity.GetBaseYield(), entity.Price);
+
+            int baseYield = int.Parse(textBox_BaseYieldInput.Text);
+            int price = int.Parse(textBox_PriceInput.Text);
+
+            var changes = new EditUnitDto(unitId , baseYield, price);
+            ApplyRequest?.Invoke(changes);
         }
     }
 }

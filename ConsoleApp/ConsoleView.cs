@@ -1,8 +1,5 @@
-﻿using DataAccessLayer;
-using Model;
-using Model.Enums;
-using Model.Interfaces;
-using Ninject;
+﻿using Shared;
+using Shared.DTO;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,50 +8,75 @@ using System.Threading;
 
 namespace ConsoleApp
 {
-    internal class Program
+    public class ConsoleView : IConsoleView
     {
-        static ILogic logic;
-        static bool tickHappened = false;
-        static bool gameOver = false;
-        static bool gameWon = false;
-        static string currentTitle = "";
+        private readonly object headerLock = new object();
+        private IReadOnlyList<ShopUnitDto> catalog = Array.Empty<ShopUnitDto>();
+        private IReadOnlyList<ArmyUnitDto> army = Array.Empty<ArmyUnitDto>();
+        private PrestigeDto prestigeInfo;
 
-        static void Main(string[] args)
-        {
-            DatabaseInitializer.Initialize();
+        private ConsoleHeaderDto newHeader;
+        private ConsoleHeaderDto currentHeader;
+        public event Action<ShopUnitDto> BuyRequest;
+        public event Action AddRandomRequest;
+        public event Action<EditUnitDto> EditRequest;
+        public event Action<ShopUnitDto> RemoveRequest;
+        public event Action CatalogRequest;
+        public event Action ArmyRequest;
+        public event Action<ArmyUnitDto> SellRequest;
+        public event Action PrestigeInfoRequest;
+        public event Action PrestigeRequest;
+        bool gameOver = false;
+        bool gameWon = false;
+        string currentTitle = "";
 
-            IKernel kernel = new StandardKernel(new SimpleConfigModule(), new DataAccessModule());
-            logic = kernel.Get<Logic>();
-
-            logic.SubscribeToTick(() => tickHappened = true);
-            logic.LoseGame += () => gameOver = true;
-            logic.WinGame += () => gameWon = true;
+        public void Run()
+        {   
             try { Console.OutputEncoding = Encoding.UTF8; } catch { }
             Console.WriteLine("Перед вами стоит задача собрать самую сильную армию существ вашего мира! Соберите все 250 юнитов, чтобы победить" +
                 "\n\n* Нажмите любую кнопку чтобы продолжить *");
             Console.ReadKey(true);
             Console.Clear();
             MainMenu();
+        }
 
-            logic.Dispose();
+        public void SetHeader(ConsoleHeaderDto header)
+        {
+            lock (headerLock)
+            {
+                newHeader = header;
+            }
+        }
+
+        private bool TryApplyHeaderUpdate()
+        {
+            lock (headerLock)
+            {
+                if (newHeader == null) return false;
+
+                currentHeader = newHeader;
+                newHeader = null;
+                return true;
+            }
+        }
+        public void ShowMessage(string message)
+        {
+            Console.WriteLine();
+            Console.WriteLine(message);
         }
 
         /// <summary>
         /// Заменяет Console.ReadLine: пока пользователь печатает,
         /// на каждый тик перерисовывает верхнюю строку с золотом.
         /// </summary>
-        static string ReadLineLive()
+        string ReadLineLive()
         {
             var sb = new StringBuilder();
             while (true)
             {
                 if (gameOver) HandleGameOver();
                 if (gameWon) HandleWinGame();
-                if (tickHappened)
-                {
-                    tickHappened = false;
-                    RefreshHeader();
-                }
+                if (TryApplyHeaderUpdate()) RefreshHeader();
 
                 if (Console.KeyAvailable)
                 {
@@ -89,17 +111,13 @@ namespace ConsoleApp
         /// Заменяет Console.ReadKey: ждёт любую клавишу,
         /// попутно обновляя шапку по тику.
         /// </summary>
-        static void ReadKeyLive()
+        void ReadKeyLive()
         {
             while (!Console.KeyAvailable)
             {
                 if (gameOver) HandleGameOver();
                 if (gameWon) HandleWinGame();
-                if (tickHappened)
-                {
-                    tickHappened = false;
-                    RefreshHeader();
-                }
+                if (TryApplyHeaderUpdate()) RefreshHeader();
                 Thread.Sleep(20);
             }
             Console.ReadKey(true);
@@ -107,15 +125,25 @@ namespace ConsoleApp
         /// <summary>
         /// Пауза
         /// </summary>
-        static void Pause()
+        void Pause()
         {
             Console.WriteLine("\nНажмите любую клавишу...");
             ReadKeyLive();
         }
+
+        public void OnWinGame()
+        {
+            gameWon = true;
+        }
+
+        public void OnGameOver()
+        {
+            gameOver = true;
+        }
         /// <summary>
         /// Отображает экран проигрыша
         /// </summary>
-        static void HandleGameOver()
+        void HandleGameOver()
         {
             try { Console.Clear(); } catch { }
             Console.WriteLine("================================================");
@@ -125,14 +153,13 @@ namespace ConsoleApp
             Console.WriteLine();
             Console.WriteLine("Нажмите Enter для выхода...");
             Console.ReadLine();
-            logic.Dispose();
             Environment.Exit(0);
         }
 
         /// <summary>
         /// Отображает экран победы при достижении 250 юнитов и завершает работу программы.
         /// </summary>
-        static void HandleWinGame()
+        void HandleWinGame()
         {
             try { Console.Clear(); } catch { }
             Console.WriteLine("================================================");
@@ -142,18 +169,18 @@ namespace ConsoleApp
             Console.WriteLine();
             Console.WriteLine("Нажмите Enter для выхода...");
             Console.ReadLine();
-            logic.Dispose();
             Environment.Exit(0);
         }
 
-        static string BuildHeader(string title)
+        string BuildHeader(string title)
         {
-            return $"<==> {title} <==> Золото: {logic.Gold} <==> Доход/тик: {logic.GoldPerTick} <==> Цена генерации: {logic.RandomUnitCost} <==>";
+            return $"<==> {title} <==> Золото: {currentHeader.Gold} <==> Доход/тик: {currentHeader.GoldPerTick} <==> Цена генерации: {currentHeader.RandomUnitCost} <==>";
         }
 
         /// <summary>Печатает заголовок и подчёркивание, ставит курсор в начало следующей строки.</summary>
-        static void BeginScreen(string title)
+        void BeginScreen(string title)
         {
+            TryApplyHeaderUpdate();
             currentTitle = title;
             Console.Clear();
             Console.WriteLine(BuildHeader(title));
@@ -161,7 +188,7 @@ namespace ConsoleApp
         }
 
         /// <summary>Перерисовывает только строку 0 (заголовок с золотом), не трогая ввод.</summary>
-        static void RefreshHeader()
+        void RefreshHeader()
         {
             int x, y;
             try { x = Console.CursorLeft; y = Console.CursorTop; }
@@ -178,7 +205,7 @@ namespace ConsoleApp
             catch { }
         }
 
-        static int SafeWidth
+        int SafeWidth
         {
             get
             {
@@ -187,28 +214,29 @@ namespace ConsoleApp
             }
         }
 
-        static void MainMenu()
+        void MainMenu()
         {
             while (true)
             {
+                PrestigeInfoRequest?.Invoke();
                 BeginScreen("ГЛАВНОЕ МЕНЮ");
                 Console.WriteLine("1. Моя армия");
                 Console.WriteLine("2. Магазин");
                 string prestigeTag;
-                if (logic.IsMaxPrestige)
+                if (prestigeInfo.IsMaxPrestige)
                 {
                     prestigeTag = "(макс.)";
                 }
-                else if (logic.CanPrestige)
+                else if (prestigeInfo.CanPrestige)
                 {
                     prestigeTag = "(доступен)";
                 }
                 else
                 {
-                    prestigeTag = "(нужно " + logic.PrestigeIncomeRequirement + "/тик)";
+                    prestigeTag = "(нужно " + prestigeInfo.RequiredIncome + "/тик)";
                 }
 
-                Console.WriteLine("3. Престиж ×" + logic.IncomeMultiplier + " " + prestigeTag);
+                Console.WriteLine("3. Престиж ×" + prestigeInfo.IncomeMultiplier + " " + prestigeTag);
                 Console.WriteLine("0. Выход");
                 Console.Write("\nВаш выбор: ");
 
@@ -226,7 +254,7 @@ namespace ConsoleApp
             }
         }
 
-        static void ArmyMenu()
+        void ArmyMenu()
         {
             string sortBy = null;
             string groupBy = null;
@@ -236,6 +264,7 @@ namespace ConsoleApp
             {
                 BeginScreen("МОЯ АРМИЯ");
 
+                ArmyRequest?.Invoke();
                 var display = BuildArmyDisplay(sortBy, descending, groupBy);
 
                 if (display.Count == 0)
@@ -245,7 +274,7 @@ namespace ConsoleApp
                     return;
                 }
 
-                PrintUnits(display, groupBy, sellPrice: true);
+                PrintArmyUnits(display, groupBy);
 
                 Console.WriteLine("\n--------------------------------------------------");
                 Console.WriteLine($"Сортировка:  {(sortBy ?? "нет")} ({(descending ? "убыв." : "возр.")})");
@@ -269,23 +298,26 @@ namespace ConsoleApp
             }
         }
 
-        static void SellUnit(List<Entity> display)
+        void SellUnit(List<ArmyUnitDto> display)
         {
             Console.Write("\nНомер юнита для продажи: ");
-            if (int.TryParse(ReadLineLive(), out int idx) && idx > 0 && idx <= display.Count)
+
+            if (!int.TryParse(ReadLineLive(), out int number) || number < 1 || number > display.Count)
             {
-                var unit = display[idx - 1];
-                if (logic.SellPlayerUnit(unit.Id))
-                    Console.WriteLine($"\n{unit.Name} продан за {unit.Price / 2} золота.");
-                else
-                    Console.WriteLine("\nНе удалось продать юнита.");
+                ShowMessage("Неверный номер.");
+                Pause();
+                return;
             }
-            else
-                Console.WriteLine("\nНеверный номер.");
+
+            SellRequest?.Invoke(display[number - 1]);
             Pause();
         }
+        public void SetCatalog(IReadOnlyList<ShopUnitDto> units)
+        {
+            catalog = units;
+        }
 
-        static void ShopMenu()
+        void ShopMenu()
         {
             string sortBy = null;
             string groupBy = null;
@@ -295,19 +327,20 @@ namespace ConsoleApp
             {
                 BeginScreen("МАГАЗИН ЮНИТОВ");
 
+                CatalogRequest?.Invoke();
                 var display = BuildCatalogDisplay(sortBy, descending, groupBy);
 
                 if (display.Count == 0)
                     Console.WriteLine("Каталог пуст.");
                 else
-                    PrintUnits(display, groupBy, sellPrice: false);
+                    PrintCatalogUnits(display, groupBy);
 
                 Console.WriteLine("\n--------------------------------------------------");
                 Console.WriteLine($"Сортировка:  {(sortBy ?? "нет")} ({(descending ? "убыв." : "возр.")})");
                 Console.WriteLine($"Группировка: {(groupBy ?? "нет")}");
                 Console.WriteLine("--------------------------------------------------");
                 Console.WriteLine("1. Купить юнита");
-                Console.WriteLine($"2. Добавить случайного юнита (цена: {logic.RandomUnitCost})");
+                Console.WriteLine($"2. Добавить случайного юнита (цена: {currentHeader.RandomUnitCost})");
                 Console.WriteLine("3. Редактировать юнита");
                 Console.WriteLine("4. Удалить юнита из каталога");
                 Console.WriteLine("5. Изменить сортировку");
@@ -329,107 +362,82 @@ namespace ConsoleApp
                 }
             }
         }
-
-        static void PrestigeMenu()
+        public void SetPrestigeInfo(PrestigeDto info)
+        {
+            prestigeInfo = info;
+        }
+        void PrestigeMenu()
         {
             BeginScreen("ПРЕСТИЖ");
+            PrestigeInfoRequest?.Invoke();
 
-            Console.WriteLine("Текущий уровень:  " + logic.PrestigeLevel);
-            Console.WriteLine("Множитель дохода: ×" + logic.IncomeMultiplier);
-            Console.WriteLine("Доход сейчас:     " + logic.GoldPerTick + "/тик");
+            Console.WriteLine($"Текущий уровень:  {prestigeInfo.Level}");
+            Console.WriteLine($"Множитель дохода: ×{prestigeInfo.IncomeMultiplier}");
+            Console.WriteLine($"Доход сейчас:     {currentHeader.GoldPerTick}/тик");
 
-            if (logic.IsMaxPrestige)
+            if (prestigeInfo.IsMaxPrestige)
             {
-                Console.WriteLine("\nДостигнут максимальный уровень престижа.");
+                ShowMessage("Достигнут максимальный уровень престижа.");
                 Pause();
                 return;
             }
 
-            Console.WriteLine("Требуется доход:  " + logic.PrestigeIncomeRequirement + "/тик");
+            Console.WriteLine($"Требуется доход:  {prestigeInfo.RequiredIncome}/тик");
 
-            if (!logic.CanPrestige)
+            if (!prestigeInfo.CanPrestige)
             {
-                Console.WriteLine("\nНедостаточный доход для престижа.");
+                ShowMessage("Недостаточный доход для престижа.");
                 Pause();
                 return;
             }
 
             Console.Write("\nВыполнить престиж? (y/n): ");
-            string answer = ReadLineLive().Trim().ToLower();
-            if (answer == "y")
-            {
-                logic.Prestige();
-                Console.WriteLine("\nПрестиж выполнен! Новый множитель: ×" + logic.IncomeMultiplier);
-            }
+            string answer = ReadLineLive().Trim();
+
+            if (string.Equals(answer, "y", StringComparison.OrdinalIgnoreCase))
+                PrestigeRequest?.Invoke();
             else
-            {
-                Console.WriteLine("\nОтменено.");
-            }
+                ShowMessage("Отменено.");
+
             Pause();
         }
 
-        static void BuyUnit(List<Entity> display)
+        void BuyUnit(List<ShopUnitDto> display)
         {
             Console.Write("\nНомер юнита для покупки: ");
-            if (!int.TryParse(ReadLineLive(), out int idx) || idx <= 0 || idx > display.Count)
+
+            if (!int.TryParse(ReadLineLive(), out int number)
+                || number < 1
+                || number > display.Count)
             {
-                Console.WriteLine("\nНеверный номер.");
+                ShowMessage("Неверный номер.");
                 Pause();
                 return;
             }
-            var unit = display[idx - 1];
-            BuyResult result = logic.BuyUnit(unit.Id);
-    
-            if (result == BuyResult.Success) 
-            {
-                Console.WriteLine("\n" + unit.Name + " успешно куплен");
-            }
-            else if (result == BuyResult.NotEnoughGold)
-            {
-                Console.WriteLine("\n Недостаточно золота.");
-            }
-            else if (result == BuyResult.AlreadyOwned)
-            {
-                Console.WriteLine("\nЭтот юнит уже есть в вашей армии");
-            }
-            else { Console.WriteLine("\nЮнит не найден в каталоге."); }
-           
+
+            var selectedUnit = display[number - 1];
+            BuyRequest?.Invoke(selectedUnit);
+
             Pause();
         }
-
-        static void AddRandomUnit()
+        public string ReadRace(string[] raceNames)
+        {
+            Console.Write($"Раса ({string.Join(", ", raceNames)}): ");
+            return ReadLineLive();
+        }
+        void AddRandomUnit()
         {
             BeginScreen("СЛУЧАЙНЫЙ ЮНИТ");
 
-            Console.WriteLine($"Стоимость генерации: {logic.RandomUnitCost} золота");
-            Console.WriteLine($"Ваше золото: {logic.Gold}");
+            Console.WriteLine($"Стоимость генерации: {currentHeader.RandomUnitCost} золота");
+            Console.WriteLine($"Ваше золото: {currentHeader.Gold}");
             Console.WriteLine();
 
-            Race race = ReadEnum<Race>("Раса");
-
-            var result = logic.AddRandomUnitToCatalog(race);
-
-            switch (result)
-            {
-                case AddRandomResult.Success:
-                    Console.WriteLine($"\nСлучайный юнит добавлен в каталог!");
-                    Console.WriteLine($"Следующая генерация будет стоить {logic.RandomUnitCost} золота.");
-                    break;
-
-                case AddRandomResult.NotEnoughGold:
-                    Console.WriteLine($"\nНедостаточно золота. Нужно {logic.RandomUnitCost}, у вас {logic.Gold}.");
-                    break;
-
-                case AddRandomResult.NoMoreUnits:
-                    Console.WriteLine(
-                        $"\nБольше нельзя сгенерировать юнитов расы «{race}» — все возможные варианты уже есть в каталоге.");
-                    break;
-            }
-
+            AddRandomRequest?.Invoke();
             Pause();
         }
 
-        static void EditCatalogUnit(List<Entity> display)
+        void EditCatalogUnit(List<ShopUnitDto> display)
         {
             if (display.Count == 0) return;
 
@@ -443,26 +451,23 @@ namespace ConsoleApp
 
             var unit = display[idx - 1];
             Console.WriteLine($"\nРедактирование: {unit.Name}");
-            Console.WriteLine($"Текущий доход: {unit.GetBaseYield()}, текущая цена: {unit.Price}");
+            Console.WriteLine($"Текущий доход: {unit.BaseYield}, текущая цена: {unit.Price}");
 
             int newYield = ReadIntMin("Новый доход (>= 0): ", 0);
             int newPrice = ReadIntMin("Новая цена (>= 1): ", 1);
 
-            if (logic.EditCatalogUnit(unit.Id, newYield, newPrice))
-                Console.WriteLine("\nЮнит обновлён!");
-            else
-                Console.WriteLine("\nНе удалось обновить юнита.");
+            var changes = new EditUnitDto(unit.Id, newYield, newPrice);
+            EditRequest?.Invoke(changes);
             Pause();
         }
 
-        static void RemoveCatalogUnit(List<Entity> display)
+        void RemoveCatalogUnit(List<ShopUnitDto> display)
         {
             Console.Write("\nНомер юнита для удаления: ");
             if (int.TryParse(ReadLineLive(), out int idx) && idx > 0 && idx <= display.Count)
             {
                 var unit = display[idx - 1];
-                logic.RemoveCatalogUnit(unit.Id);
-                Console.WriteLine($"\n{unit.Name} удалён из каталога.");
+                RemoveRequest?.Invoke(unit);
             }
             else
                 Console.WriteLine("\nНеверный номер.");
@@ -470,9 +475,9 @@ namespace ConsoleApp
         }
 
         /// <summary>Применяет сортировку к последовательности юнитов.</summary>
-        static List<Entity> SortUnits(IEnumerable<Entity> units, string sortBy, bool descending)
+        List<ArmyUnitDto> SortUnits(IEnumerable<ArmyUnitDto> units, string sortBy, bool descending)
         {
-            IEnumerable<Entity> sorted = units;
+            IEnumerable<ArmyUnitDto> sorted = units;
             switch (sortBy)
             {
                 case "Name": sorted = units.OrderBy(e => e.Name); break;
@@ -483,78 +488,54 @@ namespace ConsoleApp
             if (descending) sorted = sorted.Reverse();
             return sorted.ToList();
         }
+        public void SetArmy(IReadOnlyList<ArmyUnitDto> units)
+        {
+            army = units;
+        }
 
         /// <summary>
         /// Формирует плоский список армии игрока с учётом сортировки и группировки.
         /// Группировка выполняется методами Logic.GetPlayerUnitsByRace / ByRank.
         /// </summary>
-        static List<Entity> BuildArmyDisplay(string sortBy, bool descending, string groupBy)
+        List<ArmyUnitDto> BuildArmyDisplay(string sortBy, bool descending, string groupBy)
         {
-            if (groupBy == null)
-            {
-                return SortUnits(logic.GetPlayerUnits(), sortBy, descending);
-            }
+            if (groupBy == null) return SortUnits(army, sortBy, descending);
 
-            var result = new List<Entity>();
+            var groups = army.GroupBy(unit => groupBy == "Race" ? unit.Race : unit.Rank);
 
-            if (groupBy == "Race")
-            {
-                Dictionary<string, List<Entity>> groups = logic.GetPlayerUnitsByRace();
-                foreach (var pair in groups)
-                {
-                    List<Entity> sorted = SortUnits(pair.Value, sortBy, descending);
-                    result.AddRange(sorted);
-                }
-            }
-            else if (groupBy == "Rank")
-            {
-                Dictionary<string, List<Entity>> groups = logic.GetPlayerUnitsByRank();
-                foreach (var pair in groups)
-                {
-                    List<Entity> sorted = SortUnits(pair.Value, sortBy, descending);
-                    result.AddRange(sorted);
-                }
-            }
-
-            return result;
+            return groups.SelectMany(group => SortUnits(group, sortBy, descending)).ToList();
         }
 
         /// <summary>
         /// Формирует плоский список каталога с учётом сортировки и группировки.
         /// Группировка каталога делается вручную (методов в Logic нет).
         /// </summary>
-        static List<Entity> BuildCatalogDisplay(string sortBy, bool descending, string groupBy)
+        List<ShopUnitDto> BuildCatalogDisplay(string sortBy, bool descending, string groupBy)
         {
-            if (groupBy == null)
-            {
-                return SortUnits(logic.GetUnitCatalog(), sortBy, descending);
-            }
 
-            var result = new List<Entity>();
+            if (groupBy == null) return SortRows(catalog);
 
-            if (groupBy == "Race")
+            var groups = catalog.GroupBy(unit => groupBy == "Race" ? unit.Race : unit.Rank);
+
+            return groups.SelectMany(group => SortRows(group)).ToList();
+
+            List<ShopUnitDto> SortRows(IEnumerable<ShopUnitDto> rows)
             {
-                Dictionary<string, List<Entity>> groups = logic.GetCatalogUnitsByRace();
-                foreach (var pair in groups)
+                switch (sortBy)
                 {
-                    List<Entity> sorted = SortUnits(pair.Value, sortBy, descending);
-                    result.AddRange(sorted);
+                    case "Name": rows = rows.OrderBy(unit => unit.Name); break;
+                    case "Level": rows = rows.OrderBy(unit => unit.Level); break;
+                    case "Yield": rows = rows.OrderBy(unit => unit.Yield); break;
+                    case "Price": rows = rows.OrderBy(unit => unit.Price); break;
                 }
-            }
-            else if (groupBy == "Rank")
-            {
-                Dictionary<string, List<Entity>> groups = logic.GetCatalogUnitsByRank();
-                foreach (var pair in groups)
-                {
-                    List<Entity> sorted = SortUnits(pair.Value, sortBy, descending);
-                    result.AddRange(sorted);
-                }
-            }
 
-            return result;
+                if (descending) rows = rows.Reverse();
+
+                return rows.ToList();
+            }
         }
 
-        static void PrintUnits(List<Entity> display, string groupBy, bool sellPrice)
+        void PrintArmyUnits(List<ArmyUnitDto> display, string groupBy)
         {
             string currentGroup = null;
             for (int i = 0; i < display.Count; i++)
@@ -569,32 +550,39 @@ namespace ConsoleApp
                         currentGroup = g;
                         Console.WriteLine($"\n--- {g} ---");
                     }
-                }
-
-                string mark = "";
-                if (!sellPrice) 
-                {
-                    bool owned = false;
-                    var army = logic.GetPlayerUnits();
-                    for (int j = 0; j < army.Count; j++) 
-                    {
-                        if (army[j].Name == unit.Name) 
-                        {
-                            owned = true;
-                            break; 
-                        }  
-                    }
-                    if (owned) mark = " [Куплено]";
-                }
-
-                int price = sellPrice ? unit.Price / 2 : unit.Price;
-                string priceLabel = sellPrice ? "Продажа" : "Цена";
-                Console.WriteLine(
-                    $"  {i + 1,3}. {unit.Name,-25} | Ур: {unit.Level,3} | Доход: {unit.Yield,6} | {priceLabel}: {price}{mark}");
+                }         
+                Console.WriteLine($"  {i + 1,3}. {unit.Name,-25} | Ур: {unit.Level,3} | Доход: {unit.Yield,6} | Продажа: {unit.SalePrice}");
             }
         }
 
-        static string ChooseSort()
+        void PrintCatalogUnits(List<ShopUnitDto> display, string groupBy)
+        {
+            string currentGroup = null;
+
+            for (int i = 0; i < display.Count; i++)
+            {
+                var unit = display[i];
+
+                if (groupBy != null)
+                {
+                    string group = groupBy == "Race" ? unit.Race : unit.Rank;
+
+                    if (group != currentGroup)
+                    {
+                        Console.WriteLine($"\n--- {group} ---");
+                        currentGroup = group;
+                    }
+                }
+
+                string mark = unit.IsOwned ? " [Куплено]" : "";
+
+                Console.WriteLine(
+                    $"  {i + 1,3}. {unit.Name,-25} | Ур: {unit.Level,3} | " +
+                    $"Доход: {unit.Yield,6} | Цена: {unit.Price}{mark}");
+            }
+        }
+
+        string ChooseSort()
         {
             BeginScreen("СОРТИРОВКА");
             Console.WriteLine("1. По имени");
@@ -613,7 +601,7 @@ namespace ConsoleApp
             }
         }
 
-        static string ChooseGroup()
+        string ChooseGroup()
         {
             BeginScreen("ГРУППИРОВКА");
             Console.WriteLine("1. По расе");
@@ -628,7 +616,7 @@ namespace ConsoleApp
             }
         }
 
-        static int ReadIntMin(string prompt, int min)
+        int ReadIntMin(string prompt, int min)
         {
             while (true)
             {
@@ -639,7 +627,7 @@ namespace ConsoleApp
             }
         }
 
-        static T ReadEnum<T>(string label) where T : struct, Enum
+        T ReadEnum<T>(string label) where T : struct, Enum
         {
             string options = string.Join(", ", Enum.GetNames(typeof(T)));
             while (true)

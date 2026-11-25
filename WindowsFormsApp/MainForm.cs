@@ -1,4 +1,6 @@
-﻿using System;
+﻿using Shared;
+using Shared.DTO;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -9,28 +11,20 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
-using Model;
-using Model.Interfaces;
 
 namespace WindowsFormsApp
 {
-    public partial class MainForm : Form
+    public partial class MainForm : Form, IMainView
     {
-        private readonly ILogic logic;
         private readonly Timer _uiAnimationTimer = new Timer();
         private readonly SoundPlayer _buySound = new SoundPlayer(Properties.Resources.buy_1);
         /// <summary>
         /// Инициализирует новый экземпляр формы <see cref="MainForm"/> и подписывается на события игровой логики.
         /// </summary>
-        public MainForm(ILogic logic)
+        public MainForm()
         {
-            this.logic = logic;
             MessageBox.Show("Your task is to assemble the strongest army of creatures in your world! Collect all 250 units to win.", "Start", MessageBoxButtons.OK, MessageBoxIcon.Information);
             InitializeComponent();
-            logic.SubscribeToStateChanged(RedrawForm);
-            logic.SubscribeToGoldChanged(RedrawGold);
-            logic.LoseGame += OnGameOver;
-            logic.WinGame += OnWinGame;
 
             for (int i = 0; i < EntityPropNames.Count; i++)
             {
@@ -45,79 +39,99 @@ namespace WindowsFormsApp
             _uiAnimationTimer.Interval = 33;
             _uiAnimationTimer.Tick += UpdateProgressBar;
             _uiAnimationTimer.Start();
-
-            RedrawForm();
         }
-
-        internal IReadOnlyList<Entity> ShownEntities;
+        private IReadOnlyList<ArmyUnitDto> army = Array.Empty<ArmyUnitDto>();
+        internal IReadOnlyList<ArmyUnitDto> ShownEntities;
         protected Action ListViewOut;
+        public event Action OpenShopRequest;
+        public event Action<Guid> SellRequest;
+        public event Action PrestigeRequest;
+        public event Action TickProgressRequest;
         protected List<string> EntityPropNames = new List<string>() { "Name", "Level", "Yield", "Price" };
         protected List<string> GroupByNames = new List<string>() { "Race", "Rank" };
 
-
+        public void SellSuccess()
+        {
+            _buySound.Play();
+        }
         /// <summary>
         /// Обновляет форму
         /// </summary>
-        public void RedrawForm()
+        public void ShowStats(MainStatsDto stats)
         {
             if (InvokeRequired)
             {
-                Invoke(new Action(RedrawForm));
+                BeginInvoke(new Action<MainStatsDto>(ShowStats), stats);
                 return;
             }
 
-            label_TotalYield.Text = logic.GetTotalYield().ToString();
-            label_PrestigeLvl.Text = logic.PrestigeLevel.ToString();
-            label_YieldMultiplier.Text = "x" + logic.IncomeMultiplier.ToString();
-
-            RedrawGold();
-            RedrawListView();
+            label_TotalYield.Text = stats.TotalYield.ToString();
+            label_PrestigeLvl.Text = stats.PrestigeLevel.ToString();
+            label_YieldMultiplier.Text = "x" + stats.IncomeMultiplier;
         }
         /// <summary>
         /// Обновляет Label с монетками
         /// </summary>
-        public void RedrawGold()
+        public void ShowGold(long gold)
         {
             if (InvokeRequired)
             {
-                Invoke(new Action(RedrawGold));
+                BeginInvoke(new Action<long>(ShowGold), gold);
                 return;
             }
 
-            label_Gold.Text = $"{logic.Gold}";
+            label_Gold.Text = gold.ToString();
         }
         private void UpdateProgressBar(object sender, EventArgs e)
         {
-            if (logic == null) return;
-            if (logic.GoldPerTick == 0)
+            TickProgressRequest?.Invoke();
+            //if (logic == null) return;
+            //if (logic.GoldPerTick == 0)
+            //{
+            //    progressBar_Earn.Value = 0;
+            //    return;
+            //}
+
+            //double progress = logic.GetProgressFraction();
+            //int targetValue = (int)(progress * progressBar_Earn.Maximum);
+
+            //targetValue = Math.Max(0, Math.Min(targetValue, progressBar_Earn.Maximum));
+
+            //if (targetValue < progressBar_Earn.Maximum)
+            //{
+            //    progressBar_Earn.Value = targetValue + 1;
+            //    progressBar_Earn.Value = targetValue;
+            //}
+            //else
+            //{
+            //    progressBar_Earn.Value = targetValue;
+            //}
+        }
+
+        public void ShowTickProgress(double progress)
+        {
+            if (progress <= 0)
             {
                 progressBar_Earn.Value = 0;
                 return;
             }
 
-            double progress = logic.GetProgressFraction();
-            int targetValue = (int)(progress * progressBar_Earn.Maximum);
+            int maximum = progressBar_Earn.Maximum;
+            int value = Math.Min((int)(progress * maximum), maximum);
 
-            targetValue = Math.Max(0, Math.Min(targetValue, progressBar_Earn.Maximum));
+            if (value < maximum)
+                progressBar_Earn.Value = value + 1;
 
-            if (targetValue < progressBar_Earn.Maximum)
-            {
-                progressBar_Earn.Value = targetValue + 1;
-                progressBar_Earn.Value = targetValue;
-            }
-            else
-            {
-                progressBar_Earn.Value = targetValue;
-            }
+            progressBar_Earn.Value = value;
         }
         /// <summary>
         /// Обновляет ListView с юнитами игрока
         /// </summary>
         public void RedrawListView()
         {
-            IReadOnlyList<Entity> entities = logic.GetPlayerUnits();
+            IReadOnlyList<ArmyUnitDto> entities = army;
 
-            switch(comboBox_SortBy.SelectedItem)
+            switch (comboBox_SortBy.SelectedItem)
             {
                 case "Name":
                     entities = entities.OrderBy(e => e.Name).ToList();
@@ -154,21 +168,33 @@ namespace WindowsFormsApp
             ListViewOut();
         }
 
+        public void ShowArmy(IReadOnlyList<ArmyUnitDto> units)
+        {
+            if (InvokeRequired)
+            {
+                Invoke(new Action<IReadOnlyList<ArmyUnitDto>>(ShowArmy), units);
+                return;
+            }
+
+            army = units;
+            RedrawListView();
+        }
+
         protected void ShowListView()
         {
             foreach (var unit in ShownEntities)
             {
-                var item = new ListViewItem(unit.Name);
+                var item = new ListViewItem(unit.Name) { Tag = unit.Id };
                 item.SubItems.Add(unit.Level.ToString());
                 item.SubItems.Add(unit.Yield.ToString());
-                item.SubItems.Add((unit.Price / 2).ToString());
+                item.SubItems.Add(unit.SalePrice.ToString());
                 listView_PlayerUnits.Items.Add(item);
             }
         }
 
         protected void ShowListViewGrouped()
         {
-            IEnumerable<IGrouping<string, Entity>> grouped;
+            IEnumerable<IGrouping<string, ArmyUnitDto>> grouped;
             if (comboBox_GroupBy.SelectedItem.ToString() == "Race")
             {
                 grouped = ShownEntities.GroupBy(p => p.Race.ToString());
@@ -189,10 +215,10 @@ namespace WindowsFormsApp
 
                 foreach (var unit in group)
                 {
-                    var item = new ListViewItem(unit.Name, listGroup);
+                    var item = new ListViewItem(unit.Name, listGroup) { Tag = unit.Id };
                     item.SubItems.Add(unit.Level.ToString());
                     item.SubItems.Add(unit.Yield.ToString());
-                    item.SubItems.Add((unit.Price / 2).ToString());
+                    item.SubItems.Add(unit.SalePrice.ToString());
                     listView_PlayerUnits.Items.Add(item);
                 }
             }
@@ -200,44 +226,34 @@ namespace WindowsFormsApp
 
         private void button_Shop_Click(object sender, EventArgs e)
         {
-            using (ShopForm form = new ShopForm(logic))
-            {
-                form.ShowDialog();
-            }
+            OpenShopRequest?.Invoke();
         }
 
         private void button_Sell_Click(object sender, EventArgs e)
         {
             var selectedItems = listView_PlayerUnits.SelectedItems;
-            if (selectedItems.Count > 0)
+
+            if (selectedItems.Count == 0)
+                return;
+
+            if (selectedItems.Count > 1)
             {
-                if (selectedItems.Count > 1)
-                {
-                    MessageBox.Show("Please select only one unit to sell.");
-                    return;
-                }
-                var selectedItem = selectedItems[0];
-                var unitName = selectedItem.Text;
-                var unitToSell = logic.GetPlayerUnits().FirstOrDefault(u => u.Name == unitName);
-                if (unitToSell != null)
-                {
-                    if (logic.SellPlayerUnit(unitToSell.Id))
-                    {
-                        _buySound.Play();
-                    }
-                    RedrawForm();
-                }
+                MessageBox.Show("Please select only one unit to sell.");
+                return;
             }
+
+            Guid unitId = (Guid)selectedItems[0].Tag;
+            SellRequest?.Invoke(unitId);
         }
 
         private void checkBox_Sort_CheckedChanged(object sender, EventArgs e)
         {
-            RedrawForm();
+            RedrawListView();
         }
 
         private void checkBox_Group_CheckedChanged(object sender, EventArgs e)
         {
-            RedrawForm();
+            RedrawListView();
         }
 
         private void checkBox_SortedInverse_CheckedChanged(object sender, EventArgs e)
@@ -250,23 +266,23 @@ namespace WindowsFormsApp
             {
                 checkBox_SortedInverse.Text = "Descending";
             }
-            RedrawForm();
+            RedrawListView();
         }
         
         private void comboBox_GroupBy_SelectedIndexChanged(object sender, EventArgs e)
         {
-            RedrawForm();
+            RedrawListView();
         }
 
         private void comboBox_SortedBy_SelectedIndexChanged(object sender, EventArgs e)
         {
-            RedrawForm();
+            RedrawListView();
         }
         /// <summary>
         /// Реакция на проигрыш: показать сообщение и закрыть приложение.
         /// Событие может прийти из таймерного потока, поэтому Invoke.
         /// </summary>
-        private void OnGameOver()
+        public void OnGameOver()
         {
             if (InvokeRequired)
             {
@@ -287,7 +303,7 @@ namespace WindowsFormsApp
         /// Реакция на победу: отображает сообщение о победе и закрывает приложение.
         /// Вызывается с помощью Invoke при получении события из таймерного потока.
         /// </summary>
-        private void OnWinGame()
+        public void OnWinGame()
         {
             if (InvokeRequired)
             {
@@ -306,31 +322,18 @@ namespace WindowsFormsApp
 
         private void button_Prestige_Click(object sender, EventArgs e)
         {
-            if (logic.IsMaxPrestige)
-            {
-                MessageBox.Show("You reached max prestige level", "Error", 
-                    MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
-            }
-            else if (!logic.CanPrestige)
-            {
-                MessageBox.Show($"You need ({logic.GetTotalYield()} / {logic.PrestigeIncomeRequirement}) TotalYield to Prestige", "Error",
-                    MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
-            }
-            else 
-            {
-                DialogResult result = MessageBox.Show
-                (
-                    "Do you want to Prestige?", "Сonfirmation",
-                    MessageBoxButtons.YesNo, MessageBoxIcon.Question
-                );
+            PrestigeRequest?.Invoke();
+        }
+        public bool ConfirmPrestige()
+        {
+            var answer = MessageBox.Show(this, "Prestige will reset your army and catalog. Continue?", "Confirmation", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
 
-                if (result == DialogResult.Yes)
-                {
-                    logic.Prestige();
-                    SystemSounds.Beep.Play();
-                    RedrawForm();
-                }
-            }
+            return answer == DialogResult.Yes;
+        }
+
+        public void ShowError(string message)
+        {
+            MessageBox.Show(this, message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
         }
     }
 }

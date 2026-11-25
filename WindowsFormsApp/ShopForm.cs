@@ -1,30 +1,38 @@
-﻿using Model;
-using Model.Enums;
-using Model.Interfaces;
-using System;
+﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Data;
 using System.Drawing;
-using System.Drawing.Printing;
 using System.Linq;
 using System.Media;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
-using WindowsFormsApp.Properties;
+using Shared;
 
 namespace WindowsFormsApp
 {
-    public partial class ShopForm : Form
+    public partial class ShopForm : Form, IShopView
     {
-        protected ILogic logic;
         public event Action OnChanged;
+        private IReadOnlyList<ShopUnitDto> catalog = Array.Empty<ShopUnitDto>();
         private readonly SoundPlayer _buySound = new SoundPlayer(Properties.Resources.buy_1);
-        public ShopForm(ILogic logic)
+        public event Action<Guid> BuyRequest;
+        public event Action<string> AddRandomRequest;
+        public event Action<Guid> RemoveRequest;
+        public event Action<EditUnitDto> EditRequest; 
+        public void PurchaseSuccess()
+        {
+            _buySound.Play();
+        }
+        public void PurchaseError(string msg)
+        {
+            MessageBox.Show(msg, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        private void OnEditorApply(EditUnitDto changes)
+        {
+            EditRequest?.Invoke(changes);
+        }
+        public ShopForm()
         {
             InitializeComponent();
-            this.logic = logic;
 
 #if DEBUG
             button_Info.Visible = true;
@@ -40,17 +48,9 @@ namespace WindowsFormsApp
             {
                 comboBox_GroupBy.Items.Add(GroupByNames[i]);
             }
-
-            foreach (string name in Enum.GetNames(typeof(Race)))
-            {
-                comboBox_AddRandom.Items.Add(name);
-            }
-            RedrawForm();
-            logic.SubscribeToStateChanged(RedrawForm);
-            logic.SubscribeToGoldChanged(RedrawGold);
         }
 
-        internal IReadOnlyList<Entity> ShownEntities;
+        internal IReadOnlyList<ShopUnitDto> ShownEntities;
         protected Action ListViewOut;
         protected List<string> EntityPropNames = new List<string>() { "Name", "Yield", "Price" };
         protected List<string> GroupByNames = new List<string>() { "Race", "Rank" };
@@ -65,37 +65,41 @@ namespace WindowsFormsApp
                 return;
             }
 
-            RedrawGold();
             RedrawListView();
         }
-        /// <summary>
-        /// Обновляет Label с монетками
-        /// </summary>
-        public void RedrawGold()
+        public void ShowBalance(ShopBalanceDto balanceDto)
         {
             if (InvokeRequired)
             {
-                Invoke(new Action(RedrawGold));
+                Invoke(new Action<ShopBalanceDto>(ShowBalance), balanceDto);
                 return;
             }
 
-            label_Gold.Text = $"{logic.Gold}";
-            button_AddRandom.Text = $"Add Random\n({logic.RandomUnitCost})";
+            label_Gold.Text = $"{balanceDto.Gold}";
+            button_AddRandom.Text = $"Add Random\n({balanceDto.RandomUnitCost})";
         }
-        
+        public void ShowCatalog(IReadOnlyList<ShopUnitDto> units)
+        {
+            if (InvokeRequired)
+            {
+                Invoke(new Action<IReadOnlyList<ShopUnitDto>>(ShowCatalog), units);
+                return;
+            }
+
+            catalog = units;
+            RedrawListView();
+        }
+
         /// <summary>
         /// Обновляет ListView в зависимости от выбранных сортировки и группировки
         /// </summary>
         public void RedrawListView()
         {
-            IReadOnlyList<Entity> entities = logic.GetUnitCatalog();
+            IReadOnlyList<ShopUnitDto> entities = catalog;
 
             if (checkBox_HideB.Checked)
             {
-                var ownedUnitNames = logic.GetPlayerUnits()
-                                          .Select(u => u.Name)
-                                          .ToHashSet();
-                entities = entities.Where(e => !ownedUnitNames.Contains(e.Name)).ToList();
+                entities = entities.Where(unit => !unit.IsOwned).ToList();
             }
 
             switch (comboBox_SortBy.SelectedItem)
@@ -136,8 +140,11 @@ namespace WindowsFormsApp
         {
             foreach (var unit in ShownEntities)
             {
-                var item = new ListViewItem(unit.Name);
-                if (logic.IsUnitOwnedbyName(unit))
+                var item = new ListViewItem(unit.Name)
+                {
+                    Tag = unit.Id
+                };
+                if (unit.IsOwned)
                 {
                     item.BackColor = Color.LightGreen;
                 }
@@ -149,7 +156,7 @@ namespace WindowsFormsApp
 
         protected void ShowListViewGrouped()
         {
-            IEnumerable<IGrouping<string, Entity>> grouped;
+            IEnumerable<IGrouping<string, ShopUnitDto>> grouped;
             if (comboBox_GroupBy.SelectedItem.ToString() == "Race")
             {
                 grouped = ShownEntities.GroupBy(p => p.Race.ToString());
@@ -170,8 +177,11 @@ namespace WindowsFormsApp
 
                 foreach (var unit in group)
                 {
-                    var item = new ListViewItem(unit.Name, listGroup);
-                    if (logic.IsUnitOwnedbyName(unit))
+                    var item = new ListViewItem(unit.Name, listGroup)
+                    {
+                        Tag = unit.Id
+                    };
+                    if (unit.IsOwned)
                     {
                         item.BackColor = Color.LightGreen;
                     }
@@ -179,16 +189,6 @@ namespace WindowsFormsApp
                     item.SubItems.Add(unit.Price.ToString());
                     listView_main.Items.Add(item);
                 }
-            }
-        }
-
-        protected void listView_base(List<Entity> entities)
-        {
-            foreach (var entity in entities)
-            {
-                var item = new ListViewItem(entity.Name);
-                item.SubItems.Add(entity.GetType().Name);
-                listView_main.Items.Add(item);
             }
         }
 
@@ -206,13 +206,19 @@ namespace WindowsFormsApp
                 MessageBox.Show("Choose one unit.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
-            int SelectedIndex = SelectedItems[0].Index;
 
-            Entity selectedEntity = ShownEntities[SelectedIndex];
+            Guid unitId = (Guid)SelectedItems[0].Tag;
+            var unit = ShownEntities.FirstOrDefault(item => item.Id == unitId);
 
-            using (EditForm form = new EditForm(logic, selectedEntity))
+            if (unit == null)
+                return;
+
+            var data = new EditUnitDto(unit.Id, unit.BaseYield, unit.Price);
+
+            using (var editor = new EditForm(data))
             {
-                form.ShowDialog();
+                editor.ApplyRequest += OnEditorApply;
+                editor.ShowDialog(this);
             }
         }
 
@@ -249,13 +255,12 @@ namespace WindowsFormsApp
             if (SelectedItems.Count == 0) return;
             if (SelectedItems.Count != 1)
             {
-                MessageBox.Show("Choose one unit.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                PurchaseError("Choose one unit.");
                 return;
             }
 
-            Entity selectedEntity = ShownEntities[SelectedItems[0].Index];
-
-            logic.RemoveCatalogUnit(selectedEntity.Id);
+            Guid unitId = (Guid)SelectedItems[0].Tag;
+            RemoveRequest?.Invoke(unitId);
 
             RedrawForm();
         }
@@ -326,26 +331,16 @@ namespace WindowsFormsApp
             {
                 return;
             }
-            BuyResult result = logic.BuyUnit(ShownEntities[selectedItems[0].Index].Id);
-            if (result == BuyResult.Success)
-            {
-                _buySound.Play();
-            }
-            else if (result == BuyResult.AlreadyOwned)
-            {
-                MessageBox.Show("You already own this unit.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }
-            else if (result == BuyResult.NotEnoughGold)
-            {
-                MessageBox.Show("Not enough gold.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }
-            
-            else if (result == BuyResult.NotFound)
-            {
-                MessageBox.Show("Unit not found.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }
+
+            Guid Id = (Guid)selectedItems[0].Tag;
+            BuyRequest?.Invoke(Id);
         }
 
+        public void SetAvailableRaces(string[] raceNames)
+        {
+            comboBox_AddRandom.Items.Clear();
+            comboBox_AddRandom.Items.AddRange(raceNames);
+        }
         private void button_AddRandom_Click(object sender, EventArgs e)
         {
             if (comboBox_AddRandom.SelectedItem == null)
@@ -355,36 +350,11 @@ namespace WindowsFormsApp
                 return;
             }
 
-            if (!Enum.TryParse<Race>(comboBox_AddRandom.SelectedItem.ToString(), out Race race))
-            {
-                MessageBox.Show("Race not found.", "Ошибка",
-                    MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
-            }
-
-            var result = logic.AddRandomUnitToCatalog(race);
-            switch (result)
-            {
-                case AddRandomResult.NotEnoughGold:
-                    MessageBox.Show(
-                        $"Not enough gold. You need {logic.RandomUnitCost}, you have {logic.Gold}.",
-                        "Not Enough gold", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    break;
-
-                case AddRandomResult.NoMoreUnits:
-                    MessageBox.Show(
-                        "You can't generate more units of this race — all possible variants are already in the catalog.",
-                        "No More Units", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    break;
-
-                case AddRandomResult.Success:
-                    _buySound.Play();
-                    break;
-            }
+            string raceName = comboBox_AddRandom.SelectedItem.ToString();
+            AddRandomRequest?.Invoke(raceName);
 
             RedrawForm();
         }
-
         private void checkBox_HideB_CheckedChanged(object sender, EventArgs e)
         {
             RedrawForm();

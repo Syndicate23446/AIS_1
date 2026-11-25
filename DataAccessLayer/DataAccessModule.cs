@@ -19,9 +19,7 @@ namespace DataAccessLayer
         /// </summary>
         public override void Load()
         {
-            Bind<IUnitOfWorkCreate<Entity, GameState>>()
-                .To<EntityUnitOfWorkCreate<Entity, GameState>>()
-                .InSingletonScope();
+            Bind<IUnitOfWorkCreate<Entity, GameState>>().To<EntityUnitOfWorkCreate<Entity, GameState>>().InSingletonScope();
         }
     }
 }

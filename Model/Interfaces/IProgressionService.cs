@@ -39,7 +39,7 @@ namespace Model.Interfaces
         /// <summary>
         /// Повышает престиж при выполнении условий.
         /// </summary>
-        void Prestige();
+        bool Prestige();
     }
 }
 

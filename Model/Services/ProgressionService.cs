@@ -9,13 +9,13 @@ namespace Model.Services
 {
     internal class ProgressionService
     {
+        private const int MaxPrestigeLevel = 3;
+        private static readonly int[] PrestigeMultipliers = { 1, 3, 10, 30 };
+        private static readonly int[] PrestigeIncomeRequirements = { 20000, 60000, 180000 };
         /// <summary>
         /// Текущий уровень престижа.
         /// </summary>
         public int PrestigeLevel { get; private set; } = 0;
-        private const int MaxPrestigeLevel = 3;
-        private static readonly int[] PrestigeMultipliers = { 1, 3, 10, 30 };
-        private static readonly int[] PrestigeIncomeRequirements = { 20000, 60000, 180000 };
         /// <summary>
         /// Возвращает размер доходности, требуемый для престижа
         /// </summary>
@@ -52,6 +52,8 @@ namespace Model.Services
         /// <summary>
         /// Возвращает может ли быть повышен престиж
         /// </summary>
+        /// <param name="goldPerTick">Доход игрока за один тик с учётом престижа.</param>
+        /// <returns>true, если доход достаточен и следующий уровень престижа доступен, иначе false.</returns>
         public bool CanPrestige(int goldPerTick)
         {
             if (PrestigeLevel >= MaxPrestigeLevel)

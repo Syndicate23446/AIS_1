@@ -39,6 +39,7 @@ namespace Model.Interfaces
         /// <summary>
         /// Повышает престиж при выполнении условий.
         /// </summary>
+        /// <returns>true, если уровень престижа повышен, иначе false.</returns>
         bool Prestige();
     }
 }

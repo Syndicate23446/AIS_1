@@ -12,6 +12,11 @@ namespace Presenter
         private readonly IConsoleView _view;
         private readonly ILogic _logic;
 
+        /// <summary>
+        /// Связывает консоль с игровой логикой, подписывается на события и передаёт начальные данные заголовка.
+        /// </summary>
+        /// <param name="view">Консольное представление, принимающее данные и передающее команды игрока.</param>
+        /// <param name="logic">Фасад игровой модели для выполнения команд и получения уведомлений об изменениях.</param>
         public ConsolePresenter(IConsoleView view, ILogic logic)
         {
             _view = view;
@@ -135,6 +140,9 @@ namespace Presenter
             if (_logic.Prestige()) _view.ShowMessage($"Престиж выполнен! Новый множитель: ×{_logic.IncomeMultiplier}.");
             else _view.ShowMessage("Повысить престиж сейчас нельзя.");
         }
+        /// <summary>
+        /// Отписывает презентер от событий представления и игровой модели.
+        /// </summary>
         public void Dispose()
         {
             _logic.GoldChanged -= UpdateHeader;

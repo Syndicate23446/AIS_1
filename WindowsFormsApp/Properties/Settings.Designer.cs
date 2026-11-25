@@ -19,6 +19,9 @@ namespace WindowsFormsApp.Properties
 
         private static Settings defaultInstance = ((Settings)(global::System.Configuration.ApplicationSettingsBase.Synchronized(new Settings())));
 
+        /// <summary>
+        /// Общий экземпляр параметров приложения Windows Forms.
+        /// </summary>
         public static Settings Default
         {
             get

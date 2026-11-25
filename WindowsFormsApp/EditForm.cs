@@ -7,7 +7,14 @@ namespace WindowsFormsApp
     public partial class EditForm : Form
     {
         private readonly Guid unitId;
+        /// <summary>
+        /// Передаёт идентификатор юнита и введённые значения после нажатия кнопки применения изменений.
+        /// </summary>
         public event Action<EditUnitDto> ApplyRequest;
+        /// <summary>
+        /// Заполняет поля редактирования исходным базовым доходом и ценой выбранного юнита.
+        /// </summary>
+        /// <param name="dto">Идентификатор юнита и исходные значения базового дохода и цены.</param>
         public EditForm(EditUnitDto dto)
         {
             InitializeComponent();

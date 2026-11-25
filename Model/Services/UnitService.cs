@@ -18,17 +18,7 @@ namespace Model.Services
         internal const int RandomUnitBaseCost = 200;
         private const double RandomUnitCostGrowth = 1.5;
         private const int RandomUnitMaxCost = 1000000;
-
         private int _randomUnitCost = RandomUnitBaseCost;
-
-        /// <summary>
-        /// Конструктор сервиса юнитов с внедрением фабрики работы с БД (Dependency Injection).
-        /// </summary>
-        public UnitService(IUnitOfWorkCreate<Entity, GameState> unitOfWorkCreate, IUnitCatalog unitCatalog)
-        {
-            _unitOfWorkCreate = unitOfWorkCreate ?? throw new ArgumentNullException(nameof(unitOfWorkCreate));
-            _unitCatalog = unitCatalog ?? throw new ArgumentNullException(nameof(unitCatalog));
-        }
 
         /// <summary>
         /// Текущая стоимость генерации случайного юнита.
@@ -52,6 +42,18 @@ namespace Model.Services
                 }
             }
         }
+
+        /// <summary>
+        /// Конструктор сервиса юнитов с внедрением фабрики работы с БД (Dependency Injection).
+        /// </summary>
+        /// <param name="unitOfWorkCreate">Фабрика единиц работы для чтения и сохранения игровых данных.</param>
+        /// <param name="unitCatalog">Каталог, содержащий доступные в магазине шаблоны юнитов.</param>
+        public UnitService(IUnitOfWorkCreate<Entity, GameState> unitOfWorkCreate, IUnitCatalog unitCatalog)
+        {
+            _unitOfWorkCreate = unitOfWorkCreate ?? throw new ArgumentNullException(nameof(unitOfWorkCreate));
+            _unitCatalog = unitCatalog ?? throw new ArgumentNullException(nameof(unitCatalog));
+        }
+
         /// <summary>
         /// 
         /// </summary>
@@ -64,6 +66,7 @@ namespace Model.Services
         /// <summary>
         /// Сбрасывает стоимость генерации случайного юнита до базовой.
         /// </summary>
+        /// <returns>Базовая стоимость генерации, установленная после сброса.</returns>
         public int ResetRandomUnitCost()
         {
             RandomUnitCost = RandomUnitBaseCost;
@@ -73,6 +76,7 @@ namespace Model.Services
         /// <summary>
         /// Возвращает суммарный базовый доход всех юнитов армии игрока.
         /// </summary>
+        /// <returns>Сумма доходов юнитов армии с учётом их уровней и рангов, до применения престижа.</returns>
         public int GetTotalYield()
         {
             return GetPlayerUnits().Sum(e => e.Yield);
@@ -81,6 +85,7 @@ namespace Model.Services
         /// <summary>
         /// Возвращает каталог юнитов, доступных для покупки.
         /// </summary>
+        /// <returns>Список записей магазина с характеристиками юнитов и признаком наличия каждого в армии.</returns>
         public IReadOnlyList<ShopUnitDto> GetUnitCatalog()
         {
             var ownedNames = new HashSet<string>(GetPlayerUnits().Select(unit => unit.Name), StringComparer.Ordinal);
@@ -99,6 +104,7 @@ namespace Model.Services
         /// <summary>
         /// Возвращает список купленных игроком юнитов (только для чтения).
         /// </summary>
+        /// <returns>Список доменных объектов юнитов, принадлежащих игроку.</returns>
         public IReadOnlyList<Entity> GetPlayerUnits()
         {
             using (var unitOfWork = CreateUnitOfWork())
@@ -107,6 +113,10 @@ namespace Model.Services
             }
         }
 
+        /// <summary>
+        /// Формирует данные для отображения каждого купленного юнита в армии игрока.
+        /// </summary>
+        /// <returns>Список записей армии с рассчитанным доходом и ценой продажи каждого юнита.</returns>
         public IReadOnlyList<ArmyUnitDto> GetArmyRows()
         {
             return GetPlayerUnits().Select(unit => new ArmyUnitDto(unit.Id, unit.Name, unit.Race.ToString(), unit.Rank.ToString(), unit.Level, unit.Yield, unit.Price, unit.SalePrice)).ToList();
@@ -132,6 +142,11 @@ namespace Model.Services
         /// <summary>
         /// Создаёт нового юнита и добавляет его в общий каталог магазина.
         /// </summary>
+        /// <param name="name">Имя юнита.</param>
+        /// <param name="race">Раса юнита.</param>
+        /// <param name="rank">Ранг юнита.</param>
+        /// <param name="baseYield">Базовый доход юнита до применения модификаторов уровня и ранга.</param>
+        /// <param name="price">Цена покупки юнита в золотых.</param>
         public void AddUnitToCatalog(string name, Race race, Rank rank, int baseYield, int price)
         {
             Entity unit = new Entity(name, race, rank, baseYield, price)
@@ -150,6 +165,8 @@ namespace Model.Services
         /// <summary>
         /// Создаёт случайного юнита в каталоге. Возвращает null, если создать больше нельзя.
         /// </summary>
+        /// <param name="race">Раса юнита.</param>
+        /// <returns>Добавленный в каталог юнит или null, если для указанной расы не удалось подобрать имя.</returns>
         public Entity TryCreateRandomUnit(Race race)
         {
             if (!_unitCatalog.AddUnitRandomized(race)) return null;
@@ -165,6 +182,8 @@ namespace Model.Services
         /// <summary>
         /// Возвращает юнитов каталога, цена которых не превышает текущее золото игрока.
         /// </summary>
+        /// <param name="currentGold">Запас золота, с которым сравнивается цена покупки юнита.</param>
+        /// <returns>Юниты каталога, цена которых не превышает доступное золото.</returns>
         public List<Entity> GetAffordableUnits(long currentGold)
         {
             return _unitCatalog.Units
@@ -175,6 +194,8 @@ namespace Model.Services
         /// <summary>
         /// Возвращает юнитов каталога указанной расы.
         /// </summary>
+        /// <param name="race">Раса юнита.</param>
+        /// <returns>Список юнитов каталога указанной расы.</returns>
         public List<Entity> GetUnitsByRace(Race race)
         {
             return _unitCatalog.Units
@@ -185,6 +206,8 @@ namespace Model.Services
         /// <summary>
         /// Удаляет юнита из армии игрока по идентификатору.
         /// </summary>
+        /// <param name="id">Идентификатор купленного юнита в армии игрока.</param>
+        /// <returns>true, если юнит найден в армии и удалён, иначе false.</returns>
         public bool RemovePlayerUnit(Guid id)
         {
             using (var unitOfWork = CreateUnitOfWork())
@@ -205,6 +228,8 @@ namespace Model.Services
         /// <summary>
         /// Удаляет юнита из каталога по идентификатору.
         /// </summary>
+        /// <param name="id">Идентификатор юнита в каталоге магазина.</param>
+        /// <returns>true, если запись каталога найдена и удалена, иначе false.</returns>
         public bool RemoveCatalogUnit(Guid id)
         {
             using (var unitOfWork = CreateUnitOfWork())
@@ -227,6 +252,8 @@ namespace Model.Services
         /// <summary>
         /// Проверяет по имени, куплен ли юнит.
         /// </summary>
+        /// <param name="unit">Юнит, имя которого нужно проверить в армии игрока.</param>
+        /// <returns>true, если в армии есть юнит с таким именем, иначе false.</returns>
         public bool IsUnitOwnedbyName(Entity unit)
         {
             foreach (var playerUnit in GetPlayerUnits())
@@ -242,6 +269,10 @@ namespace Model.Services
         /// <summary>
         /// Обновляет характеристики юнита в каталоге.
         /// </summary>
+        /// <param name="id">Идентификатор юнита в каталоге магазина.</param>
+        /// <param name="baseYield">Базовый доход юнита до применения модификаторов уровня и ранга.</param>
+        /// <param name="price">Цена покупки юнита в золотых.</param>
+        /// <returns>true, если изменения сохранены для выбранной записи каталога, иначе false.</returns>
         public bool EditCatalogUnit(Guid id, int baseYield, int price)
         {
             using (var unitOfWork = CreateUnitOfWork())
@@ -268,15 +299,31 @@ namespace Model.Services
             return true;
         }
 
+        /// <summary>
+        /// Группирует юнитов армии по названию расы.
+        /// </summary>
+        /// <returns>Словарь, в котором названию расы соответствует список юнитов этой расы из армии.</returns>
         public Dictionary<string, List<Entity>> GetPlayerUnitsByRace() =>
             GetPlayerUnits().GroupBy(u => u.Race.ToString()).ToDictionary(g => g.Key, g => g.ToList());
 
+        /// <summary>
+        /// Группирует юнитов армии по названию ранга.
+        /// </summary>
+        /// <returns>Словарь, в котором названию ранга соответствует список юнитов этого ранга из армии.</returns>
         public Dictionary<string, List<Entity>> GetPlayerUnitsByRank() =>
             GetPlayerUnits().GroupBy(u => u.Rank.ToString()).ToDictionary(g => g.Key, g => g.ToList());
 
+        /// <summary>
+        /// Группирует юнитов магазина по названию расы.
+        /// </summary>
+        /// <returns>Словарь, в котором названию расы соответствует список юнитов этой расы из магазина.</returns>
         public Dictionary<string, List<Entity>> GetCatalogUnitsByRace() =>
             _unitCatalog.Units.GroupBy(u => u.Race.ToString()).ToDictionary(g => g.Key, g => g.ToList());
 
+        /// <summary>
+        /// Группирует юнитов магазина по названию ранга.
+        /// </summary>
+        /// <returns>Словарь, в котором названию ранга соответствует список юнитов этого ранга из магазина.</returns>
         public Dictionary<string, List<Entity>> GetCatalogUnitsByRank() =>
             _unitCatalog.Units.GroupBy(u => u.Rank.ToString()).ToDictionary(g => g.Key, g => g.ToList());
 
@@ -298,6 +345,7 @@ namespace Model.Services
         /// <summary>
         /// Выбирает случайного юнита и проводит проверку на повышение уровня.
         /// </summary>
+        /// <returns>true, если уровень выбранного юнита повышен и сохранён, иначе false.</returns>
         public bool TryRandomLevelUp()
         {
             using (var unitOfWork = CreateUnitOfWork())

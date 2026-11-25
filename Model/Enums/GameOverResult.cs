@@ -8,7 +8,13 @@ namespace Model.Enums
 {
     public enum GameOverResult
     {
+        /// <summary>
+        /// Игра завершена победой игрока.
+        /// </summary>
         Win,
+        /// <summary>
+        /// Игра завершена поражением игрока.
+        /// </summary>
         Lose
     }
 }

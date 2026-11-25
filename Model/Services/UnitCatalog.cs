@@ -7,6 +7,11 @@ namespace Model.Services
 {
     public class UnitCatalog : IUnitCatalog
     {
+        private Random rand = new Random();
+        private List<string> _nameSuffixes = new List<string>()
+        {
+            "маг", "паладин", "чернокнижник", "бард", "кучер", "лучник", "шут", "некромант", "герой", "изгой"
+        };
         private List<Entity> _units { get; } = new List<Entity>() { };
         /// <summary>
         /// Список всех юнитов каталога, доступный только для чтения.
@@ -26,11 +31,6 @@ namespace Model.Services
         {
             _units.Clear();
         }
-        private Random rand = new Random();
-        private List<string> _nameSuffixes = new List<string>()
-        {
-            "маг", "паладин", "чернокнижник", "бард", "кучер", "лучник", "шут", "некромант", "герой", "изгой"
-        };
         /// <summary>
         /// Добавляет нового юнита в каталог магазина с рандомизированными параметрами.
         /// </summary>
@@ -96,9 +96,9 @@ namespace Model.Services
             return true;
         }
         /// <summary>
-        /// 
+        /// Удаляет из каталога юнита с указанным идентификатором, если он найден.
         /// </summary>
-        /// <param name="id"></param>
+        /// <param name="id">Идентификатор юнита в каталоге магазина.</param>
         public void RemoveUnit(Guid id)
         {
             var unit = GetUnitById(id);

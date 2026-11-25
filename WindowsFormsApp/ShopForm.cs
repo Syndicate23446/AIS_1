@@ -11,25 +11,37 @@ namespace WindowsFormsApp
 {
     public partial class ShopForm : Form, IShopView
     {
-        public event Action OnChanged;
         private IReadOnlyList<ShopUnitDto> catalog = Array.Empty<ShopUnitDto>();
         private readonly SoundPlayer _buySound = new SoundPlayer(Properties.Resources.buy_1);
+        internal IReadOnlyList<ShopUnitDto> ShownEntities;
+        protected Action ListViewOut;
+        protected List<string> EntityPropNames = new List<string>() { "Name", "Yield", "Price" };
+        protected List<string> GroupByNames = new List<string>() { "Race", "Rank" };
+
+        /// <summary>
+        /// Событие для уведомления об изменении магазина. В текущей реализации форма его не вызывает.
+        /// </summary>
+        public event Action OnChanged;
+        /// <summary>
+        /// Передаёт идентификатор юнита каталога, которого игрок хочет купить.
+        /// </summary>
         public event Action<Guid> BuyRequest;
+        /// <summary>
+        /// Передаёт название расы, выбранной для генерации нового юнита каталога.
+        /// </summary>
         public event Action<string> AddRandomRequest;
+        /// <summary>
+        /// Передаёт идентификатор юнита для удаления из каталога.
+        /// </summary>
         public event Action<Guid> RemoveRequest;
+        /// <summary>
+        /// Передаёт запрос на изменение базового дохода и цены выбранного юнита каталога.
+        /// </summary>
         public event Action<EditUnitDto> EditRequest; 
-        public void PurchaseSuccess()
-        {
-            _buySound.Play();
-        }
-        public void PurchaseError(string msg)
-        {
-            MessageBox.Show(msg, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Information);
-        }
-        private void OnEditorApply(EditUnitDto changes)
-        {
-            EditRequest?.Invoke(changes);
-        }
+
+        /// <summary>
+        /// Создаёт окно магазина и заполняет варианты сортировки и группировки каталога.
+        /// </summary>
         public ShopForm()
         {
             InitializeComponent();
@@ -50,10 +62,60 @@ namespace WindowsFormsApp
             }
         }
 
-        internal IReadOnlyList<ShopUnitDto> ShownEntities;
-        protected Action ListViewOut;
-        protected List<string> EntityPropNames = new List<string>() { "Name", "Yield", "Price" };
-        protected List<string> GroupByNames = new List<string>() { "Race", "Rank" };
+        /// <summary>
+        /// Заполняет список рас для добавления случайного юнита.
+        /// </summary>
+        /// <param name="raceNames">Названия рас, доступные для выбора.</param>
+        public void SetAvailableRaces(string[] raceNames)
+        {
+            comboBox_AddRandom.Items.Clear();
+            comboBox_AddRandom.Items.AddRange(raceNames);
+        }
+        /// <summary>
+        /// Отображает остаток золота и текущую стоимость добавления случайного юнита.
+        /// </summary>
+        /// <param name="balanceDto">Текущий запас золота и стоимость генерации юнита для магазина.</param>
+        public void ShowBalance(ShopBalanceDto balanceDto)
+        {
+            if (InvokeRequired)
+            {
+                Invoke(new Action<ShopBalanceDto>(ShowBalance), balanceDto);
+                return;
+            }
+
+            label_Gold.Text = $"{balanceDto.Gold}";
+            button_AddRandom.Text = $"Add Random\n({balanceDto.RandomUnitCost})";
+        }
+        /// <summary>
+        /// Обновляет каталог магазина и отображает его с учётом выбранных настроек списка.
+        /// </summary>
+        /// <param name="units">Записи каталога с характеристиками юнитов и признаком их наличия в армии.</param>
+        public void ShowCatalog(IReadOnlyList<ShopUnitDto> units)
+        {
+            if (InvokeRequired)
+            {
+                Invoke(new Action<IReadOnlyList<ShopUnitDto>>(ShowCatalog), units);
+                return;
+            }
+
+            catalog = units;
+            RedrawListView();
+        }
+        /// <summary>
+        /// Воспроизводит звук успешной покупки или добавления случайного юнита в магазин.
+        /// </summary>
+        public void PurchaseSuccess()
+        {
+            _buySound.Play();
+        }
+        /// <summary>
+        /// Показывает игроку сообщение об ошибке операции в магазине.
+        /// </summary>
+        /// <param name="msg">Текст ошибки операции в магазине.</param>
+        public void PurchaseError(string msg)
+        {
+            MessageBox.Show(msg, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
         /// <summary>
         /// Обновляет форму
         /// </summary>
@@ -67,29 +129,6 @@ namespace WindowsFormsApp
 
             RedrawListView();
         }
-        public void ShowBalance(ShopBalanceDto balanceDto)
-        {
-            if (InvokeRequired)
-            {
-                Invoke(new Action<ShopBalanceDto>(ShowBalance), balanceDto);
-                return;
-            }
-
-            label_Gold.Text = $"{balanceDto.Gold}";
-            button_AddRandom.Text = $"Add Random\n({balanceDto.RandomUnitCost})";
-        }
-        public void ShowCatalog(IReadOnlyList<ShopUnitDto> units)
-        {
-            if (InvokeRequired)
-            {
-                Invoke(new Action<IReadOnlyList<ShopUnitDto>>(ShowCatalog), units);
-                return;
-            }
-
-            catalog = units;
-            RedrawListView();
-        }
-
         /// <summary>
         /// Обновляет ListView в зависимости от выбранных сортировки и группировки
         /// </summary>
@@ -135,7 +174,6 @@ namespace WindowsFormsApp
 
             ListViewOut();
         }
-
         protected void ShowListView()
         {
             foreach (var unit in ShownEntities)
@@ -190,6 +228,11 @@ namespace WindowsFormsApp
                     listView_main.Items.Add(item);
                 }
             }
+        }
+
+        private void OnEditorApply(EditUnitDto changes)
+        {
+            EditRequest?.Invoke(changes);
         }
 
         private void checkBox1_CheckedChanged(object sender, EventArgs e)
@@ -334,12 +377,6 @@ namespace WindowsFormsApp
 
             Guid Id = (Guid)selectedItems[0].Tag;
             BuyRequest?.Invoke(Id);
-        }
-
-        public void SetAvailableRaces(string[] raceNames)
-        {
-            comboBox_AddRandom.Items.Clear();
-            comboBox_AddRandom.Items.AddRange(raceNames);
         }
         private void button_AddRandom_Click(object sender, EventArgs e)
         {

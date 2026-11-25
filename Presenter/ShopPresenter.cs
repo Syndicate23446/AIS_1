@@ -12,6 +12,11 @@ namespace Presenter
         private readonly ILogic _logic;
 
 
+        /// <summary>
+        /// Связывает магазин с игровой логикой, заполняет список рас и выводит начальные баланс и каталог.
+        /// </summary>
+        /// <param name="shopView">Представление магазина, которое отображает каталог и передаёт запросы игрока.</param>
+        /// <param name="logic">Фасад игровой модели для выполнения команд и получения уведомлений об изменениях.</param>
         public ShopPresenter(IShopView shopView, ILogic logic)
         {
             _shopView = shopView;
@@ -31,6 +36,16 @@ namespace Presenter
             UpdateCatalog();
         }
 
+        private void UpdateBalance() 
+        {
+            var balance = new ShopBalanceDto(_logic.Gold, _logic.RandomUnitCost);
+            _shopView.ShowBalance(balance);
+        }
+        private void UpdateCatalog()
+        {
+            var units = _logic.GetUnitCatalog();
+            _shopView.ShowCatalog(units);
+        }
         private void OnBuyRequest(Guid Id) 
         {
             BuyResult result = _logic.BuyUnit(Id);
@@ -53,16 +68,6 @@ namespace Presenter
                     _shopView.PurchaseError("Unit not found.");
                     break;
             }
-        }
-        private void UpdateBalance() 
-        {
-            var balance = new ShopBalanceDto(_logic.Gold, _logic.RandomUnitCost);
-            _shopView.ShowBalance(balance);
-        }
-        private void UpdateCatalog()
-        {
-            var units = _logic.GetUnitCatalog();
-            _shopView.ShowCatalog(units);
         }
         private void OnAddRandomRequest(string raceName) 
         {
@@ -91,18 +96,21 @@ namespace Presenter
                     break;
             }
         }
-        private void OnRemoveRequest(Guid unitId)
-        {
-            bool removed = _logic.RemoveCatalogUnit(unitId);
-
-            if (!removed) _shopView.PurchaseError("Could not remove this unit from the catalog.");
-        }
         private void OnEditRequest(EditUnitDto changes)
         {
             bool updated = _logic.EditCatalogUnit(changes.Id, changes.BaseYield, changes.Price);
 
             if (!updated) _shopView.PurchaseError("Could not update this unit.");
         }
+        private void OnRemoveRequest(Guid unitId)
+        {
+            bool removed = _logic.RemoveCatalogUnit(unitId);
+
+            if (!removed) _shopView.PurchaseError("Could not remove this unit from the catalog.");
+        }
+        /// <summary>
+        /// Отписывает презентер от событий представления и игровой модели.
+        /// </summary>
         public void Dispose() 
         {
             _shopView.BuyRequest -= OnBuyRequest;

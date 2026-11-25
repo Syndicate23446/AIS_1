@@ -7,6 +7,30 @@
         /// </summary>
         private System.ComponentModel.IContainer components = null;
 
+        private System.Windows.Forms.Button button_Shop;
+
+        private System.Windows.Forms.ListView listView_PlayerUnits;
+        private System.Windows.Forms.CheckBox checkBox_Group;
+        private System.Windows.Forms.CheckBox checkBox_Sort;
+        private System.Windows.Forms.ColumnHeader column_Name;
+        private System.Windows.Forms.ColumnHeader column_Level;
+        private System.Windows.Forms.Button button_Sell;
+        private System.Windows.Forms.ColumnHeader column_Yield;
+        private System.Windows.Forms.Label label_Gold;
+        private System.Windows.Forms.CheckBox checkBox_SortedInverse;
+        private System.Windows.Forms.ColumnHeader column_Price;
+        private System.Windows.Forms.ComboBox comboBox_SortBy;
+        private System.Windows.Forms.ComboBox comboBox_GroupBy;
+        private System.Windows.Forms.PictureBox pictureBox1;
+        private System.Windows.Forms.ProgressBar progressBar_Earn;
+        private System.Windows.Forms.Button button_Prestige;
+        private System.Windows.Forms.Label label_TotalYieldName;
+        private System.Windows.Forms.Label label_TotalYield;
+        private System.Windows.Forms.Label label_YieldMultiplier;
+        private System.Windows.Forms.Label label_PrestigeLvl;
+        private System.Windows.Forms.Label label_YMName;
+        private System.Windows.Forms.Label s;
+
         /// <summary>
         /// Clean up any resources being used.
         /// </summary>
@@ -19,7 +43,6 @@
             }
             base.Dispose(disposing);
         }
-
         #region Windows Form Designer generated code
 
         /// <summary>
@@ -295,28 +318,5 @@
         }
 
         #endregion
-
-        private System.Windows.Forms.Button button_Shop;
-        private System.Windows.Forms.ListView listView_PlayerUnits;
-        private System.Windows.Forms.CheckBox checkBox_Group;
-        private System.Windows.Forms.CheckBox checkBox_Sort;
-        private System.Windows.Forms.ColumnHeader column_Name;
-        private System.Windows.Forms.ColumnHeader column_Level;
-        private System.Windows.Forms.Button button_Sell;
-        private System.Windows.Forms.ColumnHeader column_Yield;
-        private System.Windows.Forms.Label label_Gold;
-        private System.Windows.Forms.CheckBox checkBox_SortedInverse;
-        private System.Windows.Forms.ColumnHeader column_Price;
-        private System.Windows.Forms.ComboBox comboBox_SortBy;
-        private System.Windows.Forms.ComboBox comboBox_GroupBy;
-        private System.Windows.Forms.PictureBox pictureBox1;
-        private System.Windows.Forms.ProgressBar progressBar_Earn;
-        private System.Windows.Forms.Button button_Prestige;
-        private System.Windows.Forms.Label label_TotalYieldName;
-        private System.Windows.Forms.Label label_TotalYield;
-        private System.Windows.Forms.Label label_YieldMultiplier;
-        private System.Windows.Forms.Label label_PrestigeLvl;
-        private System.Windows.Forms.Label label_YMName;
-        private System.Windows.Forms.Label s;
     }
 }

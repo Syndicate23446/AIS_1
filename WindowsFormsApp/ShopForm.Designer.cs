@@ -7,6 +7,26 @@
         /// </summary>
         private System.ComponentModel.IContainer components = null;
 
+        private System.Windows.Forms.ListView listView_main;
+
+        private System.Windows.Forms.ColumnHeader column_Name;
+        private System.Windows.Forms.Button button_Info;
+        private System.Windows.Forms.Button button_Remove;
+        private System.Windows.Forms.Label label_Gold;
+        private System.Windows.Forms.Button button_Buy;
+        private System.Windows.Forms.ColumnHeader column_Yield;
+        private System.Windows.Forms.HelpProvider helpProvider1;
+        private System.Windows.Forms.ComboBox comboBox_GroupBy;
+        private System.Windows.Forms.ComboBox comboBox_SortBy;
+        private System.Windows.Forms.CheckBox checkBox_SortedInverse;
+        private System.Windows.Forms.CheckBox checkBox_Group;
+        private System.Windows.Forms.CheckBox checkBox_Sort;
+        private System.Windows.Forms.ColumnHeader column_Price;
+        private System.Windows.Forms.Button button_AddRandom;
+        private System.Windows.Forms.ComboBox comboBox_AddRandom;
+        private System.Windows.Forms.PictureBox pictureBox1;
+        private System.Windows.Forms.CheckBox checkBox_HideB;
+
         /// <summary>
         /// Освободить все используемые ресурсы.
         /// </summary>
@@ -19,7 +39,6 @@
             }
             base.Dispose(disposing);
         }
-
         #region Код, автоматически созданный конструктором форм Windows
 
         /// <summary>
@@ -246,25 +265,6 @@
         }
 
         #endregion
-
-        private System.Windows.Forms.ListView listView_main;
-        private System.Windows.Forms.ColumnHeader column_Name;
-        private System.Windows.Forms.Button button_Info;
-        private System.Windows.Forms.Button button_Remove;
-        private System.Windows.Forms.Label label_Gold;
-        private System.Windows.Forms.Button button_Buy;
-        private System.Windows.Forms.ColumnHeader column_Yield;
-        private System.Windows.Forms.HelpProvider helpProvider1;
-        private System.Windows.Forms.ComboBox comboBox_GroupBy;
-        private System.Windows.Forms.ComboBox comboBox_SortBy;
-        private System.Windows.Forms.CheckBox checkBox_SortedInverse;
-        private System.Windows.Forms.CheckBox checkBox_Group;
-        private System.Windows.Forms.CheckBox checkBox_Sort;
-        private System.Windows.Forms.ColumnHeader column_Price;
-        private System.Windows.Forms.Button button_AddRandom;
-        private System.Windows.Forms.ComboBox comboBox_AddRandom;
-        private System.Windows.Forms.PictureBox pictureBox1;
-        private System.Windows.Forms.CheckBox checkBox_HideB;
     }
 }
 

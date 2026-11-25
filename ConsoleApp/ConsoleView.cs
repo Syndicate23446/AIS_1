@@ -14,22 +14,61 @@ namespace ConsoleApp
         private IReadOnlyList<ShopUnitDto> catalog = Array.Empty<ShopUnitDto>();
         private IReadOnlyList<ArmyUnitDto> army = Array.Empty<ArmyUnitDto>();
         private PrestigeDto prestigeInfo;
-
         private ConsoleHeaderDto newHeader;
         private ConsoleHeaderDto currentHeader;
-        public event Action<ShopUnitDto> BuyRequest;
-        public event Action AddRandomRequest;
-        public event Action<EditUnitDto> EditRequest;
-        public event Action<ShopUnitDto> RemoveRequest;
-        public event Action CatalogRequest;
-        public event Action ArmyRequest;
-        public event Action<ArmyUnitDto> SellRequest;
-        public event Action PrestigeInfoRequest;
-        public event Action PrestigeRequest;
         bool gameOver = false;
         bool gameWon = false;
         string currentTitle = "";
 
+        int SafeWidth
+        {
+            get
+            {
+                try { return Math.Max(40, Console.WindowWidth - 1); }
+                catch { return 79; }
+            }
+        }
+
+        /// <summary>
+        /// Возникает при выборе юнита для покупки. Передаёт выбранную запись каталога.
+        /// </summary>
+        public event Action<ShopUnitDto> BuyRequest;
+        /// <summary>
+        /// Возникает при выборе команды добавления случайного юнита в каталог.
+        /// </summary>
+        public event Action AddRandomRequest;
+        /// <summary>
+        /// Передаёт запрос на изменение базового дохода и цены выбранного юнита каталога.
+        /// </summary>
+        public event Action<EditUnitDto> EditRequest;
+        /// <summary>
+        /// Возникает при выборе юнита для удаления из каталога. Передаёт выбранную запись каталога.
+        /// </summary>
+        public event Action<ShopUnitDto> RemoveRequest;
+        /// <summary>
+        /// Возникает, когда консоли нужен актуальный список юнитов магазина.
+        /// </summary>
+        public event Action CatalogRequest;
+        /// <summary>
+        /// Возникает, когда консоли нужен актуальный состав армии игрока.
+        /// </summary>
+        public event Action ArmyRequest;
+        /// <summary>
+        /// Возникает при выборе юнита для продажи. Передаёт выбранную запись армии.
+        /// </summary>
+        public event Action<ArmyUnitDto> SellRequest;
+        /// <summary>
+        /// Возникает при запросе текущего уровня престижа и условий его повышения.
+        /// </summary>
+        public event Action PrestigeInfoRequest;
+        /// <summary>
+        /// Возникает, когда игрок запрашивает повышение престижа.
+        /// </summary>
+        public event Action PrestigeRequest;
+
+        /// <summary>
+        /// Выводит вступление и открывает главное меню консольной игры.
+        /// </summary>
         public void Run()
         {   
             try { Console.OutputEncoding = Encoding.UTF8; } catch { }
@@ -40,12 +79,77 @@ namespace ConsoleApp
             MainMenu();
         }
 
+        /// <summary>
+        /// Передаёт новые значения баланса, дохода и стоимости генерации для следующего обновления заголовка.
+        /// </summary>
+        /// <param name="header">Баланс, доход за тик и стоимость добавления случайного юнита.</param>
         public void SetHeader(ConsoleHeaderDto header)
         {
             lock (headerLock)
             {
                 newHeader = header;
             }
+        }
+        /// <summary>
+        /// Задаёт список юнитов, который консоль использует при показе магазина.
+        /// </summary>
+        /// <param name="units">Записи каталога с характеристиками юнитов и признаком их наличия в армии.</param>
+        public void SetCatalog(IReadOnlyList<ShopUnitDto> units)
+        {
+            catalog = units;
+        }
+
+        /// <summary>
+        /// Задаёт список купленных юнитов для вывода армии в консоли.
+        /// </summary>
+        /// <param name="units">Записи юнитов армии с доходом и ценой продажи.</param>
+        public void SetArmy(IReadOnlyList<ArmyUnitDto> units)
+        {
+            army = units;
+        }
+
+        /// <summary>
+        /// Задаёт сведения об уровне престижа и условиях его повышения для меню престижа.
+        /// </summary>
+        /// <param name="info">Уровень и множитель престижа, требуемый доход и доступность повышения.</param>
+        public void SetPrestigeInfo(PrestigeDto info)
+        {
+            prestigeInfo = info;
+        }
+        /// <summary>
+        /// Выводит сообщение игроку в консоли.
+        /// </summary>
+        /// <param name="message">Текст сообщения для игрока.</param>
+        public void ShowMessage(string message)
+        {
+            Console.WriteLine();
+            Console.WriteLine(message);
+        }
+
+        /// <summary>
+        /// Показывает доступные расы и считывает название, введённое игроком.
+        /// </summary>
+        /// <param name="raceNames">Названия рас, доступные для выбора.</param>
+        /// <returns>Строка, введённая игроком для выбора расы.</returns>
+        public string ReadRace(string[] raceNames)
+        {
+            Console.Write($"Раса ({string.Join(", ", raceNames)}): ");
+            return ReadLineLive();
+        }
+
+        /// <summary>
+        /// Помечает игру как выигранную для показа экрана победы в цикле консольного ввода.
+        /// </summary>
+        public void OnWinGame()
+        {
+            gameWon = true;
+        }
+        /// <summary>
+        /// Помечает игру как проигранную для показа экрана поражения в цикле консольного ввода.
+        /// </summary>
+        public void OnGameOver()
+        {
+            gameOver = true;
         }
 
         private bool TryApplyHeaderUpdate()
@@ -58,11 +162,6 @@ namespace ConsoleApp
                 newHeader = null;
                 return true;
             }
-        }
-        public void ShowMessage(string message)
-        {
-            Console.WriteLine();
-            Console.WriteLine(message);
         }
 
         /// <summary>
@@ -122,6 +221,7 @@ namespace ConsoleApp
             }
             Console.ReadKey(true);
         }
+
         /// <summary>
         /// Пауза
         /// </summary>
@@ -131,15 +231,6 @@ namespace ConsoleApp
             ReadKeyLive();
         }
 
-        public void OnWinGame()
-        {
-            gameWon = true;
-        }
-
-        public void OnGameOver()
-        {
-            gameOver = true;
-        }
         /// <summary>
         /// Отображает экран проигрыша
         /// </summary>
@@ -186,7 +277,6 @@ namespace ConsoleApp
             Console.WriteLine(BuildHeader(title));
             Console.WriteLine(new string('-', Math.Min(BuildHeader(title).Length, SafeWidth)));
         }
-
         /// <summary>Перерисовывает только строку 0 (заголовок с золотом), не трогая ввод.</summary>
         void RefreshHeader()
         {
@@ -203,15 +293,6 @@ namespace ConsoleApp
                 Console.SetCursorPosition(x, y);
             }
             catch { }
-        }
-
-        int SafeWidth
-        {
-            get
-            {
-                try { return Math.Max(40, Console.WindowWidth - 1); }
-                catch { return 79; }
-            }
         }
 
         void MainMenu()
@@ -253,7 +334,6 @@ namespace ConsoleApp
                 }
             }
         }
-
         void ArmyMenu()
         {
             string sortBy = null;
@@ -297,7 +377,6 @@ namespace ConsoleApp
                 }
             }
         }
-
         void SellUnit(List<ArmyUnitDto> display)
         {
             Console.Write("\nНомер юнита для продажи: ");
@@ -311,10 +390,6 @@ namespace ConsoleApp
 
             SellRequest?.Invoke(display[number - 1]);
             Pause();
-        }
-        public void SetCatalog(IReadOnlyList<ShopUnitDto> units)
-        {
-            catalog = units;
         }
 
         void ShopMenu()
@@ -362,10 +437,6 @@ namespace ConsoleApp
                 }
             }
         }
-        public void SetPrestigeInfo(PrestigeDto info)
-        {
-            prestigeInfo = info;
-        }
         void PrestigeMenu()
         {
             BeginScreen("ПРЕСТИЖ");
@@ -401,7 +472,6 @@ namespace ConsoleApp
 
             Pause();
         }
-
         void BuyUnit(List<ShopUnitDto> display)
         {
             Console.Write("\nНомер юнита для покупки: ");
@@ -420,11 +490,7 @@ namespace ConsoleApp
 
             Pause();
         }
-        public string ReadRace(string[] raceNames)
-        {
-            Console.Write($"Раса ({string.Join(", ", raceNames)}): ");
-            return ReadLineLive();
-        }
+
         void AddRandomUnit()
         {
             BeginScreen("СЛУЧАЙНЫЙ ЮНИТ");
@@ -473,7 +539,6 @@ namespace ConsoleApp
                 Console.WriteLine("\nНеверный номер.");
             Pause();
         }
-
         /// <summary>Применяет сортировку к последовательности юнитов.</summary>
         List<ArmyUnitDto> SortUnits(IEnumerable<ArmyUnitDto> units, string sortBy, bool descending)
         {
@@ -487,10 +552,6 @@ namespace ConsoleApp
             }
             if (descending) sorted = sorted.Reverse();
             return sorted.ToList();
-        }
-        public void SetArmy(IReadOnlyList<ArmyUnitDto> units)
-        {
-            army = units;
         }
 
         /// <summary>

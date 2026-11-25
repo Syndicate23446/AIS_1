@@ -18,6 +18,29 @@ namespace WindowsFormsApp
     {
         private readonly Timer _uiAnimationTimer = new Timer();
         private readonly SoundPlayer _buySound = new SoundPlayer(Properties.Resources.buy_1);
+        private IReadOnlyList<ArmyUnitDto> army = Array.Empty<ArmyUnitDto>();
+        internal IReadOnlyList<ArmyUnitDto> ShownEntities;
+        protected Action ListViewOut;
+        protected List<string> EntityPropNames = new List<string>() { "Name", "Level", "Yield", "Price" };
+        protected List<string> GroupByNames = new List<string>() { "Race", "Rank" };
+
+        /// <summary>
+        /// Возникает при нажатии кнопки открытия магазина.
+        /// </summary>
+        public event Action OpenShopRequest;
+        /// <summary>
+        /// Передаёт запрос на продажу юнита с выбранным идентификатором из армии.
+        /// </summary>
+        public event Action<Guid> SellRequest;
+        /// <summary>
+        /// Возникает, когда игрок запрашивает повышение престижа.
+        /// </summary>
+        public event Action PrestigeRequest;
+        /// <summary>
+        /// Запрашивает у презентера текущую долю прошедшего игрового тика для индикатора.
+        /// </summary>
+        public event Action TickProgressRequest;
+
         /// <summary>
         /// Инициализирует новый экземпляр формы <see cref="MainForm"/> и подписывается на события игровой логики.
         /// </summary>
@@ -40,23 +63,40 @@ namespace WindowsFormsApp
             _uiAnimationTimer.Tick += UpdateProgressBar;
             _uiAnimationTimer.Start();
         }
-        private IReadOnlyList<ArmyUnitDto> army = Array.Empty<ArmyUnitDto>();
-        internal IReadOnlyList<ArmyUnitDto> ShownEntities;
-        protected Action ListViewOut;
-        public event Action OpenShopRequest;
-        public event Action<Guid> SellRequest;
-        public event Action PrestigeRequest;
-        public event Action TickProgressRequest;
-        protected List<string> EntityPropNames = new List<string>() { "Name", "Level", "Yield", "Price" };
-        protected List<string> GroupByNames = new List<string>() { "Race", "Rank" };
 
-        public void SellSuccess()
+        /// <summary>
+        /// Обновляет отображаемый состав армии с учётом настроек списка.
+        /// </summary>
+        /// <param name="units">Записи юнитов армии с доходом и ценой продажи.</param>
+        public void ShowArmy(IReadOnlyList<ArmyUnitDto> units)
         {
-            _buySound.Play();
+            if (InvokeRequired)
+            {
+                Invoke(new Action<IReadOnlyList<ArmyUnitDto>>(ShowArmy), units);
+                return;
+            }
+
+            army = units;
+            RedrawListView();
+        }
+        /// <summary>
+        /// Обновляет Label с монетками
+        /// </summary>
+        /// <param name="gold">Текущий запас золота игрока.</param>
+        public void ShowGold(long gold)
+        {
+            if (InvokeRequired)
+            {
+                BeginInvoke(new Action<long>(ShowGold), gold);
+                return;
+            }
+
+            label_Gold.Text = gold.ToString();
         }
         /// <summary>
         /// Обновляет форму
         /// </summary>
+        /// <param name="stats">Доход армии до применения множителя, уровень престижа и множитель дохода.</param>
         public void ShowStats(MainStatsDto stats)
         {
             if (InvokeRequired)
@@ -70,44 +110,9 @@ namespace WindowsFormsApp
             label_YieldMultiplier.Text = "x" + stats.IncomeMultiplier;
         }
         /// <summary>
-        /// Обновляет Label с монетками
+        /// Отображает на индикаторе, какая часть текущего игрового тика прошла.
         /// </summary>
-        public void ShowGold(long gold)
-        {
-            if (InvokeRequired)
-            {
-                BeginInvoke(new Action<long>(ShowGold), gold);
-                return;
-            }
-
-            label_Gold.Text = gold.ToString();
-        }
-        private void UpdateProgressBar(object sender, EventArgs e)
-        {
-            TickProgressRequest?.Invoke();
-            //if (logic == null) return;
-            //if (logic.GoldPerTick == 0)
-            //{
-            //    progressBar_Earn.Value = 0;
-            //    return;
-            //}
-
-            //double progress = logic.GetProgressFraction();
-            //int targetValue = (int)(progress * progressBar_Earn.Maximum);
-
-            //targetValue = Math.Max(0, Math.Min(targetValue, progressBar_Earn.Maximum));
-
-            //if (targetValue < progressBar_Earn.Maximum)
-            //{
-            //    progressBar_Earn.Value = targetValue + 1;
-            //    progressBar_Earn.Value = targetValue;
-            //}
-            //else
-            //{
-            //    progressBar_Earn.Value = targetValue;
-            //}
-        }
-
+        /// <param name="progress">Доля прошедшего интервала игрового тика в диапазоне от 0 до 1.</param>
         public void ShowTickProgress(double progress)
         {
             if (progress <= 0)
@@ -124,6 +129,74 @@ namespace WindowsFormsApp
 
             progressBar_Earn.Value = value;
         }
+        /// <summary>
+        /// Воспроизводит звук успешной продажи юнита.
+        /// </summary>
+        public void SellSuccess()
+        {
+            _buySound.Play();
+        }
+        /// <summary>
+        /// Запрашивает подтверждение повышения престижа со сбросом армии и каталога.
+        /// </summary>
+        /// <returns>true, если игрок подтвердил повышение престижа, иначе false.</returns>
+        public bool ConfirmPrestige()
+        {
+            var answer = MessageBox.Show(this, "Prestige will reset your army and catalog. Continue?", "Confirmation", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+
+            return answer == DialogResult.Yes;
+        }
+        /// <summary>
+        /// Показывает игроку сообщение об ошибке.
+        /// </summary>
+        /// <param name="message">Текст сообщения для игрока.</param>
+        public void ShowError(string message)
+        {
+            MessageBox.Show(this, message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+        }
+
+        /// <summary>
+        /// Реакция на победу: отображает сообщение о победе и закрывает приложение.
+        /// Вызывается с помощью Invoke при получении события из таймерного потока.
+        /// </summary>
+        public void OnWinGame()
+        {
+            if (InvokeRequired)
+            {
+                Invoke(new Action(OnWinGame));
+                return;
+            }
+
+            MessageBox.Show(
+                "Congratulations! You have successfully collected 250 units and won the game!",
+                "Victory!",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+
+            Close();
+        }
+
+        /// <summary>
+        /// Реакция на проигрыш: показать сообщение и закрыть приложение.
+        /// Событие может прийти из таймерного потока, поэтому Invoke.
+        /// </summary>
+        public void OnGameOver()
+        {
+            if (InvokeRequired)
+            {
+                Invoke(new Action(OnGameOver));
+                return;
+            }
+
+            MessageBox.Show(
+                "You lose!\nYou have run out of gold, and there is no income from the army. \nHow did you even manage to get here?!",
+                "Game Over",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Stop);
+
+            Close();
+        }
+
         /// <summary>
         /// Обновляет ListView с юнитами игрока
         /// </summary>
@@ -166,18 +239,6 @@ namespace WindowsFormsApp
             }
 
             ListViewOut();
-        }
-
-        public void ShowArmy(IReadOnlyList<ArmyUnitDto> units)
-        {
-            if (InvokeRequired)
-            {
-                Invoke(new Action<IReadOnlyList<ArmyUnitDto>>(ShowArmy), units);
-                return;
-            }
-
-            army = units;
-            RedrawListView();
         }
 
         protected void ShowListView()
@@ -224,11 +285,37 @@ namespace WindowsFormsApp
             }
         }
 
+        private void UpdateProgressBar(object sender, EventArgs e)
+        {
+            TickProgressRequest?.Invoke();
+            //if (logic == null) return;
+            //if (logic.GoldPerTick == 0)
+            //{
+            //    progressBar_Earn.Value = 0;
+            //    return;
+            //}
+
+            //double progress = logic.GetProgressFraction();
+            //int targetValue = (int)(progress * progressBar_Earn.Maximum);
+
+            //targetValue = Math.Max(0, Math.Min(targetValue, progressBar_Earn.Maximum));
+
+            //if (targetValue < progressBar_Earn.Maximum)
+            //{
+            //    progressBar_Earn.Value = targetValue + 1;
+            //    progressBar_Earn.Value = targetValue;
+            //}
+            //else
+            //{
+            //    progressBar_Earn.Value = targetValue;
+            //}
+        }
+
         private void button_Shop_Click(object sender, EventArgs e)
         {
             OpenShopRequest?.Invoke();
         }
-
+        
         private void button_Sell_Click(object sender, EventArgs e)
         {
             var selectedItems = listView_PlayerUnits.SelectedItems;
@@ -250,7 +337,6 @@ namespace WindowsFormsApp
         {
             RedrawListView();
         }
-
         private void checkBox_Group_CheckedChanged(object sender, EventArgs e)
         {
             RedrawListView();
@@ -268,72 +354,19 @@ namespace WindowsFormsApp
             }
             RedrawListView();
         }
-        
+
         private void comboBox_GroupBy_SelectedIndexChanged(object sender, EventArgs e)
         {
             RedrawListView();
         }
-
         private void comboBox_SortedBy_SelectedIndexChanged(object sender, EventArgs e)
         {
             RedrawListView();
-        }
-        /// <summary>
-        /// Реакция на проигрыш: показать сообщение и закрыть приложение.
-        /// Событие может прийти из таймерного потока, поэтому Invoke.
-        /// </summary>
-        public void OnGameOver()
-        {
-            if (InvokeRequired)
-            {
-                Invoke(new Action(OnGameOver));
-                return;
-            }
-
-            MessageBox.Show(
-                "You lose!\nYou have run out of gold, and there is no income from the army. \nHow did you even manage to get here?!",
-                "Game Over",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Stop);
-
-            Close();
-        }
-
-        /// <summary>
-        /// Реакция на победу: отображает сообщение о победе и закрывает приложение.
-        /// Вызывается с помощью Invoke при получении события из таймерного потока.
-        /// </summary>
-        public void OnWinGame()
-        {
-            if (InvokeRequired)
-            {
-                Invoke(new Action(OnWinGame));
-                return;
-            }
-
-            MessageBox.Show(
-                "Congratulations! You have successfully collected 250 units and won the game!",
-                "Victory!",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
-
-            Close();
         }
 
         private void button_Prestige_Click(object sender, EventArgs e)
         {
             PrestigeRequest?.Invoke();
-        }
-        public bool ConfirmPrestige()
-        {
-            var answer = MessageBox.Show(this, "Prestige will reset your army and catalog. Continue?", "Confirmation", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-
-            return answer == DialogResult.Yes;
-        }
-
-        public void ShowError(string message)
-        {
-            MessageBox.Show(this, message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
         }
     }
 }

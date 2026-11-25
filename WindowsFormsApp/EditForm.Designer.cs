@@ -7,6 +7,12 @@
         /// </summary>
         private System.ComponentModel.IContainer components = null;
 
+        private System.Windows.Forms.TextBox textBox_BaseYieldInput;
+        private System.Windows.Forms.TextBox textBox_PriceInput;
+        private System.Windows.Forms.Label label_Yield;
+        private System.Windows.Forms.Label label_Price;
+        private System.Windows.Forms.Button button_Apply;
+
         /// <summary>
         /// Clean up any resources being used.
         /// </summary>
@@ -19,7 +25,6 @@
             }
             base.Dispose(disposing);
         }
-
         #region Windows Form Designer generated code
 
         /// <summary>
@@ -104,10 +109,5 @@
         }
 
         #endregion
-        private System.Windows.Forms.TextBox textBox_BaseYieldInput;
-        private System.Windows.Forms.TextBox textBox_PriceInput;
-        private System.Windows.Forms.Label label_Yield;
-        private System.Windows.Forms.Label label_Price;
-        private System.Windows.Forms.Button button_Apply;
     }
 }

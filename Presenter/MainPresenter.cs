@@ -15,6 +15,11 @@ namespace Presenter
         private readonly IMainView _mainView;
         private readonly ILogic _logic;
 
+        /// <summary>
+        /// Связывает главное окно с игровой логикой и заполняет армию, баланс и статистику.
+        /// </summary>
+        /// <param name="mainView">Главное игровое окно, которое отображает армию, баланс и статистику.</param>
+        /// <param name="logic">Фасад игровой модели для выполнения команд и получения уведомлений об изменениях.</param>
         public MainPresenter(IMainView mainView, ILogic logic)
         {
             _mainView = mainView;
@@ -33,12 +38,7 @@ namespace Presenter
             UpdateStats();
             UpdateGold();
         }
-
-        private void OnSellRequest(Guid unitId)
-        {
-            if (_logic.SellPlayerUnit(unitId)) _mainView.SellSuccess();
-        }
-        public void UpdateArmy()
+        private void UpdateArmy()
         {
             _mainView.ShowArmy(_logic.GetPlayerUnits());
         }
@@ -46,12 +46,16 @@ namespace Presenter
         {
             _mainView.ShowGold(_logic.Gold);
         }
-
         private void UpdateStats()
         {
             var stats = new MainStatsDto(_logic.GetTotalYield(), _logic.PrestigeLevel, _logic.IncomeMultiplier);
 
             _mainView.ShowStats(stats);
+        }
+
+        private void OnSellRequest(Guid unitId)
+        {
+            if (_logic.SellPlayerUnit(unitId)) _mainView.SellSuccess();
         }
         private void OnPrestigeRequest()
         {
@@ -80,6 +84,9 @@ namespace Presenter
 
             _mainView.ShowTickProgress(progress);
         }
+        /// <summary>
+        /// Отписывает презентер от событий представления и игровой модели.
+        /// </summary>
         public void Dispose()
         {
             _mainView.TickProgressRequest -= OnTickProgressRequest;

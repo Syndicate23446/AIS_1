@@ -77,7 +77,7 @@ namespace Model.Services
         /// <summary>
         /// Устанавливает новый интервал таймера. Если новый интервал меньше или равен нулю, метод не выполняет никаких действий.
         /// </summary>
-        /// <param name="newInterval"></param>
+        /// <param name="newInterval">Новая положительная длительность интервала между тиками.</param>
         public void SetInterval(TimeSpan newInterval)
         {
             if (newInterval <= TimeSpan.Zero) return;
@@ -92,7 +92,7 @@ namespace Model.Services
         /// <summary>
         /// Изменяет текущий интервал на заданное смещение. Если результат будет меньше или равен нулю, метод не выполняет никаких действий.
         /// </summary>
-        /// <param name="delta"></param>
+        /// <param name="delta">Смещение, которое прибавляется к текущей длительности интервала.</param>
         public void ModifyInterval(TimeSpan delta)
         {
             SetInterval(Interval + delta);
@@ -100,7 +100,7 @@ namespace Model.Services
         /// <summary>
         /// Умножает текущий интервал на заданный коэффициент. Если коэффициент меньше или равен нулю, метод не выполняет никаких действий.
         /// </summary>
-        /// <param name="factor"></param>
+        /// <param name="factor">Положительный коэффициент, на который умножается длительность интервала.</param>
         public void MultiplyInterval(double factor)
         {
             if (factor <= 0) return;
@@ -119,6 +119,7 @@ namespace Model.Services
         /// <summary>
         /// Возвращает прогресс текущего интервала от 0.0 до 1.0
         /// </summary>
+        /// <returns>Доля прошедшего интервала от 0 до 1. При остановленном таймере возвращает 0.</returns>
         public double GetProgressFraction()
         {
             if (!IsRunning) return 0.0;

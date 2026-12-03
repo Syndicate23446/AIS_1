@@ -27,6 +27,8 @@ namespace Presenter
             _view.BuyRequest += OnBuyRequest;
             _view.AddRandomRequest += OnAddRandomRequest;
             _view.EditRequest += OnEditRequest;
+            _logic.PrestigeInfo += OnPrestigeInfoReady;
+            _logic.ConsoleHeaderInfo += OnConsoleHeaderReady;
             _view.RemoveRequest += OnRemoveRequest;
             _view.CatalogRequest += OnCatalogRequest;
             _view.ArmyRequest += OnArmyRequest;
@@ -41,9 +43,11 @@ namespace Presenter
 
         private void UpdateHeader()
         {
-            var header = new ConsoleHeaderDto(_logic.Gold, _logic.GoldPerTick, _logic.RandomUnitCost);
-
-            _view.SetHeader(header);
+            _logic.RequestConsoleHeader();
+        }
+        private void OnConsoleHeaderReady(object sender, ValueEventArgs<ConsoleHeaderDto> e)
+        {
+            _view.SetHeader(e.Value);
         }
         private void OnBuyRequest(ShopUnitDto unit)
         {
@@ -130,11 +134,12 @@ namespace Presenter
         }
         private void OnPrestigeInfoRequest()
         {
-            var info = new PrestigeDto(_logic.PrestigeLevel, _logic.IncomeMultiplier, _logic.PrestigeIncomeRequirement, _logic.IsMaxPrestige, _logic.CanPrestige);
-
-            _view.SetPrestigeInfo(info);
+            _logic.RequestPrestigeInfo();
         }
-
+        private void OnPrestigeInfoReady(object sender, ValueEventArgs<PrestigeDto> e)
+        {
+            _view.SetPrestigeInfo(e.Value);
+        }
         private void OnPrestigeRequest()
         {
             if (_logic.Prestige()) _view.ShowMessage($"Престиж выполнен! Новый множитель: ×{_logic.IncomeMultiplier}.");
@@ -151,7 +156,9 @@ namespace Presenter
             _view.AddRandomRequest -= OnAddRandomRequest;
             _view.EditRequest -= OnEditRequest;
             _view.RemoveRequest -= OnRemoveRequest;
-            _view.CatalogRequest += OnCatalogRequest;
+            _view.CatalogRequest -= OnCatalogRequest;
+            _logic.PrestigeInfo -= OnPrestigeInfoReady;
+            _logic.ConsoleHeaderInfo -= OnConsoleHeaderReady;
             _view.ArmyRequest -= OnArmyRequest;
             _view.SellRequest -= OnSellRequest;
             _view.PrestigeInfoRequest -= OnPrestigeInfoRequest;

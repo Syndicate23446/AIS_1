@@ -6,6 +6,7 @@ using Shared.DTO;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.Remoting.Messaging;
 
 namespace Model
 {
@@ -81,6 +82,10 @@ namespace Model
         /// Событие изменения состояния игры.
         /// </summary>
         public event Action StateChanged;
+        public event EventHandler<ValueEventArgs<PrestigeDto>> PrestigeInfo;
+        public event EventHandler<ValueEventArgs<MainStatsDto>> MainStatsInfo;
+        public event EventHandler<ValueEventArgs<ConsoleHeaderDto>> ConsoleHeaderInfo;
+        public event EventHandler<ValueEventArgs<ShopBalanceDto>> ShopBalanceInfo;
 
         /// <summary>
         /// Инициализирует новый экземпляр класса <see cref="Logic"/> и запускает игровой таймер.
@@ -649,6 +654,50 @@ namespace Model
                 StateChanged?.Invoke();
             }
             return success;
+        }
+        public void RequestPrestigeInfo()
+        {
+            PrestigeDto info;
+
+            lock (gameLock)
+            {
+                info = new PrestigeDto(PrestigeLevel, IncomeMultiplier, PrestigeIncomeRequirement, IsMaxPrestige, CanPrestige);
+            }
+
+            PrestigeInfo?.Invoke(this, new ValueEventArgs<PrestigeDto>(info));
+        }
+        public void RequestMainStats() 
+        {
+            MainStatsDto stats;
+
+            lock (gameLock)
+            {
+                stats = new MainStatsDto(GetTotalYield(), PrestigeLevel, IncomeMultiplier);
+            }
+
+            MainStatsInfo?.Invoke(this, new ValueEventArgs<MainStatsDto>(stats));
+        }
+        public void RequestConsoleHeader()
+        {
+            ConsoleHeaderDto header;
+
+            lock (gameLock)
+            {
+                header = new ConsoleHeaderDto(Gold, GoldPerTick, RandomUnitCost);
+            }
+
+            ConsoleHeaderInfo?.Invoke(this, new ValueEventArgs<ConsoleHeaderDto>(header));
+        }
+        public void RequestShopBalance()
+        {
+            ShopBalanceDto balance;
+
+            lock (gameLock)
+            {
+                balance = new ShopBalanceDto(Gold, RandomUnitCost);
+            }
+
+            ShopBalanceInfo?.Invoke(this, new ValueEventArgs<ShopBalanceDto>(balance));
         }
         /// <summary>
         /// Удаляет юнита из каталога.

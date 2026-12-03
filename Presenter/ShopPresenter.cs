@@ -25,6 +25,7 @@ namespace Presenter
             _shopView.BuyRequest += OnBuyRequest;
             _logic.GoldChanged += UpdateBalance;
             _logic.StateChanged += UpdateCatalog;
+            _logic.ShopBalanceInfo += OnShopBalanceReady;
             _shopView.AddRandomRequest += OnAddRandomRequest;
             _shopView.RemoveRequest += OnRemoveRequest;
             _shopView.EditRequest += OnEditRequest;
@@ -38,8 +39,11 @@ namespace Presenter
 
         private void UpdateBalance() 
         {
-            var balance = new ShopBalanceDto(_logic.Gold, _logic.RandomUnitCost);
-            _shopView.ShowBalance(balance);
+            _logic.RequestShopBalance();
+        }
+        private void OnShopBalanceReady(object sender, ValueEventArgs<ShopBalanceDto> e)
+        {
+            _shopView.ShowBalance(e.Value);
         }
         private void UpdateCatalog()
         {
@@ -116,6 +120,7 @@ namespace Presenter
             _shopView.BuyRequest -= OnBuyRequest;
             _logic.GoldChanged -= UpdateBalance;
             _logic.StateChanged -= UpdateCatalog;
+            _logic.ShopBalanceInfo -= OnShopBalanceReady;
             _shopView.AddRandomRequest -= OnAddRandomRequest;
             _shopView.RemoveRequest -= OnRemoveRequest;
             _shopView.EditRequest -= OnEditRequest;

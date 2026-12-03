@@ -1,4 +1,6 @@
-﻿using System;
+﻿using Shared;
+using Shared.DTO;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -11,6 +13,9 @@ namespace Model.Interfaces
     /// </summary>
     public interface IProgressionService
     {
+        event EventHandler<ValueEventArgs<MainStatsDto>> MainStatsInfo;
+        event EventHandler<ValueEventArgs<PrestigeDto>> PrestigeInfo;
+        
         /// <summary>
         /// Текущий уровень престижа.
         /// </summary>
@@ -41,6 +46,8 @@ namespace Model.Interfaces
         /// </summary>
         /// <returns>true, если уровень престижа повышен, иначе false.</returns>
         bool Prestige();
+        void RequestPrestigeInfo();
+        void RequestMainStats();
     }
 }
 

@@ -1,4 +1,6 @@
-﻿using System;
+﻿using Shared;
+using Shared.DTO;
+using System;
 
 namespace Model.Interfaces
 {
@@ -7,6 +9,8 @@ namespace Model.Interfaces
     /// </summary>
     public interface IGameManager
     {
+        event EventHandler<ValueEventArgs<ConsoleHeaderDto>> ConsoleHeaderInfo;
+        event EventHandler<ValueEventArgs<ShopBalanceDto>> ShopBalanceInfo;
         /// <summary>
         /// Текущее количество золота игрока.
         /// </summary>
@@ -36,6 +40,8 @@ namespace Model.Interfaces
         /// Старт новой игры: сброс состояния, создание нового юнита и сохранение.
         /// </summary>
         void NewGame();
+        void RequestConsoleHeader();
+        void RequestShopBalance();
     }
 }
 

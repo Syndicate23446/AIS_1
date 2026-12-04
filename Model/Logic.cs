@@ -82,10 +82,22 @@ namespace Model
         /// Событие изменения состояния игры.
         /// </summary>
         public event Action StateChanged;
-        public event EventHandler<ValueEventArgs<PrestigeDto>> PrestigeInfo;
-        public event EventHandler<ValueEventArgs<MainStatsDto>> MainStatsInfo;
-        public event EventHandler<ValueEventArgs<ConsoleHeaderDto>> ConsoleHeaderInfo;
-        public event EventHandler<ValueEventArgs<ShopBalanceDto>> ShopBalanceInfo;
+        /// <summary>
+        /// Передаёт текущий уровень престижа, множитель дохода, требуемый доход и сведения о возможности повышения.
+        /// </summary>
+        public event Action<PrestigeDto> PrestigeInfo;
+        /// <summary>
+        /// Передаёт доход армии за тик до применения множителя, текущий уровень престижа и множитель дохода.
+        /// </summary>
+        public event Action<MainStatsDto> MainStatsInfo;
+        /// <summary>
+        /// Передаёт текущий запас золота, доход за тик и стоимость добавления случайного юнита для заголовка консоли.
+        /// </summary>
+        public event Action<ConsoleHeaderDto> ConsoleHeaderInfo;
+        /// <summary>
+        /// Передаёт текущий запас золота и стоимость добавления случайного юнита для отображения в магазине.
+        /// </summary>
+        public event Action<ShopBalanceDto> ShopBalanceInfo;
 
         /// <summary>
         /// Инициализирует новый экземпляр класса <see cref="Logic"/> и запускает игровой таймер.
@@ -655,6 +667,9 @@ namespace Model
             }
             return success;
         }
+        /// <summary>
+        /// Формирует сведения о престиже и условиях его повышения и передаёт их через событие <see cref="PrestigeInfo"/>.
+        /// </summary>
         public void RequestPrestigeInfo()
         {
             PrestigeDto info;
@@ -664,8 +679,11 @@ namespace Model
                 info = new PrestigeDto(PrestigeLevel, IncomeMultiplier, PrestigeIncomeRequirement, IsMaxPrestige, CanPrestige);
             }
 
-            PrestigeInfo?.Invoke(this, new ValueEventArgs<PrestigeDto>(info));
+            PrestigeInfo?.Invoke(info);
         }
+        /// <summary>
+        /// Формирует статистику для главного окна и передаёт её через событие <see cref="MainStatsInfo"/>.
+        /// </summary>
         public void RequestMainStats() 
         {
             MainStatsDto stats;
@@ -675,8 +693,11 @@ namespace Model
                 stats = new MainStatsDto(GetTotalYield(), PrestigeLevel, IncomeMultiplier);
             }
 
-            MainStatsInfo?.Invoke(this, new ValueEventArgs<MainStatsDto>(stats));
+            MainStatsInfo?.Invoke(stats);
         }
+        /// <summary>
+        /// Формирует данные для заголовка консоли и передаёт их через событие <see cref="ConsoleHeaderInfo"/>.
+        /// </summary>
         public void RequestConsoleHeader()
         {
             ConsoleHeaderDto header;
@@ -686,8 +707,11 @@ namespace Model
                 header = new ConsoleHeaderDto(Gold, GoldPerTick, RandomUnitCost);
             }
 
-            ConsoleHeaderInfo?.Invoke(this, new ValueEventArgs<ConsoleHeaderDto>(header));
+            ConsoleHeaderInfo?.Invoke(header);
         }
+        /// <summary>
+        /// Формирует данные о балансе магазина и передаёт их через событие <see cref="ShopBalanceInfo"/>.
+        /// </summary>
         public void RequestShopBalance()
         {
             ShopBalanceDto balance;
@@ -697,7 +721,7 @@ namespace Model
                 balance = new ShopBalanceDto(Gold, RandomUnitCost);
             }
 
-            ShopBalanceInfo?.Invoke(this, new ValueEventArgs<ShopBalanceDto>(balance));
+            ShopBalanceInfo?.Invoke(balance);
         }
         /// <summary>
         /// Удаляет юнита из каталога.

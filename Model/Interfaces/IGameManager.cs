@@ -9,8 +9,14 @@ namespace Model.Interfaces
     /// </summary>
     public interface IGameManager
     {
-        event EventHandler<ValueEventArgs<ConsoleHeaderDto>> ConsoleHeaderInfo;
-        event EventHandler<ValueEventArgs<ShopBalanceDto>> ShopBalanceInfo;
+        /// <summary>
+        /// Передаёт текущий запас золота, доход за тик и стоимость добавления случайного юнита для заголовка консоли.
+        /// </summary>
+        event Action<ConsoleHeaderDto> ConsoleHeaderInfo;
+        /// <summary>
+        /// Передаёт текущий запас золота и стоимость добавления случайного юнита для отображения в магазине.
+        /// </summary>
+        event Action<ShopBalanceDto> ShopBalanceInfo;
         /// <summary>
         /// Текущее количество золота игрока.
         /// </summary>
@@ -40,7 +46,13 @@ namespace Model.Interfaces
         /// Старт новой игры: сброс состояния, создание нового юнита и сохранение.
         /// </summary>
         void NewGame();
+        /// <summary>
+        /// Формирует данные для заголовка консоли и передаёт их через событие <see cref="ConsoleHeaderInfo"/>.
+        /// </summary>
         void RequestConsoleHeader();
+        /// <summary>
+        /// Формирует данные о балансе магазина и передаёт их через событие <see cref="ShopBalanceInfo"/>.
+        /// </summary>
         void RequestShopBalance();
     }
 }

@@ -29,7 +29,7 @@ namespace Presenter
             _mainView.SellRequest += OnSellRequest;
             _mainView.PrestigeRequest += OnPrestigeRequest;
             _logic.StateChanged += UpdateArmy;
-            _logic.MainStatsInfo += OnMainStatsReady;
+            _logic.MainStatsInfo += _mainView.ShowStats;
             _logic.StateChanged += UpdateStats;
             _logic.GoldChanged += UpdateGold;
             _logic.WinGame += _mainView.OnWinGame;
@@ -50,10 +50,6 @@ namespace Presenter
         private void UpdateStats()
         {
             _logic.RequestMainStats();
-        }
-        private void OnMainStatsReady(object sender, ValueEventArgs<MainStatsDto> e)
-        {
-            _mainView.ShowStats(e.Value);
         }
         private void OnSellRequest(Guid unitId)
         {
@@ -98,7 +94,7 @@ namespace Presenter
             _logic.StateChanged -= UpdateStats;
             _logic.GoldChanged -= UpdateGold;
             _logic.WinGame -= _mainView.OnWinGame;
-            _logic.MainStatsInfo -= OnMainStatsReady;
+            _logic.MainStatsInfo -= _mainView.ShowStats;
             _logic.LoseGame -= _mainView.OnGameOver;
         }
     }

@@ -3,6 +3,9 @@ using System.Collections.Generic;
 
 namespace Shared
 {
+    /// <summary>
+    /// Определяет взаимодействие с магазином для отображения баланса и каталога, покупки юнитов и изменения каталога.
+    /// </summary>
     public interface IShopView
     {
         /// <summary>

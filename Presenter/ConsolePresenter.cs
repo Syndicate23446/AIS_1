@@ -27,8 +27,8 @@ namespace Presenter
             _view.BuyRequest += OnBuyRequest;
             _view.AddRandomRequest += OnAddRandomRequest;
             _view.EditRequest += OnEditRequest;
-            _logic.PrestigeInfo += OnPrestigeInfoReady;
-            _logic.ConsoleHeaderInfo += OnConsoleHeaderReady;
+            _logic.PrestigeInfo += _view.SetPrestigeInfo;
+            _logic.ConsoleHeaderInfo += _view.SetHeader;
             _view.RemoveRequest += OnRemoveRequest;
             _view.CatalogRequest += OnCatalogRequest;
             _view.ArmyRequest += OnArmyRequest;
@@ -44,10 +44,6 @@ namespace Presenter
         private void UpdateHeader()
         {
             _logic.RequestConsoleHeader();
-        }
-        private void OnConsoleHeaderReady(object sender, ValueEventArgs<ConsoleHeaderDto> e)
-        {
-            _view.SetHeader(e.Value);
         }
         private void OnBuyRequest(ShopUnitDto unit)
         {
@@ -136,10 +132,6 @@ namespace Presenter
         {
             _logic.RequestPrestigeInfo();
         }
-        private void OnPrestigeInfoReady(object sender, ValueEventArgs<PrestigeDto> e)
-        {
-            _view.SetPrestigeInfo(e.Value);
-        }
         private void OnPrestigeRequest()
         {
             if (_logic.Prestige()) _view.ShowMessage($"Престиж выполнен! Новый множитель: ×{_logic.IncomeMultiplier}.");
@@ -157,8 +149,8 @@ namespace Presenter
             _view.EditRequest -= OnEditRequest;
             _view.RemoveRequest -= OnRemoveRequest;
             _view.CatalogRequest -= OnCatalogRequest;
-            _logic.PrestigeInfo -= OnPrestigeInfoReady;
-            _logic.ConsoleHeaderInfo -= OnConsoleHeaderReady;
+            _logic.PrestigeInfo -= _view.SetPrestigeInfo;
+            _logic.ConsoleHeaderInfo -= _view.SetHeader;
             _view.ArmyRequest -= OnArmyRequest;
             _view.SellRequest -= OnSellRequest;
             _view.PrestigeInfoRequest -= OnPrestigeInfoRequest;

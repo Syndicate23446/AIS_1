@@ -4,6 +4,9 @@ using System.Collections.Generic;
 
 namespace Shared
 {
+    /// <summary>
+    /// Определяет команды игрока и способы отображения игровых данных в консоли.
+    /// </summary>
     public interface IConsoleView
     {
         /// <summary>

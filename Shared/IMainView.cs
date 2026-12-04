@@ -4,6 +4,9 @@ using System.Collections.Generic;
 
 namespace Shared
 {
+    /// <summary>
+    /// Определяет взаимодействие с главным окном игры для отображения армии и статистики, продажи юнитов и повышения престижа.
+    /// </summary>
     public interface IMainView
     {
         /// <summary>

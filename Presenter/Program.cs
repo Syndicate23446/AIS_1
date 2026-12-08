@@ -57,14 +57,7 @@ namespace Presenter
 
             using (var mainform = new MainForm())
             {
-                mainform.OpenShopRequest += OpenShop;
-
-                using (var mainPresenter = new MainPresenter(mainform, logic))
-                {
-                    Application.Run(mainform);
-                }
-
-                void OpenShop()
+                mainform.OpenShopRequest += () =>
                 {
                     using (var shopForm = new ShopForm())
                     {
@@ -73,10 +66,13 @@ namespace Presenter
                             shopForm.ShowDialog(mainform);
                         }
                     }
+                };
+
+                using (var mainPresenter = new MainPresenter(mainform, logic))
+                {
+                    Application.Run(mainform);
                 }
-
             }
-
         }
     }
 }

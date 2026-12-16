@@ -28,28 +28,15 @@ namespace Presenter
             _mainView.TickProgressRequest += OnTickProgressRequest;
             _mainView.SellRequest += OnSellRequest;
             _mainView.PrestigeRequest += OnPrestigeRequest;
-            _logic.StateChanged += UpdateArmy;
+            _logic.UpdateArmyE += UpdateArmy;
             _logic.MainStatsInfo += _mainView.ShowStats;
-            _logic.StateChanged += UpdateStats;
-            _logic.GoldChanged += UpdateGold;
+            _logic.GoldChanged += _mainView.ShowGold;
             _logic.WinGame += _mainView.OnWinGame;
             _logic.LoseGame += _mainView.OnGameOver;
-
-            UpdateArmy();
-            UpdateStats();
-            UpdateGold();
         }
-        private void UpdateArmy()
+        private void UpdateArmy(IReadOnlyList<ArmyUnitDto> Dto)
         {
-            _mainView.ShowArmy(_logic.GetPlayerUnits());
-        }
-        private void UpdateGold()
-        {
-            _mainView.ShowGold(_logic.Gold);
-        }
-        private void UpdateStats()
-        {
-            _logic.RequestMainStats();
+            _mainView.ShowArmy(Dto);
         }
         private void OnSellRequest(Guid unitId)
         {
@@ -90,9 +77,6 @@ namespace Presenter
             _mainView.TickProgressRequest -= OnTickProgressRequest;
             _mainView.SellRequest -= OnSellRequest;
             _mainView.PrestigeRequest -= OnPrestigeRequest;
-            _logic.StateChanged -= UpdateArmy;
-            _logic.StateChanged -= UpdateStats;
-            _logic.GoldChanged -= UpdateGold;
             _logic.WinGame -= _mainView.OnWinGame;
             _logic.MainStatsInfo -= _mainView.ShowStats;
             _logic.LoseGame -= _mainView.OnGameOver;

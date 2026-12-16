@@ -1,6 +1,7 @@
 ﻿using Shared;
 using Shared.DTO;
 using System;
+using System.Collections.Generic;
 
 namespace Model.Interfaces
 {
@@ -38,9 +39,14 @@ namespace Model.Interfaces
         event Action StateChanged;
 
         /// <summary>
+        /// Событие на изменение Армии
+        /// </summary>
+        event Action<IReadOnlyList<ArmyUnitDto>> UpdateArmyE;
+
+        /// <summary>
         /// Подписывает обработчики на событие изменения количества золота.
         /// </summary>
-        event Action GoldChanged;
+        event Action<long> GoldChanged;
 
         /// <summary>
         /// Старт новой игры: сброс состояния, создание нового юнита и сохранение.

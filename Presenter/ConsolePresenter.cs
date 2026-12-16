@@ -22,8 +22,6 @@ namespace Presenter
             _view = view;
             _logic = logic;
 
-            _logic.GoldChanged += UpdateHeader;
-            _logic.StateChanged += UpdateHeader;
             _view.BuyRequest += OnBuyRequest;
             _view.AddRandomRequest += OnAddRandomRequest;
             _view.EditRequest += OnEditRequest;
@@ -37,13 +35,6 @@ namespace Presenter
             _view.PrestigeRequest += OnPrestigeRequest;
             _logic.WinGame += _view.OnWinGame;
             _logic.LoseGame += _view.OnGameOver;
-
-            UpdateHeader();
-        }
-
-        private void UpdateHeader()
-        {
-            _logic.RequestConsoleHeader();
         }
         private void OnBuyRequest(ShopUnitDto unit)
         {
@@ -142,8 +133,6 @@ namespace Presenter
         /// </summary>
         public void Dispose()
         {
-            _logic.GoldChanged -= UpdateHeader;
-            _logic.StateChanged -= UpdateHeader;
             _view.BuyRequest -= OnBuyRequest;
             _view.AddRandomRequest -= OnAddRandomRequest;
             _view.EditRequest -= OnEditRequest;

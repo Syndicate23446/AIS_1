@@ -37,7 +37,7 @@ namespace Model
             private set 
             { 
                 _gold = value;
-                GoldChanged?.Invoke();
+                GoldChanged?.Invoke(value);
             }
         }
         /// <summary>
@@ -77,11 +77,15 @@ namespace Model
         /// <summary>
         /// Событие изменения баланса золота.
         /// </summary>
-        public event Action GoldChanged;
+        public event Action<long> GoldChanged;
         /// <summary>
         /// Событие изменения состояния игры.
         /// </summary>
         public event Action StateChanged;
+        /// <summary>
+        /// Событие на изменение Армии
+        /// </summary>
+        public event Action<IReadOnlyList<ArmyUnitDto>> UpdateArmyE;
         /// <summary>
         /// Передаёт текущий уровень престижа, множитель дохода, требуемый доход и сведения о возможности повышения.
         /// </summary>
@@ -118,11 +122,14 @@ namespace Model
                 if (_unitService.TryRandomLevelUp())
                 {
                     StateChanged?.Invoke();
+                    UpdateArmyE?.Invoke(GetPlayerUnits());
                 }
             });
 
+            StateChanged += RequestConsoleHeader;
             StateChanged += CalculateTotalYield;
-            StateChanged += CheckGameOver;
+            StateChanged += RequestMainStats;
+            StateChanged += CheckGameOver; 
 
             CalculateTotalYield();
             _tickTimer.Start();
@@ -205,8 +212,9 @@ namespace Model
 
             _tickTimer.SetInterval(_baseInterval);
 
-            GoldChanged?.Invoke();
+            GoldChanged?.Invoke(_gold);
             StateChanged?.Invoke();
+            UpdateArmyE?.Invoke(GetPlayerUnits());
 
             _tickTimer.Start();
         }
@@ -330,7 +338,7 @@ namespace Model
                 }
             }
 
-            GoldChanged?.Invoke();
+            GoldChanged?.Invoke(_gold);
         }
 
         /// <summary>
@@ -430,8 +438,9 @@ namespace Model
                 }
             }
 
-            GoldChanged?.Invoke();
+            GoldChanged?.Invoke(_gold);
             StateChanged?.Invoke();
+            UpdateArmyE?.Invoke(GetPlayerUnits());
 
             return BuyResult.Success;
         }
@@ -466,8 +475,9 @@ namespace Model
                 }
             }
 
-            GoldChanged?.Invoke();
+            GoldChanged?.Invoke(_gold);
             StateChanged?.Invoke();
+            UpdateArmyE?.Invoke(GetPlayerUnits());
 
             return true;
         }
@@ -528,8 +538,9 @@ namespace Model
                     throw;
                 }
             }
-            GoldChanged?.Invoke();
+            GoldChanged?.Invoke(_gold);
             StateChanged?.Invoke();
+            UpdateArmyE?.Invoke(GetPlayerUnits());
             return true;
         }
 
@@ -633,8 +644,9 @@ namespace Model
                 _unitService.RandomUnitCost = newCost;
             }
 
-            GoldChanged?.Invoke();
+            GoldChanged?.Invoke(_gold);
             StateChanged?.Invoke();
+            UpdateArmyE?.Invoke(GetPlayerUnits());
             return AddRandomResult.Success;
         }
 

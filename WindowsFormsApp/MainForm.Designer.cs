@@ -29,7 +29,7 @@
         private System.Windows.Forms.Label label_YieldMultiplier;
         private System.Windows.Forms.Label label_PrestigeLvl;
         private System.Windows.Forms.Label label_YMName;
-        private System.Windows.Forms.Label s;
+        private System.Windows.Forms.Label label_PLName;
 
         /// <summary>
         /// Clean up any resources being used.
@@ -72,7 +72,7 @@
             this.label_YieldMultiplier = new System.Windows.Forms.Label();
             this.label_PrestigeLvl = new System.Windows.Forms.Label();
             this.label_YMName = new System.Windows.Forms.Label();
-            this.s = new System.Windows.Forms.Label();
+            this.label_PLName = new System.Windows.Forms.Label();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             this.SuspendLayout();
             // 
@@ -273,15 +273,15 @@
             this.label_YMName.TabIndex = 44;
             this.label_YMName.Text = "Yield Multiplier:";
             // 
-            // s
+            // label_PLName
             // 
-            this.s.AutoSize = true;
-            this.s.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
-            this.s.Location = new System.Drawing.Point(12, 280);
-            this.s.Name = "s";
-            this.s.Size = new System.Drawing.Size(93, 17);
-            this.s.TabIndex = 45;
-            this.s.Text = "Prestige LVL:";
+            this.label_PLName.AutoSize = true;
+            this.label_PLName.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
+            this.label_PLName.Location = new System.Drawing.Point(12, 280);
+            this.label_PLName.Name = "label_PLName";
+            this.label_PLName.Size = new System.Drawing.Size(93, 17);
+            this.label_PLName.TabIndex = 45;
+            this.label_PLName.Text = "Prestige LVL:";
             // 
             // MainForm
             // 
@@ -289,7 +289,7 @@
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.SystemColors.ActiveCaption;
             this.ClientSize = new System.Drawing.Size(554, 491);
-            this.Controls.Add(this.s);
+            this.Controls.Add(this.label_PLName);
             this.Controls.Add(this.label_YMName);
             this.Controls.Add(this.label_PrestigeLvl);
             this.Controls.Add(this.label_YieldMultiplier);

@@ -33,10 +33,9 @@ namespace Presenter
             string[] raceNames = Enum.GetNames(typeof(Race));
             _shopView.SetAvailableRaces(raceNames);
 
-            UpdateBalance();
             UpdateCatalog();
         }
-        private void UpdateBalance() 
+        private void UpdateBalance(long gold) 
         {
             _logic.RequestShopBalance();
         }

@@ -1,12 +1,17 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿
+using System.Windows;
 
 namespace WpfApp
 {
-    internal class View
+    public partial class View : Window
     {
+        /// <summary>
+        /// Устанавливает ViewModel в качестве источника данных представления
+        /// </summary>
+        /// <param name="viewModel">ViewModel, привязываемая к представлению</param>
+        public void SetViewModel(ViewModel.ViewModel viewModel)
+        {
+            DataContext = viewModel;
+        }
     }
 }

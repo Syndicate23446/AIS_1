@@ -7,6 +7,9 @@ using System;
 using System.Windows.Forms;
 using WindowsFormsApp;
 
+using System.Windows;
+using WpfApp;
+
 namespace Presenter
 {
     internal class Program
@@ -16,6 +19,7 @@ namespace Presenter
         {
             Console.WriteLine("1. Windows Forms");
             Console.WriteLine("2. Консоль");
+            Console.WriteLine("3. WPF");
             Console.WriteLine("0. Выход");
             Console.Write("Выбор: ");
 
@@ -24,7 +28,7 @@ namespace Presenter
             if (choice == null || choice == "0")
                 return;
 
-            if (choice != "1" && choice != "2")
+            if (choice != "1" && choice != "2" && choice != "3")
             {
                 Console.WriteLine("Неизвестный пункт меню.");
                 return;
@@ -40,6 +44,14 @@ namespace Presenter
                 {
                     RunWinForms(logic);
                 }
+                if (choice == "3")
+                {
+                    var app = new System.Windows.Application();
+                    app.ShutdownMode = ShutdownMode.OnLastWindowClose;
+                    ViewManager viewManager = new ViewManager(logic);
+                    viewManager.Start();
+                    app.Run();
+                }
                 else
                 {
                     var consoleView = new ConsoleView();
@@ -52,8 +64,8 @@ namespace Presenter
         }
         private static void RunWinForms(ILogic logic) 
         {
-            Application.EnableVisualStyles();
-            Application.SetCompatibleTextRenderingDefault(false);
+            System.Windows.Forms.Application.EnableVisualStyles();
+            System.Windows.Forms.Application.SetCompatibleTextRenderingDefault(false);
 
             using (var mainform = new MainForm())
             {
@@ -70,7 +82,7 @@ namespace Presenter
 
                 using (var mainPresenter = new MainPresenter(mainform, logic))
                 {
-                    Application.Run(mainform);
+                    System.Windows.Forms.Application.Run(mainform);
                 }
             }
         }

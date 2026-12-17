@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Shared
 {
-    public class EditUnitDto
+    public class EditUnitDto : DtoBase
     {
         /// <summary>
         /// Идентификатор редактируемого юнита каталога.
@@ -15,11 +15,13 @@ namespace Shared
         /// <summary>
         /// Базовый доход юнита за тик до применения модификаторов уровня и ранга.
         /// </summary>
-        public int BaseYield { get; }
+        private int _baseYield;
+        public int BaseYield { get => _baseYield; set => SetProperty(ref _baseYield, value); }
         /// <summary>
         /// Цена покупки, заданная для юнита каталога, в золотых.
         /// </summary>
-        public int Price { get; }
+        private int _price;
+        public int Price { get => _price; set => SetProperty(ref _price, value); }
 
         /// <summary>
         /// Объединяет идентификатор юнита каталога с редактируемыми значениями базового дохода и цены.

@@ -6,20 +6,23 @@ using System.Threading.Tasks;
 
 namespace Shared.DTO
 {
-    public class MainStatsDto
+    public class MainStatsDto : DtoBase
     {
         /// <summary>
         /// Суммарный доход армии за тик до применения множителя престижа.
         /// </summary>
-        public int TotalYield { get; }
+        private int _totalYield;
+        public int TotalYield { get => _totalYield; private set => SetProperty(ref _totalYield, value); }
         /// <summary>
         /// Текущий уровень престижа игрока.
         /// </summary>
-        public int PrestigeLevel { get; }
+        private int _prestigeLevel;
+        public int PrestigeLevel { get => _prestigeLevel; private set => SetProperty(ref _prestigeLevel, value); }
         /// <summary>
         /// Множитель дохода за тик для текущего уровня престижа.
         /// </summary>
-        public int IncomeMultiplier { get; }
+        private int _incomeMultiplier;
+        public int IncomeMultiplier { get => _incomeMultiplier; private set => SetProperty(ref _incomeMultiplier, value); }
 
         /// <summary>
         /// Сохраняет доход армии и показатели престижа для главного окна.
@@ -32,6 +35,12 @@ namespace Shared.DTO
             TotalYield = totalYield;
             PrestigeLevel = prestigeLevel;
             IncomeMultiplier = incomeMultiplier;
+        }
+        public void UpdateFrom(MainStatsDto source)
+        {
+            TotalYield = source.TotalYield;
+            PrestigeLevel = source.PrestigeLevel;
+            IncomeMultiplier = source.IncomeMultiplier;
         }
     }
 }

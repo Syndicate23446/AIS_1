@@ -1,8 +1,9 @@
 ﻿using System;
+using System.ComponentModel;
 
 namespace Shared.DTO
 {
-    public class ArmyUnitDto
+    public class ArmyUnitDto : DtoBase
     {
         /// <summary>
         /// Уникальный идентификатор юнита.
@@ -11,31 +12,38 @@ namespace Shared.DTO
         /// <summary>
         /// Имя юнита для отображения игроку.
         /// </summary>
-        public string Name { get; }
+        private string _name;
+        public string Name { get => _name; private set => SetProperty(ref _name, value); }
         /// <summary>
         /// Название расы юнита.
         /// </summary>
-        public string Race { get; }
+        private string _race;
+        public string Race { get => _race; private set => SetProperty(ref _race, value); }
         /// <summary>
         /// Название ранга юнита.
         /// </summary>
-        public string Rank { get; }
+        private string _rank;
+        public string Rank { get => _rank; private set => SetProperty(ref _rank, value); }
         /// <summary>
         /// Текущий уровень юнита.
         /// </summary>
-        public int Level { get; }
+        private int _level;
+        public int Level { get => _level; private set => SetProperty(ref _level, value); }
         /// <summary>
         /// Доход юнита за тик с учётом его уровня и ранга, до применения престижа.
         /// </summary>
-        public int Yield { get; }
+        private int _yield;
+        public int Yield { get => _yield; private set => SetProperty(ref _yield, value); }
         /// <summary>
         /// Цена покупки юнита в золотых.
         /// </summary>
-        public int Price { get; }
+        private int _price;
+        public int Price { get => _price; private set => SetProperty(ref _price, value); }
         /// <summary>
         /// Сумма золота за продажу юнита, равная половине цены покупки с округлением вниз.
         /// </summary>
-        public int SalePrice { get; }
+        private int _salePrice;
+        public int SalePrice { get => _salePrice; private set => SetProperty(ref _salePrice, value); }
 
         /// <summary>
         /// Сохраняет характеристики купленного юнита для отображения в составе армии.
@@ -58,6 +66,17 @@ namespace Shared.DTO
             Yield = yieldValue;
             Price = price;
             SalePrice = salePrice;
+        }
+
+        public void UpdateFrom(ArmyUnitDto source)
+        {
+            Name = source.Name;
+            Race = source.Race;
+            Rank = source.Rank;
+            Level = source.Level;
+            Yield = source.Yield;
+            Price = source.Price;
+            SalePrice = source.SalePrice;
         }
     }
 }

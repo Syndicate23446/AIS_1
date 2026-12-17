@@ -6,16 +6,18 @@ using System.Threading.Tasks;
 
 namespace Shared
 {
-    public class ShopBalanceDto
+    public class ShopBalanceDto : DtoBase
     {
         /// <summary>
         /// Текущий запас золота игрока.
         /// </summary>
-        public long Gold { get; }
+        private long _gold;
+        public long Gold { get => _gold; private set => SetProperty(ref _gold, value); }
         /// <summary>
         /// Текущая стоимость добавления случайного юнита в каталог, в золотых.
         /// </summary>
-        public int RandomUnitCost { get; }
+        private int _randomUnitCost;
+        public int RandomUnitCost { get => _randomUnitCost; private set => SetProperty(ref _randomUnitCost, value); }
 
         /// <summary>
         /// Сохраняет баланс игрока и стоимость генерации для отображения в магазине.
@@ -26,6 +28,11 @@ namespace Shared
         {
             Gold = gold;
             RandomUnitCost = randomUnitCost;
+        }
+        public void UpdateFrom(ShopBalanceDto source)
+        {
+            Gold = source.Gold;
+            RandomUnitCost = source.RandomUnitCost;
         }
     }
 }

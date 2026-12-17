@@ -113,5 +113,15 @@
   <ItemGroup>
     <Resource Include="Coin.png" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Model\Model.csproj">
+      <Project>{73a37902-93e8-431e-8a39-dd1cbc4eb203}</Project>
+      <Name>Model</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\ViewModel\ViewModel.csproj">
+      <Project>{395cac5e-2ca2-45c3-a8fc-d7d3f05589bc}</Project>
+      <Name>ViewModel</Name>
+    </ProjectReference>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

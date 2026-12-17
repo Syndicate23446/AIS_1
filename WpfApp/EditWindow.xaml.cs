@@ -17,7 +17,7 @@ namespace WpfApp
     /// <summary>
     /// Логика взаимодействия для EditWindow.xaml
     /// </summary>
-    public partial class EditWindow : Window
+    public partial class EditWindow : View
     {
         public EditWindow()
         {

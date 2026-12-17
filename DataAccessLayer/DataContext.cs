@@ -17,6 +17,6 @@ namespace DataAccessLayer
         /// <summary>
         /// Создаёт контекст Entity Framework с настроенной строкой подключения к игровой базе LocalDB.
         /// </summary>
-        public DataContext() : base (@"Data Source=(LocalDB)\MSSQLLocalDB;AttachDbFilename=C:\Users\Crusia\Desktop\Лабы\AIS_1\Database\Database1.mdf;Integrated Security=True"){}
+        public DataContext() : base (@"Data Source=(LocalDB)\MSSQLLocalDB;AttachDbFilename=D:\Files\Just Files\Работы по вузу\Архитектура\AIS_1\Database\Database1.mdf;Integrated Security=True") {}
     }
 }

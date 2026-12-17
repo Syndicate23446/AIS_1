@@ -16,11 +16,11 @@ using System.Windows.Shapes;
 namespace WpfApp
 {
     /// <summary>
-    /// Логика взаимодействия для MainWindow.xaml
+    /// Логика взаимодействия для ShopWindow.xaml
     /// </summary>
-    public partial class MainWindow : Window
+    public partial class ShopWindow : View
     {
-        public MainWindow()
+        public ShopWindow()
         {
             InitializeComponent();
         }

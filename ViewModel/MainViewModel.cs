@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+using System.Windows;
 using System.Windows.Data;
 using System.Windows.Threading;
 using Model.Interfaces;
@@ -227,11 +228,13 @@ namespace ViewModel
             if (logic.IsMaxPrestige)
             {
                 Status = "Max prestige reached.";
+                MessageBox.Show(Status, "Prestige", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
             if (!logic.CanPrestige)
             {
                 Status = $"Income per tick: {logic.GoldPerTick}. Required: {logic.PrestigeIncomeRequirement}.";
+                MessageBox.Show(Status, "Prestige", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
             if (ConfirmRequested?.Invoke("Prestige will reset the army and catalog. Continue?") != true) return;

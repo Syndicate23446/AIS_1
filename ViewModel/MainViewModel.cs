@@ -21,22 +21,40 @@ namespace ViewModel
         private string groupBy = "No Group";
         private bool descending;
 
+        /// <summary>
+        /// Список DTO юнитов армии, предназначенный для привязки к таблице главного окна.
+        /// </summary>
         public BindingList<ArmyUnitDto> Units { get; } = new BindingList<ArmyUnitDto>();
+        /// <summary>
+        /// Представление списка юнитов армии, поддерживающее группировку данных.
+        /// </summary>
         public ICollectionView UnitsView { get; }
+        /// <summary>
+        /// DTO с текущими показателями доходности армии и престижа игрока.
+        /// </summary>
         public MainStatsDto Stats { get; } = new MainStatsDto(0, 0, 1);
 
+        /// <summary>
+        /// Текущий запас золота игрока, отображаемый в главном окне.
+        /// </summary>
         public long Gold
         {
             get => gold;
             private set => SetProperty(ref gold, value);
         }
 
+        /// <summary>
+        /// Доля прошедшего игрового тика в диапазоне от 0 до 1.
+        /// </summary>
         public double TickProgress
         {
             get => tickProgress;
             private set => SetProperty(ref tickProgress, value);
         }
 
+        /// <summary>
+        /// Выбранный юнит армии; изменение выбора обновляет доступность команды продажи.
+        /// </summary>
         public ArmyUnitDto SelectedUnit
         {
             get => selectedUnit;
@@ -47,9 +65,18 @@ namespace ViewModel
             }
         }
 
+        /// <summary>
+        /// Доступные варианты сортировки юнитов армии.
+        /// </summary>
         public string[] SortOptions { get; } = new[] { "No Sort", "Name", "Level", "Yield", "Price" };
+        /// <summary>
+        /// Доступные варианты группировки юнитов армии.
+        /// </summary>
         public string[] GroupOptions { get; } = new[] { "No Group", "Race", "Rank" };
 
+        /// <summary>
+        /// Выбранный критерий сортировки армии; при его изменении обновляется отображаемый список.
+        /// </summary>
         public string SortBy
         {
             get => sortBy;
@@ -61,6 +88,9 @@ namespace ViewModel
             }
         }
 
+        /// <summary>
+        /// Признак сортировки юнитов армии по убыванию.
+        /// </summary>
         public bool Descending
         {
             get => descending;
@@ -72,6 +102,9 @@ namespace ViewModel
             }
         }
 
+        /// <summary>
+        /// Выбранный критерий группировки юнитов армии.
+        /// </summary>
         public string GroupBy
         {
             get => groupBy;
@@ -90,13 +123,34 @@ namespace ViewModel
             }
         }
 
+        /// <summary>
+        /// Команда продажи выбранного юнита армии.
+        /// </summary>
         public RelayCommand SellCommand { get; }
+        /// <summary>
+        /// Команда отправки запроса на открытие окна магазина.
+        /// </summary>
         public RelayCommand ShopCommand { get; }
+        /// <summary>
+        /// Команда повышения престижа игрока при соблюдении условий и получении подтверждения.
+        /// </summary>
         public RelayCommand PrestigeCommand { get; }
+        /// <summary>
+        /// Возникает при запросе пользователя на открытие окна магазина.
+        /// </summary>
         public event Action ShopRequested;
+        /// <summary>
+        /// Запрашивает подтверждение действия у пользователя и возвращает результат его выбора.
+        /// </summary>
         public event Func<string, bool> ConfirmRequested;
+        /// <summary>
+        /// Возникает при победе или поражении игрока и передаёт сообщение о завершении игры.
+        /// </summary>
         public event Action<string> GameFinished;
 
+        /// <summary>
+        /// Создаёт ViewModel главного окна, настраивает представление списка армии, таймер отображения прогресса и команды.
+        /// </summary>
         public MainViewModel(ILogic logic)
         {
             this.logic = logic;
@@ -109,6 +163,9 @@ namespace ViewModel
             PrestigeCommand = new RelayCommand(() => Run(Prestige));
         }
 
+        /// <summary>
+        /// Подписывается на события модели, загружает начальные данные армии и статистики, запускает таймер и сообщает о готовности ViewModel.
+        /// </summary>
         public override void Initialize(Action<ViewModel> callback)
         {
             logic.UpdateArmyE += OnArmy;
@@ -181,6 +238,9 @@ namespace ViewModel
             Status = logic.Prestige() ? "Prestige level increased." : "Prestige not available.";
         }
 
+        /// <summary>
+        /// Останавливает таймер отображения прогресса, отписывается от событий модели и освобождает ViewModel.
+        /// </summary>
         public override void Dispose()
         {
             timer.Stop();

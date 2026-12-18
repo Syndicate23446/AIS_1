@@ -12,16 +12,25 @@ namespace Shared.DTO
         /// Суммарный доход армии за тик до применения множителя престижа.
         /// </summary>
         private int _totalYield;
+        /// <summary>
+        /// Суммарный доход армии за тик без учёта множителя престижа.
+        /// </summary>
         public int TotalYield { get => _totalYield; private set => SetProperty(ref _totalYield, value); }
         /// <summary>
         /// Текущий уровень престижа игрока.
         /// </summary>
         private int _prestigeLevel;
+        /// <summary>
+        /// Текущий уровень престижа игрока.
+        /// </summary>
         public int PrestigeLevel { get => _prestigeLevel; private set => SetProperty(ref _prestigeLevel, value); }
         /// <summary>
         /// Множитель дохода за тик для текущего уровня престижа.
         /// </summary>
         private int _incomeMultiplier;
+        /// <summary>
+        /// Множитель дохода за тик для текущего уровня престижа.
+        /// </summary>
         public int IncomeMultiplier { get => _incomeMultiplier; private set => SetProperty(ref _incomeMultiplier, value); }
 
         /// <summary>
@@ -36,6 +45,9 @@ namespace Shared.DTO
             PrestigeLevel = prestigeLevel;
             IncomeMultiplier = incomeMultiplier;
         }
+        /// <summary>
+        /// Обновляет показатели доходности и престижа данными из переданного DTO.
+        /// </summary>
         public void UpdateFrom(MainStatsDto source)
         {
             TotalYield = source.TotalYield;

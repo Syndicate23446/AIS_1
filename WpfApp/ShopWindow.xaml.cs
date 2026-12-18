@@ -20,6 +20,9 @@ namespace WpfApp
     /// </summary>
     public partial class ShopWindow : View
     {
+        /// <summary>
+        /// Создаёт окно магазина и инициализирует его элементы интерфейса.
+        /// </summary>
         public ShopWindow()
         {
             InitializeComponent();

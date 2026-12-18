@@ -6,6 +6,9 @@ namespace Shared
 {
     public abstract class DtoBase : INotifyPropertyChanged
     {
+        /// <summary>
+        /// Возникает при изменении свойства DTO и уведомляет подписчиков о необходимости обновления данных.
+        /// </summary>
         public event PropertyChangedEventHandler PropertyChanged;
 
         protected void SetProperty<T>(ref T field, T value, [CallerMemberName] string propertyName = null)

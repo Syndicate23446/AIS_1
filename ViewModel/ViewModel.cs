@@ -14,9 +14,18 @@ namespace ViewModel
         private readonly Dispatcher dispatcher = Dispatcher.CurrentDispatcher;
         private bool disposed;
         private string status;
+        /// <summary>
+        /// Возникает при изменении свойства ViewModel и уведомляет подписчиков о необходимости обновления привязок.
+        /// </summary>
         public event PropertyChangedEventHandler PropertyChanged;
+        /// <summary>
+        /// Возникает при запросе ViewModel на закрытие связанного с ней представления.
+        /// </summary>
         public event Action CloseRequested;
 
+        /// <summary>
+        /// Текущее информационное сообщение или сообщение об ошибке, отображаемое в представлении.
+        /// </summary>
         public string Status
         {
             get => status;
@@ -52,7 +61,13 @@ namespace ViewModel
         }
 
         protected void Close() => CloseRequested?.Invoke();
+        /// <summary>
+        /// Определяет порядок инициализации ViewModel и уведомления о её готовности через метод обратного вызова.
+        /// </summary>
         public abstract void Initialize(Action<ViewModel> callback);
+        /// <summary>
+        /// Помечает ViewModel как освобождённую, чтобы предотвратить выполнение отложенных обновлений интерфейса.
+        /// </summary>
         public virtual void Dispose() { disposed = true; }
     }
 }

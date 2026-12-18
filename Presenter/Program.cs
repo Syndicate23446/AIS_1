@@ -44,7 +44,7 @@ namespace Presenter
                 {
                     RunWinForms(logic);
                 }
-                if (choice == "3")
+                else if (choice == "3")
                 {
                     var app = new System.Windows.Application();
                     app.ShutdownMode = ShutdownMode.OnLastWindowClose;

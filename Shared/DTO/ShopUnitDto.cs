@@ -12,41 +12,65 @@ namespace Shared
         /// Имя юнита для отображения игроку.
         /// </summary>
         private string _name;
+        /// <summary>
+        /// Имя юнита, отображаемое в каталоге магазина.
+        /// </summary>
         public string Name { get => _name; private set => SetProperty(ref _name, value); }
         /// <summary>
         /// Название расы юнита.
         /// </summary>
         private string _race;
+        /// <summary>
+        /// Название расы юнита каталога.
+        /// </summary>
         public string Race { get => _race; private set => SetProperty(ref _race, value); }
         /// <summary>
         /// Название ранга юнита.
         /// </summary>
         private string _rank;
+        /// <summary>
+        /// Название ранга юнита каталога.
+        /// </summary>
         public string Rank { get => _rank; private set => SetProperty(ref _rank, value); }
         /// <summary>
         /// Текущий уровень юнита.
         /// </summary>
         private int _level;
+        /// <summary>
+        /// Текущий уровень юнита каталога.
+        /// </summary>
         public int Level { get => _level; private set => SetProperty(ref _level, value); }
         /// <summary>
         /// Базовый доход юнита за тик до применения модификаторов уровня и ранга.
         /// </summary>
         private int _baseYield;
+        /// <summary>
+        /// Базовый доход юнита за тик до применения модификаторов уровня и ранга.
+        /// </summary>
         public int BaseYield { get => _baseYield; private set => SetProperty(ref _baseYield, value); }
         /// <summary>
         /// Доход юнита за тик с учётом его уровня и ранга, до применения престижа.
         /// </summary>
         private int _yield;
+        /// <summary>
+        /// Рассчитанный доход юнита за тик с учётом уровня и ранга, без множителя престижа.
+        /// </summary>
         public int Yield { get => _yield; private set => SetProperty(ref _yield, value); }
         /// <summary>
         /// Цена покупки юнита в золотых.
         /// </summary>
         private int _price;
+        /// <summary>
+        /// Цена покупки юнита в золотых.
+        /// </summary>
         public int Price { get => _price; private set => SetProperty(ref _price, value); }
         /// <summary>
         /// Признак того, что в армии уже есть юнит с таким именем.
         /// </summary>
         private bool _isOwned;
+        /// <summary>
+        /// Признак того, что юнит с таким именем уже входит в армию игрока.
+        /// </summary>
         public bool IsOwned { get => _isOwned; private set => SetProperty(ref _isOwned, value); }
 
         /// <summary>
@@ -73,6 +97,9 @@ namespace Shared
             Price = price;
             IsOwned = isOwned;
         }
+        /// <summary>
+        /// Обновляет характеристики юнита каталога и признак его наличия в армии данными из переданного DTO.
+        /// </summary>
         public void UpdateFrom(ShopUnitDto source)
         {
             Name = source.Name;

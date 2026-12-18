@@ -7,6 +7,9 @@ namespace ViewModel
     {
         private readonly Action execute;
         private readonly Func<bool> canExecute;
+        /// <summary>
+        /// Создаёт команду с делегатом выполнения и необязательной проверкой возможности её выполнения.
+        /// </summary>
         public RelayCommand(Action execute, Func<bool> canExecute = null)
         {
             this.execute = execute;
@@ -26,7 +29,13 @@ namespace ViewModel
         { 
             if (CanExecute(parameter)) execute(); 
         }
+        /// <summary>
+        /// Уведомляет подписчиков о необходимости повторной проверки доступности выполнения команды.
+        /// </summary>
         public event EventHandler CanExecuteChanged;
+        /// <summary>
+        /// Уведомляет подписчиков о необходимости повторной проверки доступности команды.
+        /// </summary>
         public void RaiseCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
     }
 }

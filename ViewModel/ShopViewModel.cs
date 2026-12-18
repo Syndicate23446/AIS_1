@@ -24,24 +24,45 @@ namespace ViewModel
         private bool descending;
         private bool hideOwned;
 
+        /// <summary>
+        /// Список DTO юнитов каталога, предназначенный для привязки к таблице магазина.
+        /// </summary>
         public BindingList<ShopUnitDto> Units { get; } = new BindingList<ShopUnitDto>();
+        /// <summary>
+        /// Представление списка юнитов каталога, поддерживающее группировку данных.
+        /// </summary>
         public ICollectionView UnitsView { get; }
+        /// <summary>
+        /// DTO с текущим запасом золота и стоимостью добавления случайного юнита.
+        /// </summary>
         public ShopBalanceDto Balance { get; } = new ShopBalanceDto(0, 0);
 
+        /// <summary>
+        /// Доступные расы для добавления случайного юнита в каталог.
+        /// </summary>
         public Race[] Races { get; } = new[] { Race.Человек, Race.Эльф, Race.Нежить, Race.Небожитель, Race.Демон };
 
+        /// <summary>
+        /// Раса, выбранная пользователем для добавления случайного юнита.
+        /// </summary>
         public Race SelectedRace
         {
             get => selectedRace;
             set => SetProperty(ref selectedRace, value);
         }
 
+        /// <summary>
+        /// Доля прошедшего игрового тика в диапазоне от 0 до 1.
+        /// </summary>
         public double TickProgress
         {
             get => tickProgress;
             private set => SetProperty(ref tickProgress, value);
         }
 
+        /// <summary>
+        /// Выбранный юнит каталога; изменение выбора обновляет доступность команд покупки, редактирования и удаления.
+        /// </summary>
         public ShopUnitDto SelectedUnit
         {
             get => selectedUnit;
@@ -54,9 +75,18 @@ namespace ViewModel
             }
         }
 
+        /// <summary>
+        /// Доступные варианты сортировки юнитов каталога.
+        /// </summary>
         public string[] SortOptions { get; } = new[] { "No Sort", "Name", "Level", "Yield", "Price" };
+        /// <summary>
+        /// Доступные варианты группировки юнитов каталога.
+        /// </summary>
         public string[] GroupOptions { get; } = new[] { "No Group", "Race", "Rank" };
 
+        /// <summary>
+        /// Выбранный критерий сортировки каталога; при его изменении обновляется отображаемый список.
+        /// </summary>
         public string SortBy
         {
             get => sortBy;
@@ -68,6 +98,9 @@ namespace ViewModel
             }
         }
 
+        /// <summary>
+        /// Признак сортировки юнитов каталога по убыванию.
+        /// </summary>
         public bool Descending
         {
             get => descending;
@@ -79,6 +112,9 @@ namespace ViewModel
             }
         }
 
+        /// <summary>
+        /// Выбранный критерий группировки юнитов каталога.
+        /// </summary>
         public string GroupBy
         {
             get => groupBy;
@@ -97,6 +133,9 @@ namespace ViewModel
             }
         }
 
+        /// <summary>
+        /// Признак скрытия из списка магазина юнитов, уже находящихся в армии игрока.
+        /// </summary>
         public bool HideOwned
         {
             get => hideOwned;
@@ -108,13 +147,34 @@ namespace ViewModel
             }
         }
 
+        /// <summary>
+        /// Команда покупки выбранного юнита каталога.
+        /// </summary>
         public RelayCommand BuyCommand { get; }
+        /// <summary>
+        /// Команда добавления случайного юнита выбранной расы в каталог.
+        /// </summary>
         public RelayCommand AddRandomCommand { get; }
+        /// <summary>
+        /// Команда отправки запроса на редактирование выбранного юнита каталога.
+        /// </summary>
         public RelayCommand EditCommand { get; }
+        /// <summary>
+        /// Команда удаления выбранного юнита из каталога после подтверждения пользователем.
+        /// </summary>
         public RelayCommand DeleteCommand { get; }
+        /// <summary>
+        /// Возникает при запросе на редактирование выбранного юнита каталога и передаёт его DTO.
+        /// </summary>
         public event Action<ShopUnitDto> EditRequested;
+        /// <summary>
+        /// Запрашивает подтверждение удаления юнита из каталога и возвращает результат выбора пользователя.
+        /// </summary>
         public event Func<string, bool> ConfirmRequested;
 
+        /// <summary>
+        /// Создаёт ViewModel магазина, настраивает представление каталога, таймер отображения прогресса и команды.
+        /// </summary>
         public ShopViewModel(ILogic logic)
         {
             this.logic = logic;
@@ -128,6 +188,9 @@ namespace ViewModel
             DeleteCommand = new RelayCommand(() => Run(Delete), () => SelectedUnit != null);
         }
 
+        /// <summary>
+        /// Подписывается на события модели, загружает каталог и баланс, запускает таймер и сообщает о готовности ViewModel.
+        /// </summary>
         public override void Initialize(Action<ViewModel> callback)
         {
             logic.StateChanged += OnStateChanged;
@@ -203,6 +266,9 @@ namespace ViewModel
             Status = logic.RemoveCatalogUnit(row.Id) ? "Unit removed." : "Unit not found.";
         }
 
+        /// <summary>
+        /// Останавливает таймер отображения прогресса, отписывается от событий модели и освобождает ViewModel.
+        /// </summary>
         public override void Dispose()
         {
             timer.Stop();

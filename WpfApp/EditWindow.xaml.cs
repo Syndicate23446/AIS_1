@@ -19,6 +19,9 @@ namespace WpfApp
     /// </summary>
     public partial class EditWindow : View
     {
+        /// <summary>
+        /// Создаёт окно редактирования юнита и инициализирует его элементы интерфейса.
+        /// </summary>
         public EditWindow()
         {
             InitializeComponent();

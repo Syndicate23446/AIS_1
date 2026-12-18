@@ -12,13 +12,34 @@ namespace ViewModel
     public sealed class ViewModelManager
     {
         private readonly ILogic logic;
+        /// <summary>
+        /// Возникает после инициализации ViewModel и передаёт её менеджеру представлений для открытия соответствующего окна.
+        /// </summary>
         public event Action<ViewModel> ViewModelReady;
+        /// <summary>
+        /// Передаёт менеджеру представлений запрос на закрытие окна, связанного с указанной ViewModel.
+        /// </summary>
         public event Action<ViewModel> ViewModelCloseRequested;
+        /// <summary>
+        /// Передаёт менеджеру представлений запрос на подтверждение действия и возвращает ответ пользователя.
+        /// </summary>
         public event Func<string, bool> ConfirmationRequested;
+        /// <summary>
+        /// Уведомляет менеджер представлений о завершении игры и передаёт соответствующее сообщение.
+        /// </summary>
         public event Action<string> GameFinished;
 
-        public ViewModelManager(ILogic logic) { this.logic = logic; }
+        /// <summary>
+        /// Создаёт менеджер ViewModel, сохраняя общий экземпляр игровой логики для создаваемых ViewModel.
+        /// </summary>
+        public ViewModelManager(ILogic logic) 
+        {
+            this.logic = logic; 
+        }
 
+        /// <summary>
+        /// Создаёт и инициализирует ViewModel главного окна, настраивая обработчики запросов магазина, подтверждения и завершения игры.
+        /// </summary>
         public void Start()
         {
             var viewModel = new MainViewModel(logic);

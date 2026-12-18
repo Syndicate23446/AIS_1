@@ -10,11 +10,26 @@ namespace ViewModel
         private readonly ILogic logic;
         private string yieldText, priceText;
         private readonly EditUnitDto changes;
+        /// <summary>
+        /// Имя юнита, выбранного для редактирования.
+        /// </summary>
         public string UnitName { get; }
+        /// <summary>
+        /// Текстовое значение базового дохода, введённое пользователем.
+        /// </summary>
         public string YieldText { get => yieldText; set => SetProperty(ref yieldText, value); }
+        /// <summary>
+        /// Текстовое значение цены, введённое пользователем.
+        /// </summary>
         public string PriceText { get => priceText; set => SetProperty(ref priceText, value); }
+        /// <summary>
+        /// Команда проверки и сохранения изменений характеристик юнита.
+        /// </summary>
         public RelayCommand ApplyCommand { get; }
 
+        /// <summary>
+        /// Создаёт ViewModel редактирования, заполняет поля данными выбранного юнита и инициализирует команду применения изменений.
+        /// </summary>
         public EditViewModel(ILogic logic, ShopUnitDto unit)
         {
             this.logic = logic;
@@ -25,6 +40,9 @@ namespace ViewModel
             ApplyCommand = new RelayCommand(() => Run(Apply));
         }
 
+        /// <summary>
+        /// Уведомляет через метод обратного вызова о готовности ViewModel редактирования.
+        /// </summary>
         public override void Initialize(Action<ViewModel> callback) => callback(this);
         private void Apply()
         {

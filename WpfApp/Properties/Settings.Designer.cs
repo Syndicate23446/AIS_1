@@ -19,6 +19,9 @@ namespace WpfApp.Properties
 
         private static Settings defaultInstance = ((Settings)(global::System.Configuration.ApplicationSettingsBase.Synchronized(new Settings())));
 
+        /// <summary>
+        /// Возвращает общий экземпляр настроек приложения WPF.
+        /// </summary>
         public static Settings Default
         {
             get

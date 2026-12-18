@@ -20,6 +20,9 @@ namespace WpfApp
     /// </summary>
     public partial class MainWindow : View
     {
+        /// <summary>
+        /// Создаёт главное окно игры и инициализирует его элементы интерфейса.
+        /// </summary>
         public MainWindow()
         {
             InitializeComponent();

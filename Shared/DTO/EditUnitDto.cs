@@ -16,11 +16,17 @@ namespace Shared
         /// Базовый доход юнита за тик до применения модификаторов уровня и ранга.
         /// </summary>
         private int _baseYield;
+        /// <summary>
+        /// Базовый доход редактируемого юнита за тик до применения модификаторов.
+        /// </summary>
         public int BaseYield { get => _baseYield; set => SetProperty(ref _baseYield, value); }
         /// <summary>
         /// Цена покупки, заданная для юнита каталога, в золотых.
         /// </summary>
         private int _price;
+        /// <summary>
+        /// Редактируемая цена покупки юнита в золотых.
+        /// </summary>
         public int Price { get => _price; set => SetProperty(ref _price, value); }
 
         /// <summary>

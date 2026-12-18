@@ -212,7 +212,7 @@ namespace ViewModel
             SelectedUnit = selected != null && Units.Contains(selected) ? selected : null;
         }
 
-        private void OnGoldChanged(long value) => OnUi(() => Gold = logic.Gold);
+        private void OnGoldChanged(long value) => OnUi(() => Gold = value);
         private void OnStats(MainStatsDto stats) => OnUi(() => Stats.UpdateFrom(stats));
         private void OnWin() => OnUi(() => GameFinished?.Invoke("Win! You Got 250 Units!"));
         private void OnLose() => OnUi(() => GameFinished?.Invoke("Lose! Game Over"));
